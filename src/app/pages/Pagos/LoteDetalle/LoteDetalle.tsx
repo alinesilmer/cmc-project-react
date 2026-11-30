@@ -583,6 +583,12 @@ const LoteDetalle: React.FC = () => {
                 : ""}
             </b>
           </div>
+          {lote.created_at && (
+            <div className={lq.tiraDato}>
+              <span>Creado</span>
+              <b>{fechaDMA(lote.created_at)}</b>
+            </div>
+          )}
           {lote.snap_origen_id && (
             <span className={lq.tiraTexto}>Corrige el lote #{lote.snap_origen_id}</span>
           )}

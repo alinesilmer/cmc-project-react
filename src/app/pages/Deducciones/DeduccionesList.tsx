@@ -397,7 +397,6 @@ const DeduccionesList: React.FC = () => {
       medico: row.medico_nombre,
       nroSocio: row.nro_socio,
       concepto: conceptoDe(row),
-      cuota: row.cuotas_total != null && row.cuotas_total > 1 ? `Cuota ${row.cuota_nro}/${row.cuotas_total}` : undefined,
       fecha: partesFecha(row.created_at)?.fecha ?? "",
       periodo: periodoLargo(row.mes_periodo, row.anio_periodo),
       descontadaEl: partesFecha(row.fecha_aplicacion)?.fecha,
@@ -409,12 +408,12 @@ const DeduccionesList: React.FC = () => {
       const { downloadExcelSheet } = await import("@/app/shared/lib/excelExport");
       const filas = filasExportadas(await fetchDeduccionesHistorialExport(buildExportParams()));
       const aplicadas = pestana === "aplicadas";
-      // Mismo contenido que el PDF: el nº de socio y la cuota (segunda línea) van en columnas propias.
+      // Mismas columnas que el PDF, sin cuota, estado ni origen (H-011); el nº de socio, que en el PDF va debajo del
+      // nombre, acá tiene su columna para poder filtrar.
       const rows: Record<string, unknown>[] = filas.map((f) => ({
         "Médico": f.medico,
         "Nº socio": f.nroSocio ?? "",
         Concepto: f.concepto,
-        Cuota: f.cuota?.replace("Cuota ", "") ?? "",
         Fecha: f.fecha,
         "Período": f.periodo,
         ...(aplicadas ? { "Descontada el": f.descontadaEl ?? "" } : {}),
@@ -422,7 +421,7 @@ const DeduccionesList: React.FC = () => {
       }));
       if (filas.length > 0) {
         rows.push({
-          "Médico": "TOTAL", "Nº socio": "", Concepto: "", Cuota: "", Fecha: "", "Período": "",
+          "Médico": "TOTAL", "Nº socio": "", Concepto: "", Fecha: "", "Período": "",
           ...(aplicadas ? { "Descontada el": "" } : {}),
           Monto: filas.reduce((s, f) => s + f.monto, 0),
         });
@@ -441,6 +440,9 @@ const DeduccionesList: React.FC = () => {
       ]);
       const doc = await generarDeduccionesPdf(filasExportadas(data), pestanaDef.rotulo, logo);
       doc.save("deducciones.pdf");
+      if (data.length > 3000) {
+        notify(`El PDF tiene ${data.length.toLocaleString("es-AR")} renglones: para listados así de largos conviene el Excel o filtrar antes.`, "info");
+      }
     } catch (e) {
       notify(getErrorMessage(e, "No se pudo exportar a PDF."), "error");
     }

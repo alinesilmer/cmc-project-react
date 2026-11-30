@@ -37,6 +37,7 @@ export function useCargaGuardado(previo: useCargaContextoCtx & useCargaPreciosCt
         dni_paciente: mainItem.dni_paciente,
         nombre_paciente: mainItem.nombre_paciente,
         fecha_practica: mainItem.fecha_practica,
+        fecha_prescripcion: mainItem.fecha_prescripcion,
         cod_clinica: mainItem.cod_clinica,
         // Por defecto es un dato de la práctica, no del prestador: se copia igual que dni/fecha/clínica.
         autorizacion: autorizacionPorIntegrante
@@ -70,6 +71,7 @@ export function useCargaGuardado(previo: useCargaContextoCtx & useCargaPreciosCt
         dni_paciente: mainItem.dni_paciente,
         nombre_paciente: mainItem.nombre_paciente,
         fecha_practica: mainItem.fecha_practica,
+        fecha_prescripcion: mainItem.fecha_prescripcion,
         cod_clinica: mainItem.cod_clinica,
         autorizacion: autorizacionPorIntegrante
           ? (pediatra.autorizacion.trim() || null)

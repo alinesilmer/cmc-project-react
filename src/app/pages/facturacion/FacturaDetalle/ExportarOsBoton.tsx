@@ -7,7 +7,7 @@ import { useNotify } from "@/app/hooks/useNotify";
 import { saveAs } from "@/app/shared/lib/fileSaver";
 import { mensajeDeError } from "@/app/shared/lib/httpErrors";
 import {
-  descargarPlanoBoreal, descargarPlanoOmint, descargarTxtDasuten, descargarTxtUnne,
+  descargarPlanoBoreal, descargarPlanoOmint, descargarPlanoOsseg, descargarTxtDasuten, descargarTxtUnne,
 } from "../api";
 import type { FacturaDetalleResponse } from "../types";
 import styles from "./CabeceraExpediente.module.scss";
@@ -47,6 +47,11 @@ const EXPORTABLE_POR_OBRA_SOCIAL: Record<string, Exportable> = {
     descargar: (id) => descargarPlanoBoreal(id),
     nombreArchivo: (p) => `plano boreal ${p.slice(4, 6)}-${p.slice(0, 4)}.xlsx`,
   },
+  "426": {
+    texto: "Plano OSSEG", icono: FileSpreadsheet,
+    descargar: (id) => descargarPlanoOsseg(id),
+    nombreArchivo: (p) => `plano osseg ${p.slice(4, 6)}-${p.slice(0, 4)}.xlsx`,
+  },
 };
 
 // Con `responseType: "blob"` el detalle del error llega dentro de un Blob.
@@ -63,7 +68,7 @@ async function mensajeDelError(e: unknown): Promise<string> {
 
 /**
  * Botón con el exportable propio de la obra social de la factura abierta (TXT UNNE, Plano Boreal,
- * Plano OMINT, TXT DASUTEN), al lado de "Exportar". Si la obra social no tiene uno, no se muestra.
+ * Plano OMINT, TXT DASUTEN, Plano OSSEG), al lado de "Exportar". Si la obra social no tiene uno, no se muestra.
  */
 export default function ExportarOsBoton({ detalle }: { detalle: FacturaDetalleResponse | null }) {
   const notify = useNotify();

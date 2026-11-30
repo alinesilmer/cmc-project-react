@@ -8,7 +8,7 @@ import { actualizarClinicas } from "./catalogosCarga";
 import type { CargaCtx } from "./useCargaFacturacion";
 
 export default function CargaPacientePrestacion({ ctx }: { ctx: CargaCtx }) {
-  const { editId, isEdit, clinicasPrecargadas, codigoPreset, clinicaPreset, setClinicaPreset, payeeEsOrganizacion, afiliadoId, dni, nombrePaciente, fechaPractica, setFechaPractica, codClinica, setCodClinica, codNomenclador, setCodNomenclador, tipoCalculo, via, setVia, setGastos, tipoPrestador, guardando, documentosNuevos, setDocumentosNuevos, errores, pacienteResetKey, nomencladorResetKey, clinicaResetKey, codMedicoEfectivo, codObraEfectivo, precio, precioLoading, precioError, handleAfiliadoChange, volverATradicional, formDisabled } = ctx;
+  const { editId, isEdit, clinicasPrecargadas, codigoPreset, clinicaPreset, setClinicaPreset, payeeEsOrganizacion, afiliadoId, dni, nombrePaciente, pideFechaPrescripcion, fechaPrescripcion, setFechaPrescripcion, fechaPractica, setFechaPractica, codClinica, setCodClinica, codNomenclador, setCodNomenclador, tipoCalculo, via, setVia, setGastos, tipoPrestador, guardando, documentosNuevos, setDocumentosNuevos, errores, pacienteResetKey, nomencladorResetKey, clinicaResetKey, codMedicoEfectivo, codObraEfectivo, precio, precioLoading, precioError, handleAfiliadoChange, volverATradicional, formDisabled } = ctx;
   return (
     <>
       {/* 3. Paciente */}
@@ -21,6 +21,26 @@ export default function CargaPacientePrestacion({ ctx }: { ctx: CargaCtx }) {
         disabled={formDisabled}
         error={errores.dni}
       />
+
+      {/* 4a. Fecha de prescripción: sólo en las O.S. que la usan, y ahí es obligatoria. */}
+      {pideFechaPrescripcion && (
+        <div className={comun.section}>
+          <span className={comun.sectionTitle}>
+            Fecha de prescripción <span className={comun.errorText}>*</span>
+          </span>
+          <div className={comun.filterField} data-field="fechaPrescripcion">
+            <CampoFecha
+              value={fechaPrescripcion}
+              onChange={(valor) => setFechaPrescripcion(valor)}
+              disabled={formDisabled}
+              ariaLabel="Fecha de prescripción"
+            />
+            {errores.fechaPrescripcion && !fechaPrescripcion && (
+              <span className={comun.errorText}>{errores.fechaPrescripcion}</span>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* 4. Fecha de práctica */}
       <div className={comun.section}>

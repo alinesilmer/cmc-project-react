@@ -19,6 +19,7 @@ export interface FilaPlanilla {
   nroSocio: string;
   matricula: string;
   clinica: string;
+  fechaPrescripcion: string;
   fecha: string;
   autorizacion: string;
   codigo: string;
@@ -76,6 +77,8 @@ export interface FilaResultado {
   codigo: string;
   descripcion: string;
   fecha: string | null;
+  /** Sólo en las O.S. que la usan; en el resto null. */
+  fechaPrescripcion: string | null;
   afiliado: string;
   cantidad: number;
   importeTotal: number;
@@ -157,6 +160,7 @@ interface ApiFila {
   codigo: string;
   descripcion: string;
   fecha: string | null;
+  fecha_prescripcion: string | null;
   afiliado: string;
   cantidad: number;
   importe_total: number | string;
@@ -224,6 +228,7 @@ const aSalida = (r: ApiOut): PlanillaOut => ({
     codigo: f.codigo,
     descripcion: f.descripcion,
     fecha: f.fecha,
+    fechaPrescripcion: f.fecha_prescripcion ?? null,
     afiliado: f.afiliado,
     cantidad: f.cantidad,
     importeTotal: num(f.importe_total),
@@ -252,7 +257,7 @@ function aCuerpo(
       const fila: Record<string, string | number | boolean> = { fila: f.fila };
       const celdas: [string, string][] = [
         ["tipo", f.tipo], ["nro_socio", f.nroSocio], ["matricula", f.matricula], ["clinica", f.clinica],
-        ["fecha", f.fecha], ["autorizacion", f.autorizacion], ["codigo", f.codigo], ["via", f.via],
+        ["fecha_prescripcion", f.fechaPrescripcion], ["fecha", f.fecha], ["autorizacion", f.autorizacion], ["codigo", f.codigo], ["via", f.via],
         ["cantidad", f.cantidad], ["sesion", f.sesion], ["porcentaje", f.porcentaje],
         ["nro_afiliado", f.nroAfiliado], ["afiliado", f.afiliado], ["calculo", f.calculo],
         ["honorarios", f.honorarios], ["gastos", f.gastos], ["ayudante", f.ayudante],

@@ -61,3 +61,20 @@ export function fmtFechaVisible(d: Date): string {
   const mm = String(d.getMonth() + 1).padStart(2, "0");
   return `${dd}/${mm}/${d.getFullYear()}`;
 }
+
+/**
+ * Fecha (DD/MM/AAAA, en Corrientes) de un instante que guarda la API: alta de un lote o de un ítem, cierre del pago,
+ * emisión de un recibo. La base guarda esos instantes en UTC y la API los manda sin zona («2026-11-24T18:08:13»): se
+ * leen como UTC, así una carga de las 22 h no aparece con la fecha del día siguiente. Una fecha sola (AAAA-MM-DD)
+ * es de calendario y va tal cual.
+ */
+export function fechaDeInstante(iso?: string | null): string {
+  if (!iso) return "—";
+  const s = iso.trim();
+  const m = SOLO_FECHA.exec(s);
+  if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+  const conZona = /([zZ]|[+-]\d{2}:?\d{2})$/.test(s) ? s : `${s.replace(" ", "T")}Z`;
+  const d = new Date(conZona);
+  if (isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat("es-AR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: ZONA_CORRIENTES }).format(d);
+}

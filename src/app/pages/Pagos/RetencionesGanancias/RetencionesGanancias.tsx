@@ -146,7 +146,7 @@ const RetencionesGanancias: React.FC = () => {
 
   const anios = useMemo(() => {
     const out: number[] = [];
-    for (let a = hoy.getFullYear() + 1; a >= 2023; a--) out.push(a);
+    for (let a = 2023; a <= hoy.getFullYear() + 1; a++) out.push(a);
     return out;
   }, []);
 
@@ -214,6 +214,14 @@ const RetencionesGanancias: React.FC = () => {
           : no entra{data.pagos_abiertos.length === 1 ? "" : "n"} en el listado hasta que se cierre{data.pagos_abiertos.length === 1 ? "" : "n"}.
         </div>
       )}
+      {data && data.filas.some((f) => f.cuit_valido === false) && (
+        <div className={lq.alerta} role="status">
+          {(() => {
+            const n = data.filas.filter((f) => f.cuit_valido === false).length;
+            return `${n === 1 ? "1 socio no tiene" : `${n} socios no tienen`} un CUIT válido (marcado${n === 1 ? "" : "s"} en la lista): se le${n === 1 ? "" : "s"} retuvo como persona humana y su comprobante sale sin CUIT o con el que tiene cargado. Corregilo en su ficha.`;
+          })()}
+        </div>
+      )}
       {data && !data.agente.nro_agente_retencion && (
         <div className={lq.alerta} role="status">
           Falta el número de agente de retención en Datos del Colegio: los comprobantes salen sin él.
@@ -258,7 +266,10 @@ const RetencionesGanancias: React.FC = () => {
                         {f.nro_socio && <small>#{f.nro_socio}</small>}
                       </span>
                     </td>
-                    <td className={lq.mono}>{formatCuit(f.cuit) || <span className={lq.tenue}>sin CUIT</span>}</td>
+                    <td className={lq.mono}>
+                      {formatCuit(f.cuit) || <span className={lq.tenue}>sin CUIT</span>}
+                      {f.cuit_valido === false && f.cuit && <span className={lq.tenue}> (inválido)</span>}
+                    </td>
                     <td>{tipoSujetoLabel(f.tipo_sujeto)}</td>
                     <td className={lq.monto}>${fmt(f.honorarios)}</td>
                     <td className={lq.monto}>${fmt(f.gastos)}</td>

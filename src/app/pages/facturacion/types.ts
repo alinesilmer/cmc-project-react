@@ -55,6 +55,8 @@ export interface PrestacionItem {
   /** Sólo sin afiliado ni número (ej. replicar una fila que tenía sólo el nombre). */
   nombre_paciente?: string | null;
   fecha_practica?: string | null;
+  /** Obligatoria en las O.S. que la usan (`usaFechaPrescripcion`); en el resto va null. */
+  fecha_prescripcion?: string | null;
   cod_clinica?: number | null;
   autorizacion?: string | null;
   cod_nomenclador: string;
@@ -164,6 +166,7 @@ export interface PrestacionRead {
   estado?: EstadoPrestacion | null;
   origen_carga?: "medico" | "colegio" | null;
   fecha_practica?: string | null;
+  fecha_prescripcion?: string | null;
   dni_paciente?: string | null; nombre_paciente?: string | null;
   revisado?: boolean;
   autorizacion?: string | null;
@@ -388,6 +391,8 @@ export interface PrestacionFacturaDetalle {
   periodo: string;
   autorizacion: string | null;
   fecha_practica: string | null;
+  /** Sólo en las O.S. que la usan (426 / 271). */
+  fecha_prescripcion?: string | null;
   /** Fecha/hora de CARGA (no de práctica) — columna `created`. */
   created?: string | null;
   codigo: string | null;
@@ -499,6 +504,7 @@ interface PrestacionCruda {
   nom_ape_p?: string | null;
   diag?: string | null;
   fecha_practica?: string | null;
+  fecha_prescripcion?: string | null;
   tipo?: Tipo | null;
   tipo_orden?: string | null;
   categoria?: string | null;

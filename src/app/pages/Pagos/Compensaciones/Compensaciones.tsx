@@ -30,6 +30,7 @@ import {
   repartirCuotas,
 } from "./utiles";
 import BotonPlano from "@/app/components/ui/BotonPlano/BotonPlano";
+import { fechaDeInstante } from "@/app/shared/lib/fechas";
 
 // «2026-11» (input type=month) ⇄ mes y año.
 const mesDeInput = (v: string): { mes_inicio: number; anio_inicio: number } | null => {
@@ -274,7 +275,7 @@ const Compensaciones: React.FC = () => {
       header: "Cargada",
       render: (c) => (
         <span className={s.celdaDoble}>
-          {fechaCorta(c.created_at)}
+          {fechaDeInstante(c.created_at)}
           <small>{c.creada_por ?? "—"}</small>
         </span>
       ),

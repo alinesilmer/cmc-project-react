@@ -3,7 +3,7 @@
 import type { jsPDF } from "jspdf";
 import { PdfFormatoA, conSigno, fechaCorta, importe, type Fila } from "@/app/shared/lib/documentos/pdfFormatoA";
 import { etiquetaConcepto } from "@/app/shared/lib/conceptos";
-import { facturaRefact, mesLabel, nroFacturaMarcado } from "../types";
+import { facturaRefact, mesLabel, nombrePago, nroFacturaMarcado } from "../types";
 
 // ── Lo que devuelve la vista previa del pago ──
 
@@ -150,8 +150,9 @@ const aPorcentaje = (v: string | number | null | undefined): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
-/** El período que más se repite entre las facturas (el que se está liquidando). */
-function periodoLiquidado(items: LiquidacionItem[]): { mes: number; anio: number } | null {
+/** Los períodos de las facturas del pago, del más viejo al más nuevo, con cuántas facturas hay de cada uno. Antes se
+ * mostraba sólo el que más se repetía y un pago con facturas de septiembre y octubre decía «septiembre» (H-004). */
+function periodosLiquidados(items: LiquidacionItem[]): { mes: number; anio: number; n: number }[] {
   const cuenta = new Map<string, { mes: number; anio: number; n: number }>();
   for (const l of items) {
     const k = `${l.anio_periodo}-${l.mes_periodo}`;
@@ -159,16 +160,20 @@ function periodoLiquidado(items: LiquidacionItem[]): { mes: number; anio: number
     c.n += 1;
     cuenta.set(k, c);
   }
-  const todos = [...cuenta.values()].sort((a, b) => b.n - a.n || b.anio - a.anio || b.mes - a.mes);
-  return todos[0] ?? null;
+  return [...cuenta.values()].sort((a, b) => a.anio - b.anio || a.mes - b.mes);
 }
 
+/** «Septiembre 2026 (12 facturas) · Octubre 2026 (1 factura)»; «—» sin facturas. */
+export const textoPeriodos = (ps: { mes: number; anio: number; n: number }[]): string =>
+  ps.length === 0
+    ? "—"
+    : ps.map((p) => `${mesLabel(p.mes)} ${p.anio} (${p.n} ${p.n === 1 ? "factura" : "facturas"})`).join(" · ");
+
 export type ResumenArmado = {
-  /** «10/2026». */
-  nroPago: string;
-  /** «Octubre 2026». */
-  periodoPago: string;
-  liquidado: { mes: number; anio: number } | null;
+  /** «Nº 4392 · Noviembre 2026» (ver nombrePago). */
+  nombre: string;
+  /** Períodos de las facturas: «Septiembre 2026 (12 facturas) · Octubre 2026 (1 factura)». */
+  periodosLiquidados: string;
   filas: FilaFactura[];
   sumaH: number;
   sumaG: number;
@@ -244,9 +249,8 @@ export function armarResumen(data: VistaPrevia, totalAPagar: number): ResumenArm
   // Totales: los de la API, para que coincidan con el encabezado del pago.
   const r = data.resumen;
   return {
-    nroPago: `${String(data.mes).padStart(2, "0")}/${data.anio}`,
-    periodoPago: periodo(data.mes, data.anio),
-    liquidado: periodoLiquidado(liquidaciones.items),
+    nombre: nombrePago({ id: data.pago_id, mes: data.mes, anio: data.anio }),
+    periodosLiquidados: textoPeriodos(periodosLiquidados(liquidaciones.items)),
     filas,
     sumaH,
     sumaG,
@@ -287,22 +291,22 @@ export async function generarResumenPdf(
     badge: ESTADO_PAGO[data.estado] ?? data.estado,
     logo,
     meta: [
-      { t: "Pago ", b: `Nº ${res.nroPago}` },
-      { t: res.periodoPago },
+      { t: "Pago ", b: res.nombre },
       { t: `Emitido el ${fechaCorta()}` },
     ],
   });
 
-  pdf.seccion("Facturas, adelantos, lotes y refacturaciones");
+  pdf.seccion("Facturas, adelantos, lotes y refacturaciones", `Facturas de ${res.periodosLiquidados}`);
   pdf.tabla(
     [
-      { titulo: "Obra social", ancho: 28 },
+      // El ID («00031-00005178», 14 caracteres) tiene que entrar en una línea: antes se partía en dos.
+      { titulo: "Obra social", ancho: 25 },
       { titulo: "Período", ancho: 10 },
       { titulo: "%", ancho: 8, der: true },
       { titulo: "Honorarios", ancho: 16, der: true },
       { titulo: "Gastos", ancho: 13, der: true },
-      { titulo: "Concepto", ancho: 12 },
-      { titulo: "ID", ancho: 13 },
+      { titulo: "Concepto", ancho: 11 },
+      { titulo: "ID", ancho: 17 },
     ],
     tabla,
   );
@@ -339,5 +343,5 @@ export async function generarResumenPdf(
   if (res.arrastreCobrado !== 0) filasTotal.push(["Saldo arrastrado", conSigno(-res.arrastreCobrado)]);
   pdf.totales(filasTotal, ["TOTAL", `$ ${importe(res.total)}`]);
 
-  return pdf.cerrar(`Resumen de pago ${res.nroPago}`);
+  return pdf.cerrar(`Resumen del pago ${res.nombre}`);
 }

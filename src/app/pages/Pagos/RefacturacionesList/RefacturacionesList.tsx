@@ -39,6 +39,7 @@ import { ESTADO_URL } from "@/app/pages/Pagos/utiles";
 import { DELETE_LOTE_URL } from "@/app/pages/Pagos/utiles";
 import { usePasoAlPago } from "../LoteDetalle/usePasoAlPago";
 import { comoErrorApi, detalleDeError } from "@/app/shared/lib/httpErrors";
+import { aniosParaSelector } from "@/app/pages/Pagos/utiles";
 import BotonPlano from "@/app/components/ui/BotonPlano/BotonPlano";
 
 const estadoLabel = (e: string) =>
@@ -46,8 +47,7 @@ const estadoLabel = (e: string) =>
 const estadoClass = (e: string) =>
   ({ A: lq.abierto, C: lq.cerrado, L: lq.enLiquidacion, AP: lq.aplicado })[e] ?? "";
 
-const currentYear = new Date().getFullYear();
-const YEARS = Array.from({ length: 6 }, (_, i) => currentYear - i);
+const YEARS = aniosParaSelector(5);
 
 const RefacturacionesList: React.FC = () => {
   const navigate = useNavigate();

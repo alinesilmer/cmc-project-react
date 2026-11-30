@@ -432,6 +432,12 @@ const LoteDetalleSinFactura: React.FC = () => {
                 <span>Obra social</span>
                 <b>#{lote.obra_social_id}</b>
               </div>
+              {lote.created_at && (
+                <div className={lq.tiraDato}>
+                  <span>Creado</span>
+                  <b>{fechaDMA(lote.created_at)}</b>
+                </div>
+              )}
               {lote.pago_id && (
                 <div className={lq.tiraDato}>
                   <span>Pago</span>

@@ -1,8 +1,8 @@
 // PDF del recibo de liquidación de un médico (Formato A). El contenido sale del `detalle_json` que guardó la API.
 import type { jsPDF } from "jspdf";
-import { PdfFormatoA, conSigno, fechaCorta, importe, type Fila } from "@/app/shared/lib/documentos/pdfFormatoA";
+import { PdfFormatoA, conSigno, importe, type Fila } from "@/app/shared/lib/documentos/pdfFormatoA";
 import { compararPorNroConcepto, nombreConcepto } from "@/app/shared/lib/conceptos";
-import { mesLabel } from "../types";
+import { fechaDMA, mesLabel } from "../types";
 
 // ── Lo que trae el detalle del recibo ──
 
@@ -143,7 +143,7 @@ export async function generarReciboPdf(
     logo,
     meta: [
       { t: "Liquidación ", b: `Nº ${pago.id}` },
-      { t: emitido && recibo.emision_timestamp ? `Emitido el ${fechaCorta(recibo.emision_timestamp)}` : "Recibo sin emitir" },
+      { t: emitido && recibo.emision_timestamp ? `Emitido el ${fechaDMA(recibo.emision_timestamp)}` : "Recibo sin emitir" },
     ],
     fila: { izquierda: socio, derecha: `Pago de ${mesLabel(pago.mes).toLowerCase()} ${pago.anio}` },
   });
@@ -268,6 +268,15 @@ export async function generarReciboPdf(
   }
 
   pdf.destacado(`NETO A PAGAR $ ${importe(neto)}`);
+  // Débitos (con el saldo arrastrado) mayores que lo que cobra: el neto queda en 0 y la diferencia no se pierde, se le
+  // descuenta en el próximo pago. Antes el recibo no lo decía (H-021).
+  const deuda = Math.max(-Number(dj?.resumen?.reconocido ?? 0), 0);
+  if (deuda > 0) {
+    pdf.nota([
+      `SALDO A DESCONTAR EN EL PRÓXIMO PAGO: $ ${importe(deuda)}. Los débitos de esta liquidación superan lo que cobra en ella: ` +
+        "el neto queda en $ 0,00 y la diferencia se descuenta de su próxima liquidación.",
+    ]);
+  }
   pdf.nota(ACLARACION);
   return pdf.cerrar(`Recibo de liquidación · socio ${info?.nro_socio ?? recibo.medico_id}`);
 }

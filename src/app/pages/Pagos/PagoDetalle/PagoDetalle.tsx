@@ -1,13 +1,14 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { useParams, useSearchParams, useNavigate } from "react-router-dom";
-import { cerrarPago, editarPago, getPago, marcarPagado, reabrirPago } from "@/app/pages/Pagos/pagos.api";
+import { Link, useParams, useSearchParams, useNavigate } from "react-router-dom";
+import { type AvisosPago, cerrarPago, editarPago, getAvisosPago, getPago, marcarPagado, reabrirPago } from "@/app/pages/Pagos/pagos.api";
+import Aviso from "@/app/components/ui/Aviso/Aviso";
 import { useAppSnackbar } from "@/app/hooks/useAppSnackbar";
 import BackButton from "@/app/components/ui/BackButton/BackButton";
 import Button from "@/app/components/ui/Button/Button";
 import lq from "../Liquidacion.module.scss";
 import Franja, { Solapa } from "@/app/components/layout/Franja/Franja";
 import Dialogo, { DialogoCampo } from "@/app/components/ui/Dialogo/Dialogo";
-import { type Pago, fmt, mesLabel } from "../types";
+import { type Pago, fmt, nombrePago } from "../types";
 
 import TabFacturas from "./tabs/TabFacturas";
 import TabDeducciones from "./tabs/TabDeducciones";
@@ -61,6 +62,7 @@ const PagoDetalle: React.FC = () => {
   const setTab = (tab: Tab) => setSearchParams({ tab });
 
   const [pago, setPago] = useState<Pago | null>(null);
+  const [avisos, setAvisos] = useState<AvisosPago | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -97,6 +99,16 @@ const PagoDetalle: React.FC = () => {
   useEffect(() => {
     fetchPago();
   }, [fetchPago]);
+
+  // Los avisos dependen de quiénes están en el pago: se vuelven a pedir cada vez que el pago cambia (al sumar o sacar
+  // una factura, al cerrar, al reabrir). Si fallan no se muestra nada: son una ayuda, no frenan nada.
+  useEffect(() => {
+    if (!pago) return;
+    let vigente = true;
+    getAvisosPago(pago.id).then((a) => vigente && setAvisos(a)).catch(() => vigente && setAvisos(null));
+    return () => { vigente = false; };
+  }, [pago]);
+  const sinCuit = avisos?.ganancias_sin_cuit ?? [];
 
   const handleAction = async () => {
     if (!pagoId || !confirmAction) return;
@@ -174,7 +186,8 @@ const PagoDetalle: React.FC = () => {
     }
   };
 
-  const periodTitle = pago ? `${mesLabel(pago.mes)} ${pago.anio}` : "—";
+  // Hay varios pagos en un mismo mes: el número los distingue (es el de la liquidación del sistema anterior).
+  const nombreDelPago = pago ? nombrePago(pago) : "—";
   // Con signo: a favor de los socios (+) o en contra (−).
   const compensaciones = Number(pago?.total_compensaciones ?? 0);
 
@@ -233,7 +246,7 @@ const PagoDetalle: React.FC = () => {
 
   return (
     <div className={lq.pagina}>
-      <Franja titulo={`Pago ${periodTitle}`} icono={DollarSign}>
+      <Franja titulo={`Pago ${nombreDelPago}`} icono={DollarSign}>
         {tabs.map((t) => (
           <Solapa key={t.key} activa={activeTab === t.key} onClick={() => setTab(t.key)}>
             {t.label}
@@ -288,6 +301,26 @@ const PagoDetalle: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {pago && sinCuit.length > 0 && (
+        <Aviso>
+          {pago.estado === "A"
+            ? `A ${sinCuit.length === 1 ? "1 socio" : `${sinCuit.length} socios`} se le${sinCuit.length === 1 ? "" : "s"} va a retener Ganancias sin un CUIT válido: se calcula con la escala de persona humana y no se ${sinCuit.length === 1 ? "junta" : "juntan"} con otros socios del mismo CUIT. Corregí el CUIT en su ficha antes de cerrar el pago.`
+            : `A ${sinCuit.length === 1 ? "1 socio" : `${sinCuit.length} socios`} se le${sinCuit.length === 1 ? "" : "s"} retuvo Ganancias sin un CUIT válido, con la escala de persona humana.`}
+          <details>
+            <summary>Ver {sinCuit.length === 1 ? "el socio" : `los ${sinCuit.length} socios`}</summary>
+            <ul>
+              {sinCuit.map((s) => (
+                <li key={s.medico_id}>
+                  <Link to={`/panel/doctors/${s.medico_id}`}>{s.nombre || `Médico #${s.medico_id}`}</Link>
+                  {s.nro_socio != null && ` (socio ${s.nro_socio})`}: {s.motivo}
+                  {s.cuit ? ` «${s.cuit}»` : ""}
+                </li>
+              ))}
+            </ul>
+          </details>
+        </Aviso>
       )}
 
       {error && <div className={lq.error} role="alert">{error}</div>}
@@ -351,11 +384,18 @@ const PagoDetalle: React.FC = () => {
         >
           <p>
             {confirmAction === "cerrar"
-              ? `¿Cerrar el pago de ${periodTitle}?`
+              ? `¿Cerrar el pago ${nombreDelPago}?`
               : confirmAction === "pagar"
-                ? `¿Emitir los recibos y marcar como pagado el pago de ${periodTitle}? Se emiten los recibos de todos los médicos con la fecha de hoy, el pago pasa a «Pagado» y ya no se puede reabrir.`
-                : `¿Reabrir el pago de ${periodTitle}?`}
+                ? `¿Emitir los recibos y marcar como pagado el pago ${nombreDelPago}? Se emiten los recibos de todos los médicos con la fecha de hoy, el pago pasa a «Pagado» y ya no se puede reabrir.`
+                : `¿Reabrir el pago ${nombreDelPago}?`}
           </p>
+          {confirmAction === "cerrar" && sinCuit.length > 0 && (
+            <Aviso>
+              {sinCuit.length === 1 ? "1 socio" : `${sinCuit.length} socios`} con retención de Ganancias no
+              {sinCuit.length === 1 ? " tiene" : " tienen"} un CUIT válido: se {sinCuit.length === 1 ? "le" : "les"} va a
+              retener con la escala de persona humana. Podés cerrar igual o corregirlo antes en su ficha.
+            </Aviso>
+          )}
         </Dialogo>
       )}
 

@@ -7,7 +7,7 @@ import type { ColumnDef } from "@/app/components/ui/SelectableTable/types";
 import lq from "../../Liquidacion.module.scss";
 import MenuImprimir from "./MenuImprimir";
 import styles from "./tabs.module.scss";
-import { type Pago, fmt } from "../../types";
+import { type Pago, fechaDMA, fmt } from "../../types";
 import BotonDescarga from "@/app/components/ui/BotonDescarga/BotonDescarga";
 import Dialogo from "@/app/components/ui/Dialogo/Dialogo";
 import paleta from "@/app/styles/paleta.module.scss";
@@ -28,6 +28,8 @@ type ReciboRow = {
   emision_timestamp: string | null;
   estado: "en_revision" | "liquidado" | "emitido" | string;
   detalle_json?: DetalleJson;
+  /** Pago abierto: el borrador ya no coincide con el pago de hoy (entró o salió una factura, un lote, una deducción…). */
+  desactualizado?: boolean;
 };
 
 // ── Helpers ───────────────────────────────────────────────────────
@@ -61,6 +63,7 @@ type Props = { pago: Pago; pagoId: number };
 
 const TabRecibos: React.FC<Props> = ({ pago, pagoId }) => {
   const notify = useAppSnackbar();
+  const pagoEstado = pago.estado;
 
   const [rows, setRows] = useState<ReciboRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -88,16 +91,30 @@ const TabRecibos: React.FC<Props> = ({ pago, pagoId }) => {
     setLoading(true);
     setError(null);
     try {
-      const data = await listarRecibos<ReciboRow>(pagoId, estado);
-      setRows(data ?? []);
+      let data = (await listarRecibos<ReciboRow>(pagoId, estado)) ?? [];
+      // Con el pago abierto los recibos son borradores: si el pago cambió desde que se generaron, se actualizan solos
+      // al entrar a la solapa, así nadie mira o imprime un recibo con montos viejos (H-006). Una vez por carga.
+      const viejos = data.filter((r) => r.desactualizado).length;
+      if (pagoEstado === "A" && viejos > 0) {
+        await generarRecibos(pagoId);
+        data = (await listarRecibos<ReciboRow>(pagoId, estado)) ?? [];
+        notify(
+          viejos === 1
+            ? "Se actualizó 1 recibo: el pago cambió desde que se generó."
+            : `Se actualizaron ${viejos} recibos: el pago cambió desde que se generaron.`,
+        );
+      }
+      setRows(data);
     } catch (e) {
       const err = comoErrorApi(e);
       setError(err?.message || "No se pudieron cargar los recibos.");
     } finally {
       setLoading(false);
     }
-  }, [pagoId]);
+  }, [pagoId, pagoEstado, notify]);
 
+  // También al cambiar el estado del pago (cerrar, reabrir, emitir): la lista muestra el estado y la fecha de emisión
+  // de cada recibo, que cambian en ese momento (H-018).
   useEffect(() => { loadData(estadoFiltro); }, [loadData, estadoFiltro]);
 
   // ── Acciones ──
@@ -199,7 +216,7 @@ const TabRecibos: React.FC<Props> = ({ pago, pagoId }) => {
     },
     {
       key: "total_neto",
-      header: "Neto",
+      header: "Neto a pagar",
       alignRight: true,
       render: (r) => `$${fmt(r.total_neto)}`,
     },
@@ -208,7 +225,7 @@ const TabRecibos: React.FC<Props> = ({ pago, pagoId }) => {
       header: "Fecha Emisión",
       // Sólo un recibo emitido tiene fecha de emisión (los viejos traían la del cierre o la del recálculo).
       render: (r) => r.emision_timestamp && (r.estado === "emitido" || r.estado === "pagado")
-        ? new Date(r.emision_timestamp).toLocaleDateString("es-AR")
+        ? fechaDMA(r.emision_timestamp)
         : "—",
     },
     {

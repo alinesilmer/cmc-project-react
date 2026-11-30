@@ -45,6 +45,12 @@ export const reabrirPago = (id: Id) => postJSON<Pago>(`/api/pagos/${id}/reabrir`
 export const marcarPagado = (id: Id) => postJSON<Pago>(`/api/pagos/${id}/marcar_pagado`, undefined, ACCION_LARGA);
 export const editarPago = (id: Id, body: { descripcion: string | null }) => putJSON<Pago>(PAGO_URL(id), body);
 
+/** Socio al que se le retiene Ganancias sin un CUIT válido (va con la escala de persona humana). */
+export type SocioSinCuit = { medico_id: number; nro_socio: number | null; nombre: string; cuit: string | null; motivo: string };
+/** Lo que conviene resolver antes de cerrar el pago: no frena nada. */
+export type AvisosPago = { ganancias_sin_cuit: SocioSinCuit[] };
+export const getAvisosPago = (id: Id) => getJSON<AvisosPago>(`/api/pagos/${id}/avisos`);
+
 // ── Obras sociales y períodos ─────────────────────────────────────
 
 export const listarObrasSociales = () => getJSON<ObraSocial[]>("/api/obras_social/");

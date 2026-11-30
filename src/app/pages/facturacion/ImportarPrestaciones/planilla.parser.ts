@@ -21,6 +21,7 @@ const COLUMNAS: Record<string, Clave> = {
   NRO_SOCIO: "nroSocio",
   MATRICULA: "matricula",
   CLINICA: "clinica",
+  FECHA_PRESCRIPCION: "fechaPrescripcion",
   FECHA: "fecha",
   AUTORIZACION: "autorizacion",
   CODIGO: "codigo",
@@ -63,7 +64,9 @@ const iso = (d: Date) => `${d.getUTCFullYear()}-${dos(d.getUTCMonth() + 1)}-${do
 const esFecha = (v: unknown): v is Date => v instanceof Date && !Number.isNaN(v.getTime());
 
 function celda(v: unknown, clave: Clave): string {
-  if (esFecha(v)) return clave === "fecha" ? iso(v) : `${dos(v.getUTCDate())}/${dos(v.getUTCMonth() + 1)}/${v.getUTCFullYear()}`;
+  if (esFecha(v)) {
+    return clave === "fecha" || clave === "fechaPrescripcion" ? iso(v) : `${dos(v.getUTCDate())}/${dos(v.getUTCMonth() + 1)}/${v.getUTCFullYear()}`;
+  }
   if (typeof v === "number") return Number.isFinite(v) ? String(v) : "";
   return String(v ?? "").trim();
 }
@@ -102,7 +105,7 @@ export async function leerPlanilla(file: File): Promise<ReportePlanilla> {
       const filas: FilaPlanilla[] = [];
       for (let k = i + 1; k < grilla.length; k++) {
         const fila: FilaPlanilla = {
-          fila: primeraFila + k, tipo: "", nroSocio: "", matricula: "", clinica: "", fecha: "", autorizacion: "",
+          fila: primeraFila + k, tipo: "", nroSocio: "", matricula: "", clinica: "", fechaPrescripcion: "", fecha: "", autorizacion: "",
           codigo: "", via: "", cantidad: "", sesion: "", porcentaje: "", nroAfiliado: "", afiliado: "",
           calculo: "", honorarios: "", gastos: "", ayudante: "", coseguro: "", equipo: "", rol: "", comentarios: "",
         };

@@ -54,7 +54,14 @@ const renderCelda = (p: PrestacionConSocio, col: ColumnaVista) => {
     case "autorizacion":
       return <td key={col}>{p.autorizacion || muted}</td>;
     case "fecha":
-      return <td key={col}>{fmtFecha(p.fecha_practica)}</td>;
+      return (
+        <td key={col}>
+          {fmtFecha(p.fecha_practica)}
+          {p.fecha_prescripcion && (
+            <span className={styles.prescripcion} title="Fecha de prescripción">Presc. {fmtFecha(p.fecha_prescripcion)}</span>
+          )}
+        </td>
+      );
     case "codigo":
       return <td key={col}><span className={styles.codeCell}>{p.codigo ?? "—"}</span></td>;
     case "via":

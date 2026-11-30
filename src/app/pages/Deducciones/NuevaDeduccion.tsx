@@ -14,10 +14,10 @@ import s from "./NuevaDeduccion.module.scss";
 import lq from "@/app/pages/Pagos/Liquidacion.module.scss";
 import Tabla from "@/app/components/ui/Tabla/Tabla";
 import { getErrorMessage } from "@/app/shared/lib/utiles";
+import { aniosParaSelector } from "@/app/pages/Pagos/utiles";
 import { opcionDeConcepto } from "@/app/shared/lib/conceptos";
 
-const currentYear = new Date().getFullYear();
-const YEARS = Array.from({ length: 8 }, (_, i) => currentYear + 2 - i);
+const YEARS = aniosParaSelector(5, 2);
 
 type CuotaPreview = {
   nro: number;
