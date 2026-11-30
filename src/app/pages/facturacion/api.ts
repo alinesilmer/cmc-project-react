@@ -338,6 +338,14 @@ export const descargarPlanoOmint = (facturaId: number | string) =>
     getBlobLong(`${BASE}/facturas/${facturaId}/export/omint.xlsx`),
   );
 
+// Plano de OSSEG (obra social 426) en Excel.
+export const descargarPlanoOsseg = (facturaId: number | string) =>
+  traced(
+    `GET /facturas/${facturaId}/export/osseg.xlsx`,
+    { facturaId },
+    getBlobLong(`${BASE}/facturas/${facturaId}/export/osseg.xlsx`),
+  );
+
 // TXT de prestaciones de DASUTEN - UTN (obra social 137).
 export const descargarTxtDasuten = (facturaId: number | string) =>
   traced(

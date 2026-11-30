@@ -1,5 +1,13 @@
 // Lo que comparten las pantallas de esta carpeta: una sola copia de cada cosa.
-import type { Ajuste, LoteAjuste } from "../types";
+import { detalleObjeto } from "@/app/shared/lib/httpErrors";
+import { type Ajuste, type LoteAjuste, porcentajeItemValido } from "../types";
+
+/** La leyenda con que la API avisa que el débito supera el importe de la prestación (se puede cargar igual,
+ *  reenviando con `confirmar_exceso`). `null` si el error es otro. */
+export const avisoDeExceso = (e: unknown): string | null => {
+  const d = detalleObjeto(e);
+  return d?.codigo === "debito_supera_importe" ? (d.mensaje ?? null) : null;
+};
 
 export const LOTE_URL = (id: string | number) => `/api/lotes/snaps/${id}`;
 
@@ -48,6 +56,33 @@ export const conAjusteReemplazado = (lote: LoteAjuste, editado: Ajuste): LoteAju
 export const sinAjustes = (lote: LoteAjuste, ids: Iterable<number | string>): LoteAjuste => {
   const quitar = new Set(Array.from(ids, Number));
   return conAjustes(lote, lote.ajustes.filter((a) => !quitar.has(a.id)));
+};
+
+// ── % de pago al pasar el lote al pago ────────────────────────────
+
+/** El % que tienen todos los ítems del lote; `null` si tienen distintos. Un ítem sin % cuenta como 100. */
+export const porcentajeComun = (ajustes: Ajuste[]): number | null => {
+  const distintos = new Set(ajustes.map((a) => Number(a.porcentaje_pago ?? 100)));
+  if (distintos.size > 1) return null;
+  return distintos.size === 1 ? [...distintos][0] : 100;
+};
+
+/** ¿Se puede pasar al pago con lo escrito? Un % válido, o vacío cuando los ítems tienen distintos (cada uno el suyo). */
+export const pasoAlPagoValido = (ajustes: Ajuste[], valor: string) =>
+  porcentajeItemValido(valor) || (valor.trim() === "" && porcentajeComun(ajustes) === null);
+
+/** Lo que entra al pago: cada importe cargado por `porcentaje` (o por el de su ítem si es `null`),
+ *  redondeado al centavo por separado, como lo hace la API. */
+export const totalesAlPasar = (ajustes: Ajuste[], porcentaje: number | null) => {
+  let debitos = 0;
+  let creditos = 0;
+  for (const a of ajustes) {
+    const p = porcentaje ?? Number(a.porcentaje_pago ?? 100);
+    const total = centavos((Number(a.honorarios) * p) / 100) + centavos((Number(a.gastos) * p) / 100);
+    if (a.tipo === "d") debitos += total;
+    else creditos += total;
+  }
+  return { debitos: centavos(debitos), creditos: centavos(creditos) };
 };
 
 // Clase de Liquidacion.module.scss que pinta cada estado.

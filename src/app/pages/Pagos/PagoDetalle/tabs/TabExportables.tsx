@@ -152,10 +152,17 @@ const TabExportables: React.FC<Props> = ({ pago, pagoId }) => {
   return (
     <div className={styles.tabWrap}>
       {aviso && <p>{aviso}</p>}
+      {/* H-020: de dónde salen el CBU, el CUIT y el medio de cobro de cada socio. */}
+      <p className={styles.nota}>
+        {pago.estado === "P"
+          ? "Los archivos usan el CBU, el CUIT y el medio de cobro que cada socio tenía al marcar el pago como pagado: aunque después cambie su ficha, el archivo sigue diciendo lo que se transfirió."
+          : "Mientras el pago no esté marcado como pagado, los archivos usan el CBU, el CUIT y el medio de cobro de la ficha de cada socio: si corregís una ficha, el archivo cambia. Al marcarlo como pagado quedan fijos."}
+      </p>
       {observados > 0 && (
         <p role="alert">
           Hay {observados} socio(s) a los que no se les puede transferir ({pesos(resumen?.observados?.total ?? 0)}): falta un
-          CBU o un CUIT válido. Bajá «Observados» para ver el motivo de cada uno.
+          CBU o un CUIT válido. Bajá «Observados» para ver el motivo de cada uno
+          {pago.estado === "P" ? "." : " y corregilo en su ficha antes de marcar el pago como pagado."}
         </p>
       )}
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 8 }}>

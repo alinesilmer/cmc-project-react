@@ -31,5 +31,12 @@ export const TIPO_LABEL: Record<Tipo, string> = {
 
 export const CODIGOS_BLOQUEADOS = ["5000", "6000"];
 
+/** O.S. que llevan «Fecha de prescripción», obligatoria (OSSEG 426 y OSSEG Complementaria 271).
+ *  Misma lista que `OBRAS_CON_FECHA_PRESCRIPCION` en la API. */
+const OBRAS_CON_FECHA_PRESCRIPCION = new Set([426, 271]);
+
+export const usaFechaPrescripcion = (codObra: string | number | null | undefined): boolean =>
+  OBRAS_CON_FECHA_PRESCRIPCION.has(Number(codObra));
+
 export const FACTURACION_ULTIMA_OS_KEY = "facturacion:ultimaOS";
 export const FACTURACION_AUTORIZACION_POR_INTEGRANTE_KEY = "facturacion:autorizacionPorIntegrante";

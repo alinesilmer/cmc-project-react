@@ -524,7 +524,12 @@ const MedicoPrestacionesTable: React.FC<Props> = ({ codMedico, medicoNombre, med
                       ) : <span className={styles.mutedText}>—</span>}
                     </td>
                     <td>{row.autorizacion || <span className={styles.mutedText}>—</span>}</td>
-                    <td className={styles.fechaCell}>{fmtFecha(row.fecha_practica)}</td>
+                    <td className={styles.fechaCell}>
+                      {fmtFecha(row.fecha_practica)}
+                      {row.fecha_prescripcion && (
+                        <span className={styles.prescripcion} title="Fecha de prescripción">Presc. {fmtFecha(row.fecha_prescripcion)}</span>
+                      )}
+                    </td>
                     <td><span className={styles.codeCell}>{row.cod_nomenclador ?? "—"}</span></td>
                     <td>
                       {row.via ? (

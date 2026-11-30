@@ -9,13 +9,14 @@ import Caja, { Filtros } from "@/app/components/ui/Caja/Caja";
 import BotonVer from "@/app/components/ui/BotonVer/BotonVer";
 import Dialogo, { DialogoAviso, DialogoCampo } from "@/app/components/ui/Dialogo/Dialogo";
 import l from "../Liquidacion.module.scss";
-import { type Pago, fmt, mesLabel, MESES } from "../types";
+import { type Pago, fechaDMA, fmt, mesLabel, MESES } from "../types";
 import Tabla from "@/app/components/ui/Tabla/Tabla";
 import { comoErrorApi, detalleDeError, detalleObjeto } from "@/app/shared/lib/httpErrors";
 import BotonPlano from "@/app/components/ui/BotonPlano/BotonPlano";
+import { aniosParaSelector } from "../utiles";
 
 const now = new Date();
-const YEAR_OPTIONS: number[] = Array.from({ length: 8 }, (_, i) => now.getFullYear() + 2 - i);
+const YEAR_OPTIONS = aniosParaSelector(5, 2);
 const MES_OPTIONS = MESES.map((nombre, i) => ({ value: i + 1, label: nombre }));
 
 const PagosList: React.FC = () => {
@@ -193,28 +194,31 @@ const PagosList: React.FC = () => {
           <Tabla>
             <thead>
               <tr>
+                <th>Nº</th>
                 <th>Período</th>
                 <th>Descripción</th>
                 <th>Estado</th>
                 <th>Cierre</th>
                 <th>Bruto</th>
-                <th>Débitos</th>
+                <th>Débitos de OS</th>
                 <th>Créditos</th>
+                <th>Compensaciones</th>
                 <th>Deducciones</th>
-                <th>Neto</th>
+                <th>Total a pagar</th>
                 <th aria-label="Acciones" />
               </tr>
             </thead>
             <tbody>
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={10} className={l.vacio}>
+                  <td colSpan={12} className={l.vacio}>
                     No hay pagos. Creá el primero.
                   </td>
                 </tr>
               )}
               {rows.map((p) => (
                 <tr key={p.id} className={l.fila} onClick={() => navigate(`/panel/liquidation/${p.id}`)}>
+                  <td>{p.id}</td>
                   <td>{mesLabel(p.mes)} {p.anio}</td>
                   <td>{p.descripcion ?? <span className={l.tenue}>—</span>}</td>
                   <td>
@@ -224,23 +228,26 @@ const PagosList: React.FC = () => {
                   </td>
                   <td>
                     {p.cierre_timestamp
-                      ? new Date(p.cierre_timestamp).toLocaleDateString("es-AR")
+                      ? fechaDMA(p.cierre_timestamp)
                       : <span className={l.tenue}>—</span>}
                   </td>
                   <td className={l.monto}>${fmt(p.total_bruto)}</td>
-                  <td className={`${l.monto} ${l.menos}`}>-${fmt(p.total_debitos)}</td>
+                  <td className={`${l.monto} ${l.menos}`}>-${fmt(p.total_debitos_os ?? p.total_debitos)}</td>
                   <td className={`${l.monto} ${l.mas}`}>+${fmt(p.total_creditos)}</td>
+                  <td className={`${l.monto} ${Number(p.total_compensaciones ?? 0) < 0 ? l.menos : l.mas}`}>
+                    {Number(p.total_compensaciones ?? 0) < 0 ? "-" : "+"}${fmt(Math.abs(Number(p.total_compensaciones ?? 0)))}
+                  </td>
                   <td className={`${l.monto} ${l.menos}`}>-${fmt(p.total_deduccion)}</td>
                   <td className={`${l.monto} ${l.neto}`}>${fmt(p.total_a_pagar ?? p.total_neto)}</td>
                   <td onClick={(e) => e.stopPropagation()}>
                     <div className={l.accionesFila}>
-                      <BotonVer to={`/panel/liquidation/${p.id}`} etiqueta={`Ver pago de ${mesLabel(p.mes)} ${p.anio}`} />
+                      <BotonVer to={`/panel/liquidation/${p.id}`} etiqueta={`Ver pago Nº ${p.id} de ${mesLabel(p.mes)} ${p.anio}`} />
                       <BotonPlano
                         type="button"
                         className={l.botonIconoPeligro}
                         onClick={() => setDeleteTarget(p)}
                         title="Eliminar"
-                        aria-label={`Eliminar pago de ${mesLabel(p.mes)} ${p.anio}`}
+                        aria-label={`Eliminar pago Nº ${p.id} de ${mesLabel(p.mes)} ${p.anio}`}
                       >
                         <Trash2 size={16} />
                       </BotonPlano>
@@ -306,7 +313,7 @@ const PagosList: React.FC = () => {
             </>
           }
         >
-          <p>¿Eliminar el pago de <strong>{mesLabel(deleteTarget.mes)} {deleteTarget.anio}</strong>?</p>
+          <p>¿Eliminar el pago <strong>Nº {deleteTarget.id} de {mesLabel(deleteTarget.mes)} {deleteTarget.anio}</strong>?</p>
           <DialogoAviso tono="peligro">Esta acción no se puede deshacer.</DialogoAviso>
         </Dialogo>
       )}

@@ -5,6 +5,7 @@ export type FocusField =
   | "medicoEjecutor"
   | "obraSocial"
   | "paciente"
+  | "fechaPrescripcion"
   | "fecha"
   | "codigo"
   | "autorizacion"

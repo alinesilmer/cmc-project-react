@@ -153,7 +153,7 @@ const TONO_EVENTO: Record<string, string> = {
 
 const CAMPO_LABEL: Record<string, string> = {
   cod_med: "Médico", cod_clinica: "Clínica", cod_nom: "Código", nomenclador_id: "Nomenclador",
-  fecha_practica: "Fecha de práctica", dni_p: "Identificador del paciente", nom_ape_p: "Paciente",
+  fecha_practica: "Fecha de práctica", fecha_prescripcion: "Fecha de prescripción", dni_p: "Identificador del paciente", nom_ape_p: "Paciente",
   autorizacion: "Autorización", nro_orden: "Nro de orden", cantidad: "Cantidad", sesion: "Sesiones",
   porc: "Porcentaje", via: "Vía", tipo: "Tipo", manual: "Cálculo", honorarios: "Honorarios",
   gastos: "Gastos", ayudante: "Ayudante", coseguro: "Coseguro", importe_total: "Total",

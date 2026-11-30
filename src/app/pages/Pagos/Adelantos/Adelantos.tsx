@@ -28,6 +28,7 @@ import {
   type FacturaParaAdelanto,
   estadoAdelantoLabel,
 } from "./utiles";
+import { aniosParaSelector } from "@/app/pages/Pagos/utiles";
 import BotonPlano from "@/app/components/ui/BotonPlano/BotonPlano";
 
 const OBRAS_SOCIALES_URL = "/api/obras_social/";
@@ -35,8 +36,7 @@ const OBRAS_SOCIALES_URL = "/api/obras_social/";
 const estadoClass = (e: string) =>
   ({ A: lq.abierto, C: lq.cerrado, L: lq.enLiquidacion, AP: lq.aplicado })[e] ?? "";
 
-const currentYear = new Date().getFullYear();
-const YEARS = Array.from({ length: 6 }, (_, i) => currentYear - i);
+const YEARS = aniosParaSelector(5);
 
 const mensajeDe = (e: any, porDefecto: string) => {
   const detail = e?.response?.data?.detail;

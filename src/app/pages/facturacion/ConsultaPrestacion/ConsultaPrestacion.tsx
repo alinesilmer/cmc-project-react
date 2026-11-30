@@ -359,7 +359,12 @@ const ConsultaPrestacion: React.FC = () => {
                     {lista!.map((row) => (
                       <tr key={row.id}>
                         <td className={styles.idCell}>{row.id}</td>
-                        <td>{fmtFecha(row.fecha_practica)}</td>
+                        <td>
+                          {fmtFecha(row.fecha_practica)}
+                          {row.fecha_prescripcion && (
+                            <div className={styles.cardSub}>Presc. {fmtFecha(row.fecha_prescripcion)}</div>
+                          )}
+                        </td>
                         <td>{row.cod_medico}</td>
                         <td className={styles.codeCell}>{row.cod_nomenclador ?? "—"}</td>
                         <td className={`${styles.tdRight} ${styles.moneyCell}`}>{formatMoney(row.importe_total)}</td>
@@ -413,6 +418,9 @@ const ConsultaPrestacion: React.FC = () => {
               <p className={styles.fichaMeta}>
                 Origen: {ORIGEN_LABEL[ficha.prestacion.origen_carga ?? ""] ?? ficha.prestacion.origen_carga ?? "—"}
                 {" · "}Período {ficha.prestacion.periodo_label ?? ficha.prestacion.periodo}
+                {ficha.prestacion.fecha_prescripcion && (
+                  <>{" · "}Prescripción del {fmtFecha(ficha.prestacion.fecha_prescripcion)}</>
+                )}
                 {" · "}Cargada el {fmtFechaHora(ficha.prestacion.created)}
                 {ficha.prestacion.usuario && ` por ${ficha.cargado_por?.nombre ?? ficha.prestacion.usuario}`}
               </p>

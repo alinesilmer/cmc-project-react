@@ -1,3 +1,4 @@
+import { fechaDeInstante } from "@/app/shared/lib/fechas";
 import { formatoImporte } from "@/app/shared/lib/formatos";
 // Tipos compartidos del módulo Pagos / Liquidación
 
@@ -127,6 +128,9 @@ export type AtencionSearchRow = {
   importe_total: string | null;
   periodo: string;
   cod_obr: string;
+  // Con qué se precarga el débito: suman importe_total (honorarios y gastos de arriba son los de una unidad).
+  precarga_honorarios: string;
+  precarga_gastos: string;
 };
 
 // Fila de GET /api/periodos/disponibles_lotes_ajustes: una factura cerrada (original o complementaria).
@@ -234,16 +238,19 @@ export const MESES = [
 ];
 export const mesLabel = (m: number) => MESES[(m - 1) % 12] ?? String(m);
 
+/**
+ * Cómo se nombra un pago en las pantallas, los PDF y los Excel: «Nº 4392 · Noviembre 2026». El número es el del pago
+ * (el de la liquidación del sistema anterior) y es lo que distingue a los varios pagos de un mismo mes; mes/año solo
+ * se repetía (H-004, H-023).
+ */
+export const nombrePago = (p: { id: number; mes: number; anio: number }) => `Nº ${p.id} · ${mesLabel(p.mes)} ${p.anio}`;
+
 // Sin `style: "currency"` a propósito: los ~100+ call-sites de `fmt()` en este módulo ya anteponen "$"/"-$"/"+$" a mano — agregar el símbolo acá lo duplicaría.
 export const fmt = (n: number | string | null | undefined) =>
   formatoImporte.format(Number(n ?? 0));
 
-/** «27/08/2026» desde una fecha ISO (con o sin hora); «—» si no hay. Toma la fecha tal cual viene, sin pasar por zona horaria. */
-export const fechaDMA = (iso: string | null | undefined): string => {
-  if (!iso) return "—";
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
-  return m ? `${m[3]}/${m[2]}/${m[1]}` : iso;
-};
+/** «27/08/2026» de un instante de la API (alta, cierre, emisión: vienen en UTC) en hora de Corrientes; «—» si no hay. */
+export const fechaDMA = (iso: string | null | undefined): string => fechaDeInstante(iso);
 
 /** % de pago de un ítem (ajuste) de un lote: arranca siempre en 100 y es propio del ítem, no se toma de la factura. */
 export const PORCENTAJE_ITEM_DEFECTO = "100";

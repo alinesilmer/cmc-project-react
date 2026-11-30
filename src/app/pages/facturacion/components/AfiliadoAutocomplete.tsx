@@ -12,12 +12,16 @@ interface Props {
   /** Texto a mostrar antes de que el usuario busque (al editar, o tras crear uno). */
   presetLabel?: string;
   blurOnSelect?: boolean;
+  /** Lo que hay escrito sin haber elegido a nadie (vacío al elegir o al borrar). */
+  onTextoChange?: (texto: string) => void;
 }
 
-const AfiliadoAutocomplete: React.FC<Props> = ({ value, onChange, disabled, presetLabel, blurOnSelect }) => {
+const AfiliadoAutocomplete: React.FC<Props> = ({ value, onChange, disabled, presetLabel, blurOnSelect, onTextoChange }) => {
   const [options, setOptions] = useState<AfiliadoRead[]>([]);
   const [loading, setLoading] = useState(false);
-  const abortRef = useRef<AbortController | null>(null);
+  const [fallo, setFallo] = useState(false);
+  // Número de la última búsqueda: la respuesta de una anterior que llega tarde se descarta.
+  const pedidoRef = useRef(0);
 
   // Lo elegido tiene que estar entre las opciones para que `AppSearchSelect` muestre su texto: al editar, o al crear uno desde "+ Agregar afiliado".
   useEffect(() => {
@@ -28,22 +32,38 @@ const AfiliadoAutocomplete: React.FC<Props> = ({ value, onChange, disabled, pres
     });
   }, [value, presetLabel]);
 
-  const search = useCallback(async (q: string) => {
-    if (q.length < 1) { setOptions([]); return; }
-    abortRef.current?.abort();
-    abortRef.current = new AbortController();
-    setLoading(true);
-    try {
-      const rows = await fetchAfiliados(q);
-      setOptions(rows);
-    } catch {
-      // abort or network error
-    } finally {
-      setLoading(false);
-    }
+  const cancelar = useCallback(() => {
+    pedidoRef.current += 1;
   }, []);
 
-  useEffect(() => () => { abortRef.current?.abort(); }, []);
+  // Se consulta con cada tecla. La lista anterior queda a la vista hasta que llega la nueva;
+  // mientras tanto `AppSearchSelect` no la elige sola (Tab/Enter), porque es de lo escrito antes.
+  const search = useCallback(async (q: string) => {
+    onTextoChange?.(q);
+    cancelar();
+    setFallo(false);
+    const texto = q.trim();
+    if (!texto) {
+      setOptions([]);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    const pedido = pedidoRef.current;
+    try {
+      const rows = await fetchAfiliados(texto);
+      if (pedido === pedidoRef.current) setOptions(rows);
+    } catch {
+      if (pedido === pedidoRef.current) {
+        setOptions([]);
+        setFallo(true);
+      }
+    } finally {
+      if (pedido === pedidoRef.current) setLoading(false);
+    }
+  }, [cancelar, onTextoChange]);
+
+  useEffect(() => cancelar, [cancelar]);
 
   const selectOptions: AppSearchSelectOption[] = options.map((a) => ({
     id: a.id,
@@ -56,10 +76,15 @@ const AfiliadoAutocomplete: React.FC<Props> = ({ value, onChange, disabled, pres
       value={value}
       onChange={(id) => {
         const afiliado = id == null ? null : options.find((a) => a.id === Number(id)) ?? null;
+        cancelar();
+        setLoading(false);
+        onTextoChange?.("");
         onChange(afiliado);
       }}
       onQueryChange={search}
       loading={loading}
+      sinElegirMientrasCarga
+      noOptionsText={fallo ? "No se pudo buscar. Volvé a escribir para reintentar." : undefined}
       disabled={disabled}
       blurOnSelect={blurOnSelect}
       // Prestaciones con el paciente fuera del padrón (sólo el nombre, sin afiliado): no hay opción que seleccionar.

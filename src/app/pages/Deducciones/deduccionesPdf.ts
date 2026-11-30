@@ -6,8 +6,6 @@ export type FilaDeduccionPdf = {
   medico: string;
   nroSocio?: number | null;
   concepto: string;
-  /** Sólo si es una cuota («Cuota 4/10»). */
-  cuota?: string;
   /** Cuándo se generó la deducción. */
   fecha: string;
   /** Período que se paga o descuenta. */
@@ -27,7 +25,7 @@ export async function generarDeduccionesPdf(filas: FilaDeduccionPdf[], filtro: s
 
   const cuerpo: Fila[] = filas.map((f) => [
     { t: f.medico, sub: f.nroSocio != null ? `Socio ${f.nroSocio}` : undefined },
-    { t: f.concepto, sub: f.cuota },
+    f.concepto,
     f.fecha,
     { t: f.periodo, sub: f.descontadaEl },
     importe(f.monto),
@@ -46,6 +44,8 @@ export async function generarDeduccionesPdf(filas: FilaDeduccionPdf[], filtro: s
       { titulo: "Monto", ancho: 14, der: true },
     ],
     cuerpo,
+    // Compacta: con miles de renglones (17.735 eran 606 páginas y 27 MB) entra más por hoja (H-011).
+    { compacta: true },
   );
   return pdf.cerrar("Deducciones");
 }

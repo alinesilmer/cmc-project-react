@@ -1,7 +1,6 @@
 // Excel del resumen de pago, con el mismo contenido que el PDF: una sola tabla con facturas, adelantos, lotes y
 // refacturaciones (los lotes con signo), más compensaciones, deducciones por concepto y totales.
 import type ExcelJS from "exceljs";
-import { mesLabel } from "../types";
 import { ESTADO_PAGO, armarResumen, verPorcentaje, type VistaPrevia } from "./resumenPagoPdf";
 
 const AZUL = "FF1B56FF";
@@ -45,11 +44,11 @@ export async function generarResumenExcel(data: VistaPrevia, totalAPagar: number
   // ── Cabecera ──
   const titulo = ws.addRow(["Resumen de pago"]);
   titulo.font = { bold: true, size: 14, color: { argb: AZUL } };
-  if (res.liquidado) ws.addRow([`Liquidación del período ${mesLabel(res.liquidado.mes).toLowerCase()} ${res.liquidado.anio}`]);
+  ws.addRow([`Pago ${res.nombre}`]);
   ws.addRow([]);
   for (const [k, v] of [
-    ["Pago", `Nº ${res.nroPago}`],
-    ["Período liquidado", res.liquidado ? `${mesLabel(res.liquidado.mes)} ${res.liquidado.anio}` : "—"],
+    ["Pago", res.nombre],
+    ["Facturas de", res.periodosLiquidados],
     ["Socios incluidos", data.cantidad_socios != null ? data.cantidad_socios : "—"],
     ["Obras sociales", res.cantidadObrasSociales],
     ["Estado", ESTADO_PAGO[data.estado] ?? data.estado],

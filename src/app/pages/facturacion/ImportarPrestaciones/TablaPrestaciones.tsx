@@ -127,7 +127,12 @@ export default function TablaPrestaciones({ filas, decisiones, onElegir, onDesca
                       {f.descripcion && <small title={f.descripcion}>{f.descripcion}</small>}
                     </div>
                   </td>
-                  <td>{fechaLegible(f.fecha)}</td>
+                  <td>
+                    {fechaLegible(f.fecha)}
+                    {f.fechaPrescripcion && (
+                      <small style={{ display: "block" }} title="Fecha de prescripción">Presc. {fechaLegible(f.fechaPrescripcion)}</small>
+                    )}
+                  </td>
                   <td>{f.afiliado || "—"}</td>
                   <td className={r.num}>{f.cantidad}</td>
                   <td className={r.num}>{entra ? moneda.format(f.importeTotal) : "—"}</td>

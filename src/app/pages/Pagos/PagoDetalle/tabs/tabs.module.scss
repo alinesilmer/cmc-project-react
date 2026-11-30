@@ -289,3 +289,10 @@
 // ── Montos ────────────────────────────────────────────────────────────────────
 .negative { color: $danger-red; }
 .positive { color: $tono-verde-550; }
+
+// Aclaración de una línea debajo de la barra de una solapa.
+.nota {
+  margin: 0;
+  font-size: $font-size-sm;
+  color: $gray-500;
+}

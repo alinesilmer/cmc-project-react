@@ -13,6 +13,8 @@ export type FilaRetencion = {
   nro_socio: number | null;
   nombre: string;
   cuit: string | null;
+  /** Sin CUIT o con uno inválido: se le retiene como persona humana y no se junta con otros socios (H-013). */
+  cuit_valido?: boolean;
   tipo_sujeto: TipoSujeto;
   honorarios: number;
   gastos: number;

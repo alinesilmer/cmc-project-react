@@ -8,6 +8,7 @@ import { useCargaEstadoModos } from "./useCargaEstadoModos";
 import { useCargaEstadoCabecera } from "./useCargaEstadoCabecera";
 import { useCargaEstadoPrestacion } from "./useCargaEstadoPrestacion";
 import { useCargaEstadoPantalla } from "./useCargaEstadoPantalla";
+import { usaFechaPrescripcion } from "../constants";
 
 /** Parte de la lógica de CargaFacturacion: parámetros de la ruta, catálogos y estado del formulario, repartido en cuatro hooks. */
 export function useCargaContexto() {
@@ -70,6 +71,12 @@ export function useCargaContexto() {
     [isComplemento, modos.complementoMeta?.cod_obra, cabecera.obraSocial],
   );
 
+  // En edición, si la O.S. de la fila no está en el catálogo precargado vale la guardada
+  // (la misma que se manda al guardar, ver `doGuardarEdit`).
+  const pideFechaPrescripcion = usaFechaPrescripcion(
+    codObraEfectivo ?? (isEdit ? modos.editMeta?.cod_obra_social : null),
+  );
+
   return {
     navigate,
     notify,
@@ -101,6 +108,7 @@ export function useCargaContexto() {
     gastosEnCero,
     gastosSugeridos,
     codObraEfectivo,
+    pideFechaPrescripcion,
   };
 }
 

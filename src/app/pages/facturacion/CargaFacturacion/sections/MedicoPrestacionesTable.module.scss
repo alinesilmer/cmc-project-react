@@ -170,6 +170,13 @@
   white-space: nowrap;
 }
 
+// Segunda línea de la celda Fecha (sólo O.S. con fecha de prescripción).
+.prescripcion {
+  display: block;
+  font-size: 0.85em;
+  color: $tono-azul-400;
+}
+
 .socioCell {
   display: flex;
   flex-direction: column;

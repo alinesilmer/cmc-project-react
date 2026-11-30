@@ -14,10 +14,10 @@ import s from "./NuevaDeduccion.module.scss";
 import lq from "@/app/pages/Pagos/Liquidacion.module.scss";
 import Tabla from "@/app/components/ui/Tabla/Tabla";
 import { getErrorMessage } from "@/app/shared/lib/utiles";
+import { aniosParaSelector } from "@/app/pages/Pagos/utiles";
 import { opcionDeConcepto } from "@/app/shared/lib/conceptos";
 
-const currentYear = new Date().getFullYear();
-const YEARS = Array.from({ length: 8 }, (_, i) => currentYear + 2 - i);
+const YEARS = aniosParaSelector(5, 2);
 
 type CuotaPreview = {
   nro: number;
@@ -105,10 +105,10 @@ const NuevaDeduccion: React.FC = () => {
 
   const medicoOptions = useMemo<AppSearchSelectOption[]>(
     () =>
+      // «3220 - NOMBRE»: el número de socio va primero (médico y pagador usan las mismas opciones)
       medicos.map((m) => ({
         id: m.id,
-        label: m.nombre,
-        subtitle: m.nro_socio ? `#${m.nro_socio}` : undefined,
+        label: m.nro_socio ? `${m.nro_socio} - ${m.nombre}` : m.nombre,
       })),
     [medicos]
   );

@@ -30,7 +30,8 @@ export function useCargaEstadoCabecera() {
   const [dni, setDni] = useState("");
   const [nombrePaciente, setNombrePaciente] = useState("");
 
-  // Fecha + clínica
+  // Fechas + clínica. La de prescripción sólo se muestra y se envía en las O.S. que la usan.
+  const [fechaPrescripcion, setFechaPrescripcion] = useState("");
   const [fechaPractica, setFechaPractica] = useState("");
   const [codClinica, setCodClinica] = useState<number | null>(null);
 
@@ -65,6 +66,8 @@ export function useCargaEstadoCabecera() {
     setDni,
     nombrePaciente,
     setNombrePaciente,
+    fechaPrescripcion,
+    setFechaPrescripcion,
     fechaPractica,
     setFechaPractica,
     codClinica,

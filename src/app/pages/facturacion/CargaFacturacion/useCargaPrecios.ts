@@ -10,7 +10,7 @@ import type { useCargaContextoCtx } from "./useCargaContexto";
 
 /** Parte de la lógica de CargaFacturacion: precios del código y efectos de carga. El texto es el del componente original. */
 export function useCargaPrecios(previo: useCargaContextoCtx) {
-  const { notify, editId, isEdit, isComplemento, complementoId, loadingReplicar, setComplementoMeta, setLoadingComplemento, setComplementoError, setEditMeta, loadingEdit, setLoadingEdit, setErrorEdicion, setEditHidratado, setMedicoPreset, setCodigoPreset, setClinicaPreset, setEjecutorPreset, autorizacion, setAutorizacion, setCodMedico, setMedicoSeleccionado, setPayeeEsOrganizacion, setCodMedicoEjecutor, setMedicoEjecutor, setObraSocial, loadPeriodo, afiliadoId, setAfiliadoId, dni, setDni, setNombrePaciente, fechaPractica, setFechaPractica, setCodClinica, codNomenclador, setCodNomenclador, setCantidad, setSesion, tipoCalculo, setTipoCalculo, via, setVia, setPorcentaje, setHonorarios, setGastos, setCoseguro, tipoPrestador, setTipoPrestador, setMontoAyudante, setAyudantes, pediatra, setPediatra, setAutorizacionPorIntegrante, ayudantesOriginalesRef, pediatraOriginalRef, headPrestacionIdRef, setRefreshKey, codMedicoEfectivo, gastosSugeridos, codObraEfectivo } = previo;
+  const { notify, editId, isEdit, isComplemento, complementoId, loadingReplicar, setComplementoMeta, setLoadingComplemento, setComplementoError, setEditMeta, loadingEdit, setLoadingEdit, setErrorEdicion, setEditHidratado, setMedicoPreset, setCodigoPreset, setClinicaPreset, setEjecutorPreset, autorizacion, setAutorizacion, setCodMedico, setMedicoSeleccionado, setPayeeEsOrganizacion, setCodMedicoEjecutor, setMedicoEjecutor, setObraSocial, loadPeriodo, afiliadoId, setAfiliadoId, dni, setDni, setNombrePaciente, setFechaPrescripcion, fechaPractica, setFechaPractica, setCodClinica, codNomenclador, setCodNomenclador, setCantidad, setSesion, tipoCalculo, setTipoCalculo, via, setVia, setPorcentaje, setHonorarios, setGastos, setCoseguro, tipoPrestador, setTipoPrestador, setMontoAyudante, setAyudantes, pediatra, setPediatra, setAutorizacionPorIntegrante, ayudantesOriginalesRef, pediatraOriginalRef, headPrestacionIdRef, setRefreshKey, codMedicoEfectivo, gastosSugeridos, codObraEfectivo } = previo;
 
   // Precio del nomenclador (código principal — cirujano/ayudante suelto)
   const {
@@ -67,6 +67,7 @@ export function useCargaPrecios(previo: useCargaContextoCtx) {
         setNombrePaciente(p.nombre_paciente ?? "");
         // La fecha es opcional: si la prestación se cargó sin fecha (carga por cantidad) se deja vacía.
         setFechaPractica(p.fecha_practica ?? "");
+        setFechaPrescripcion(p.fecha_prescripcion ?? "");
         setCodClinica(sel.clinica);
         setAutorizacion(p.autorizacion ?? "");
         setCodNomenclador(p.cod_nomenclador ?? null);

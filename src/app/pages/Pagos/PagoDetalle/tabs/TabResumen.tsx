@@ -74,14 +74,14 @@ const TabResumen: React.FC<Props> = ({ pagoId }) => {
 
   // ── Excel export ──────────────────────────────────────────────
   const exportExcel = async () => {
-    saveAs(await generarResumenExcel(data, totalAPagar), `vista_previa_pago_${periodoLabel.replace(" ", "_")}.xlsx`);
+    saveAs(await generarResumenExcel(data, totalAPagar), `resumen_pago_${data.pago_id}_${periodoLabel.replace(" ", "_")}.xlsx`);
   };
 
   // ── PDF export ────────────────────────────────────────────────
   const exportPDF = async () => {
     const logo = await fetchAsDataUrl(CMC_LOGO_SRC);
     const doc = await generarResumenPdf(data, totalAPagar, logo);
-    doc.save(`vista_previa_pago_${periodoLabel.replace(" ", "_")}.pdf`);
+    doc.save(`resumen_pago_${data.pago_id}_${periodoLabel.replace(" ", "_")}.pdf`);
   };
 
   return (
