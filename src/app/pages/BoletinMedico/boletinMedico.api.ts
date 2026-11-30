@@ -14,6 +14,7 @@ import {
   CODIGOS_PEDIATRIA,
   codigosPediatria,
   ESPECIALIDAD_PEDIATRIA,
+  SIN_BOLETIN_PEDIATRIA,
   NOMBRE_CODIGO,
 } from "./boletinPediatria";
 import { aNumero } from "@/app/shared/lib/utiles";
@@ -149,6 +150,7 @@ async function preciosPediatria(fecha: string): Promise<Map<string, Map<number, 
 
 /** Los códigos de una obra social: los de la lista del Colegio, o, si no está en la lista, todos los de pediatría cuando tiene algún precio propio de la especialidad. */
 function codigosAMostrar(nro: number, precios: Map<string, Map<number, ApiBoletinItem>>): string[] {
+  if (SIN_BOLETIN_PEDIATRIA.has(nro)) return [];
   if (CODIGOS_PEDIATRIA[nro]) return codigosPediatria(nro);
   const conPrecioPropio = CODIGOS_CON_PRECIO_PEDIATRICO.some(
     (codigo) => precios.get(codigo)?.get(nro)?.especialidad_id_colegio === ESPECIALIDAD_PEDIATRIA

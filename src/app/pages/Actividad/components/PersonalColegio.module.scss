@@ -1,0 +1,105 @@
+@use "@/app/styles/all.scss" as *;
+
+// Ver PersonalColegio.tsx.
+
+.lista {
+  overflow: hidden;
+  border-radius: $radio-lg;
+  background: $white;
+  box-shadow: $shadow-sm;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr) 5.5rem 5.5rem 6.5rem;
+  align-items: center;
+  gap: $spacing-4;
+  width: 100%;
+  padding: $spacing-3 $spacing-5;
+  text-align: left;
+
+  @media (max-width: $breakpoint-md) {
+    grid-template-columns: minmax(0, 1fr) 4rem 4rem;
+
+    .tira,
+    .ultima {
+      display: none;
+    }
+  }
+}
+
+.cabecera {
+  padding-block: $spacing-3;
+  background: $primary-blue-darker;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-bold;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: $primary-yellow;
+}
+
+.persona {
+  border-top: 1px solid $gray-100;
+  cursor: pointer;
+
+  &:hover {
+    background: $gray-50;
+  }
+}
+
+.abierta {
+  background: $primary-yellow-light;
+
+  &:hover {
+    background: $primary-yellow-light;
+  }
+}
+
+.quien {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  min-width: 0;
+
+  b {
+    display: block;
+    color: $primary-blue-darker;
+  }
+
+  small {
+    color: $gray-500;
+    font-size: $font-size-sm;
+  }
+}
+
+.barras {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 2.2rem;
+
+  i {
+    flex: 1;
+    min-height: 3px;
+    border-radius: 2px;
+  }
+}
+
+.con {
+  background: $tono-azul-450;
+}
+
+.sin {
+  background: $gray-200;
+}
+
+.cifra b {
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-bold;
+  color: $primary-blue-darker;
+}
+
+.ultima {
+  font-size: $font-size-sm;
+  color: $gray-500;
+}

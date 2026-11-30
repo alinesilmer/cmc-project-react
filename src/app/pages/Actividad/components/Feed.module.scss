@@ -1,0 +1,75 @@
+@use "@/app/styles/all.scss" as *;
+
+// Ver Feed.tsx.
+
+.dia {
+  h3 {
+    margin: $spacing-5 0 $spacing-1;
+    font-family: $fuente-texto;
+    font-size: $font-size-xs;
+    font-weight: $font-weight-bold;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: $gray-500;
+  }
+
+  &:first-child h3 {
+    margin-top: 0;
+  }
+}
+
+.evento {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  padding: $spacing-2 0;
+  border-bottom: 1px solid $gray-100;
+  font-size: $font-size-base;
+
+  time {
+    flex: none;
+    width: 2.6rem;
+    font-variant-numeric: tabular-nums;
+    color: $gray-500;
+  }
+}
+
+.chip {
+  flex: none;
+  min-width: 4.4rem;
+  padding: 0.1rem $spacing-2;
+  border-radius: 999px;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-bold;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: $white;
+}
+
+.carga {
+  background: $primary-blue;
+}
+
+.cierre {
+  background: $success-green;
+}
+
+.texto {
+  min-width: 0;
+
+  small {
+    color: $gray-500;
+  }
+}
+
+.mas {
+  display: block;
+  margin: $spacing-4 auto 0;
+  padding: $spacing-2 $spacing-5;
+  border-radius: 999px;
+  background: $gray-100;
+  font-weight: $font-weight-semibold;
+  color: $primary-blue;
+  cursor: pointer;
+}

@@ -1,0 +1,154 @@
+@use "@/app/styles/all.scss" as *;
+
+// Ver Metricas.tsx.
+
+.lateral {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-5;
+}
+
+.caja {
+  padding: $spacing-4 $spacing-5;
+  border-radius: $radio-lg;
+  background: $white;
+  box-shadow: $shadow-sm;
+
+  h2 {
+    margin: 0 0 $spacing-4;
+    font-family: $fuente-texto;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    color: $primary-blue-darker;
+  }
+}
+
+.barras {
+  display: flex;
+  align-items: flex-end;
+  gap: $spacing-1;
+  height: 7.5rem;
+
+  > div {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 100%;
+  }
+
+  i {
+    display: block;
+    min-height: 2px;
+    border-radius: 3px 3px 0 0;
+    background: $primary-blue;
+  }
+}
+
+.eje {
+  display: flex;
+  justify-content: space-between;
+  margin-top: $spacing-2;
+  font-size: $font-size-xs;
+  color: $gray-500;
+}
+
+.fila,
+.top {
+  display: grid;
+  grid-template-columns: 4.6rem minmax(0, 1fr) 2.4rem;
+  align-items: center;
+  gap: $spacing-3;
+  font-size: $font-size-base;
+
+  & + & {
+    margin-top: $spacing-3;
+  }
+
+  b {
+    text-align: right;
+    color: $primary-blue-darker;
+  }
+}
+
+.top {
+  grid-template-columns: 1.9rem 4.2rem minmax(0, 1fr) 2.4rem;
+}
+
+.nombre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pista {
+  height: 0.55rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: $gray-100;
+
+  i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+  }
+}
+
+.tipoCarga {
+  background: $primary-blue;
+}
+
+.tipoCierre {
+  background: $success-green;
+}
+
+.horas {
+  display: grid;
+  grid-template-columns: repeat(11, 1fr);
+  gap: $spacing-1;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: $spacing-1;
+  }
+
+  i {
+    display: block;
+    height: 1.4rem;
+    border-radius: 3px;
+  }
+
+  span {
+    font-size: $font-size-xs;
+    text-align: center;
+    color: $gray-500;
+  }
+}
+
+.n0 {
+  background: $gray-100;
+}
+
+.n1 {
+  background: $tono-azul-100;
+}
+
+.n2 {
+  background: $tono-azul-250;
+}
+
+.n3 {
+  background: $primary-blue-lighter;
+}
+
+.n4 {
+  background: $primary-blue;
+}
+
+.nada {
+  margin: 0;
+  color: $gray-500;
+  font-size: $font-size-sm;
+}

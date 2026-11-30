@@ -1,6 +1,6 @@
 @use "@/app/styles/all.scss" as *;
 
-// Registro de actividad: la franja y un aviso mientras no exista el registro en el servidor.
+// Registro de actividad: la pantalla; cada pieza tiene su hoja en components/.
 
 .container {
   // En variables porque la franja las necesita para salirse del relleno.
@@ -28,33 +28,5 @@
     --lado: #{$spacing-4};
     --arriba: #{$spacing-4};
     padding: $spacing-4;
-  }
-}
-
-.aviso {
-  display: grid;
-  justify-items: center;
-  gap: $spacing-3;
-  padding: $spacing-12 $spacing-5;
-  border: 1px dashed $gray-300;
-  border-radius: $radio-md;
-  background: $white;
-  color: $gray-600;
-  text-align: center;
-
-  svg {
-    color: $primary-blue;
-  }
-
-  h2 {
-    margin: 0;
-    font-family: $fuente-titulos;
-    font-size: $font-size-xl;
-    color: $primary-blue;
-  }
-
-  p {
-    margin: 0;
-    max-width: 32rem;
   }
 }

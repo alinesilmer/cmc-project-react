@@ -18,6 +18,9 @@ export const NOMBRE_CODIGO: Record<string, string> = {
 
 const COMPLETO = ["420132", "420232", "420332", "320104", "320105"];
 
+/** Obras sociales que no aparecen en el boletín de pediatría, aunque tengan precios cargados. */
+export const SIN_BOLETIN_PEDIATRIA: ReadonlySet<number> = new Set([16]);
+
 export const CODIGOS_PEDIATRIA: Record<number, string[]> = {
   3: COMPLETO,
   4: COMPLETO,

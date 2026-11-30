@@ -1,0 +1,54 @@
+@use "@/app/styles/all.scss" as *;
+
+// Ver DetallePersona.tsx.
+
+.detalle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: $spacing-5;
+  padding: $spacing-5;
+  border-top: 1px solid $gray-200;
+  background: $gray-100;
+
+  @media (max-width: $breakpoint-lg) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cifras {
+  display: grid;
+  gap: $spacing-3;
+  align-content: start;
+
+  > div {
+    padding: $spacing-3 $spacing-4;
+    border-radius: $radio-md;
+    background: $white;
+  }
+
+  b {
+    display: block;
+    font-size: $font-size-3xl;
+    line-height: 1.1;
+    color: $primary-blue-darker;
+  }
+
+  span {
+    font-size: $font-size-sm;
+    color: $gray-500;
+  }
+}
+
+.feed {
+  max-height: 20rem;
+  padding: $spacing-4 $spacing-5;
+  overflow: auto;
+  border-radius: $radio-md;
+  background: $white;
+}
+
+.nada {
+  margin: 0;
+  color: $gray-500;
+  font-size: $font-size-sm;
+}

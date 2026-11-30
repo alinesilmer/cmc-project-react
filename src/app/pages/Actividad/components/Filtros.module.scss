@@ -1,0 +1,44 @@
+@use "@/app/styles/all.scss" as *;
+
+// Ver Filtros.tsx.
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-3;
+}
+
+.pastillas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-2;
+}
+
+.pastilla {
+  padding: $spacing-2 $spacing-4;
+  border: 1px solid $gray-200;
+  border-radius: 999px;
+  background: $white;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: $gray-700;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $primary-blue;
+  }
+}
+
+.activa {
+  border-color: $primary-blue;
+  background: $primary-blue;
+  color: $white;
+}
+
+.fechas {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  color: $gray-500;
+}

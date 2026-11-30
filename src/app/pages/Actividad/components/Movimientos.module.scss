@@ -1,0 +1,51 @@
+@use "@/app/styles/all.scss" as *;
+
+// Ver Movimientos.tsx.
+
+.zona {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24rem;
+  align-items: start;
+  gap: $spacing-5;
+
+  @media (max-width: $breakpoint-lg) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.caja {
+  padding: $spacing-4 $spacing-5 $spacing-5;
+  border-radius: $radio-lg;
+  background: $white;
+  box-shadow: $shadow-sm;
+
+  header {
+    display: flex;
+    align-items: baseline;
+    gap: $spacing-3;
+    margin-bottom: $spacing-4;
+    padding-bottom: $spacing-3;
+    border-bottom: 1px solid $gray-200;
+
+    h2 {
+      margin: 0;
+      font-family: $fuente-texto;
+      font-size: $font-size-lg;
+      font-weight: $font-weight-bold;
+      color: $primary-blue-darker;
+    }
+
+    span {
+      font-size: $font-size-sm;
+      font-weight: $font-weight-semibold;
+      color: $gray-500;
+    }
+  }
+}
+
+.nota {
+  margin: $spacing-4 0 0;
+  font-size: $font-size-sm;
+  color: $gray-500;
+  text-align: center;
+}

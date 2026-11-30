@@ -1,0 +1,37 @@
+@use "@/app/styles/all.scss" as *;
+
+// Ver Avatar.tsx.
+
+.avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-bold;
+  color: $white;
+}
+
+.grande {
+  width: 2.7rem;
+  height: 2.7rem;
+  font-size: $font-size-sm;
+}
+
+.t0 {
+  background: $primary-blue;
+}
+
+.t1 {
+  background: $tono-azul-450;
+}
+
+.t2 {
+  background: $success-green;
+}
+
+.t3 {
+  background: $tono-amarillo-500;
+}
