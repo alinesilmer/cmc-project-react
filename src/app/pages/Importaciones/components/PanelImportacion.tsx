@@ -10,6 +10,7 @@ import { fechaLegible, moneda, periodoLegible } from "../formato";
 import s from "./panel.module.scss";
 import Tabla from "@/app/components/ui/Tabla/Tabla";
 import Paginador from "@/app/components/ui/Paginador/Paginador";
+import TextoCorto from "./TextoCorto";
 
 /** Los controles y la tabla de resultado de una importación. */
 
@@ -151,6 +152,9 @@ export function AccionesImportacion({
 /** Filas por página. Un reporte trae entre 500 y 1.200 prácticas: pintarlas todas cuelga el navegador y no hay forma de leerlas de corrido igual. */
 const POR_PAGINA = 50;
 
+/** Ancho de cada columna en %, en el orden de la tabla: suma 100 para que entre sin desplazar. */
+const ANCHOS = [4, 8, 10, 8, 7, 15, 7, 17, 9, 15];
+
 export function TablaResultado({
   filas,
   elegirSocio,
@@ -180,7 +184,12 @@ export function TablaResultado({
   return (
     <>
     <div className={r.tableWrap}>
-      <Tabla className={r.table}>
+      <Tabla className={`${r.table} ${s.tabla}`}>
+        <colgroup>
+          {ANCHOS.map((ancho, i) => (
+            <col key={i} style={{ width: `${ancho}%` }} />
+          ))}
+        </colgroup>
         <thead>
           <tr>
             <th className={r.num}>#</th>
@@ -212,7 +221,7 @@ export function TablaResultado({
                 <td>
                   {f.resultado === "elegir_socio" && elegirSocio ? elegirSocio(f) : (
                     <>
-                      {f.medico || "—"}
+                      <TextoCorto>{f.medico || "—"}</TextoCorto>
                       {f.nroSocio !== null && (
                         <span className={s.socio}>{f.nroSocio}</span>
                       )}
@@ -220,13 +229,17 @@ export function TablaResultado({
                   )}
                 </td>
                 <td className={r.num}>{f.codigo || "—"}</td>
-                <td className={s.practica}>{f.descripcion}</td>
+                <td>{f.descripcion ? <TextoCorto>{f.descripcion}</TextoCorto> : "—"}</td>
                 <td className={r.num}>
                   {entra ? moneda.format(f.importeTotal) : "—"}
                 </td>
                 <td className={s.motivo}>
-                  {f.motivo || (f.aviso ? null : "—")}
-                  {f.aviso && <span className={s.aviso}>{f.aviso}</span>}
+                  {f.motivo ? <TextoCorto>{f.motivo}</TextoCorto> : (f.aviso ? null : "—")}
+                  {f.aviso && (
+                    <span className={s.aviso}>
+                      <TextoCorto>{f.aviso}</TextoCorto>
+                    </span>
+                  )}
                 </td>
               </tr>
             );

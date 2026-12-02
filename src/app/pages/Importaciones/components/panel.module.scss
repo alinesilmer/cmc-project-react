@@ -85,9 +85,10 @@
   display: flex;
   flex-direction: column;
   gap: $spacing-1;
-  min-width: 15rem;
+  min-width: 0;
 
   select {
+    width: 100%;
     font-size: $font-size-xs;
     padding: 2px $spacing-1;
   }
@@ -117,17 +118,56 @@
   font-variant-numeric: tabular-nums;
 }
 
-.practica {
-  min-width: 14rem;
-  max-width: 26rem;
-}
-
 .motivo {
-  min-width: 16rem;
-  max-width: 32rem;
   font-size: $font-size-xs;
   line-height: 1.45;
   color: $gray-600;
+}
+
+// ─── Tabla sin desplazamiento ─────────────────────────────────────────────────
+
+// Columnas de ancho fijo y texto que cae a la línea de abajo: la tabla entra entera en pantalla.
+table.tabla {
+  min-width: 60rem;
+  table-layout: fixed;
+
+  th,
+  td {
+    padding: $spacing-3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    vertical-align: top;
+  }
+
+  td {
+    font-size: $font-size-sm;
+  }
+}
+
+// Hasta tres renglones; el resto se ve con «Ver más».
+.textoCorto {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.textoAbierto {
+  white-space: pre-line;
+}
+
+.verMas {
+  display: block;
+  margin-top: $spacing-1;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: $font-size-xs;
+  color: $primary-blue;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 // ─── Acciones ─────────────────────────────────────────────────────────────────

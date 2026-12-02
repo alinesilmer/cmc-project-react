@@ -20,7 +20,7 @@ export const CONTACTO = {
   whatsapp: {
     sede: `54${TELEFONO_SEDE}`,
     padrones: "5493794252323",
-    auditoria: "5493794880598",
+    auditoria: "5493794252323",
     /** Quinta y seguros los atiende la misma persona. */
     servicios: "543794404497",
   },
