@@ -40,7 +40,6 @@ export default function ActividadPage() {
           {solapa === "movimientos" ? (
             <Movimientos
               key={a.version}
-              traidos={a.movimientos.length}
               visibles={a.visibles}
               personas={a.personas}
               cargando={a.cargandoMovimientos}

@@ -8,14 +8,14 @@ import Vacio from "@/app/components/ui/Vacio/Vacio";
 import { formatoNumero } from "@/app/shared/lib/formatos";
 
 import type { Movimiento, Persona } from "../actividad.types";
-import { diaDe, haceCuanto, porDia, totalDe } from "../calculos";
+import { HORAS, porHora, totalDe, ultimaHora } from "../calculos";
 import Avatar from "./Avatar";
 import DetallePersona from "./DetallePersona";
 import s from "./PersonalColegio.module.scss";
 
 type Props = {
   personas: Persona[];
-  /** Los movimientos recientes ya filtrados: de ahí salen la tira y la última actividad. */
+  /** Los movimientos del día ya filtrados: de ahí salen la tira y la última hora. */
   movimientos: Movimiento[];
   cargando: boolean;
 };
@@ -23,11 +23,10 @@ type Props = {
 /** Cuántas personas entran en cada página. */
 const POR_PAGINA = 10;
 
-/** Solapa «Personal de Colegio»: cuánto hizo cada persona del Colegio en el período. */
+/** Solapa «Personal de Colegio»: cuánto hizo cada persona del Colegio en el día. */
 export default function PersonalColegio({ personas, movimientos, cargando }: Props) {
   const [abierta, setAbierta] = useState<string | null>(null);
   const [pagina, setPagina] = useState(1);
-  const dias = useMemo(() => porDia(movimientos).map((d) => d.dia), [movimientos]);
   const porUsuario = useMemo(() => {
     const mapa = new Map<string, Movimiento[]>();
     for (const m of movimientos) {
@@ -43,23 +42,21 @@ export default function PersonalColegio({ personas, movimientos, cargando }: Pro
   const actual = Math.min(pagina, totalPaginas);
   const inicio = (actual - 1) * POR_PAGINA;
 
-  if (personas.length === 0) return <Vacio icono={Users}>Nadie con actividad en ese período</Vacio>;
+  if (personas.length === 0) return <Vacio icono={Users}>Nadie con actividad ese día</Vacio>;
 
   return (
     <div className={s.lista}>
       <div className={`${s.fila} ${s.cabecera}`}>
         <span>Persona</span>
-        <span className={s.tira}>Movimientos recientes</span>
+        <span className={s.tira}>Por hora</span>
         <span>Cargas</span>
         <span>Facturas</span>
         <span>Última</span>
       </div>
       {personas.slice(inicio, inicio + POR_PAGINA).map((p) => {
         const mios = porUsuario.get(p.usuario) ?? [];
-        const porDiaPropio = new Map<string, number>();
-        for (const m of mios) porDiaPropio.set(diaDe(m), (porDiaPropio.get(diaDe(m)) ?? 0) + 1);
-        const maximo = Math.max(1, ...porDiaPropio.values());
-        const ultimo = mios.reduce<string | undefined>((u, m) => (!u || diaDe(m) > u ? diaDe(m) : u), undefined);
+        const horas = porHora(mios);
+        const maximo = Math.max(1, ...horas);
         const abierto = abierta === p.usuario;
 
         return (
@@ -78,10 +75,9 @@ export default function PersonalColegio({ personas, movimientos, cargando }: Pro
                 </span>
               </span>
               <span className={`${s.tira} ${s.barras}`} aria-hidden="true">
-                {dias.map((dia) => {
-                  const n = porDiaPropio.get(dia) ?? 0;
-                  return <i key={dia} className={n ? s.con : s.sin} style={{ height: `${Math.max(8, (n / maximo) * 100)}%` }} />;
-                })}
+                {HORAS.map((h, i) => (
+                  <i key={h} className={horas[i] ? s.con : s.sin} style={{ height: `${Math.max(8, (horas[i] / maximo) * 100)}%` }} />
+                ))}
               </span>
               <span className={s.cifra}>
                 <b>{formatoNumero.format(p.cargas)}</b>
@@ -89,7 +85,7 @@ export default function PersonalColegio({ personas, movimientos, cargando }: Pro
               <span className={s.cifra}>
                 <b>{formatoNumero.format(p.cierres)}</b>
               </span>
-              <span className={s.ultima}>{haceCuanto(ultimo)}</span>
+              <span className={s.ultima}>{ultimaHora(mios) ?? "—"}</span>
             </BotonPlano>
             {abierto && <DetallePersona persona={p} movimientos={mios} total={totalDe(p)} />}
           </div>

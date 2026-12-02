@@ -1,0 +1,67 @@
+@use "@/app/styles/all.scss" as *;
+
+.container {
+  // En variables porque la franja las necesita para salirse del relleno.
+  --lado: #{$spacing-12};
+  --arriba: #{$spacing-8};
+
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-5;
+  min-height: 100%;
+  padding: $spacing-8 $spacing-12;
+
+  // La franja ya trae su margen; el `gap` alcanza.
+  > :first-child {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: $breakpoint-md) {
+    --lado: #{$spacing-5};
+    --arriba: #{$spacing-5};
+    padding: $spacing-5;
+  }
+
+  @media (max-width: $breakpoint-sm) {
+    --lado: #{$spacing-4};
+    --arriba: #{$spacing-4};
+    padding: $spacing-4;
+  }
+}
+
+.selector {
+  width: min(26rem, 100%);
+}
+
+.descargas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-3;
+}
+
+.clausula {
+  padding: $spacing-4 $spacing-5;
+  border: 1px solid $gray-200;
+  border-radius: $radio-lg;
+  background: $white;
+  font-size: $font-size-sm;
+  color: $gray-700;
+
+  p {
+    margin: 0;
+  }
+
+  p + p {
+    margin-top: $spacing-2;
+  }
+}
+
+.cuenta {
+  margin: 0 0 $spacing-3;
+  font-weight: $font-weight-semibold;
+  color: $gray-500;
+}
+
+.tabla {
+  overflow-x: auto;
+}

@@ -59,7 +59,7 @@ export function useMedicosExport() {
   const [exportError, setExportError] = useState<string | null>(null);
 
   const onExportWithFilters = useCallback(
-    async (format: ExportFormat, filters: FilterSelection, logoFile: File | null) => {
+    async (format: ExportFormat, filters: FilterSelection, logoFile: File | null, extra?: Record<string, string>) => {
       setExportLoading(true);
       setExportError(null);
 
@@ -73,6 +73,7 @@ export function useMedicosExport() {
         // Un solo pedido: la API ordena sólo por nombre y, por tandas, los homónimos podrían repetirse o faltar.
         const rows = await getJSON<MedicoRow[]>("/api/medicos/all", {
           ...mapUIToQuery(filters),
+          ...extra,
           limit: 20000,
           skip: 0,
         });

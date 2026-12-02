@@ -25,6 +25,8 @@ import BotonVer from "@/app/components/ui/BotonVer/BotonVer";
 import Paginador from "@/app/components/ui/Paginador/Paginador";
 import { comoErrorApi } from "@/app/shared/lib/httpErrors";
 import BotonPlano from "@/app/components/ui/BotonPlano/BotonPlano";
+import Segmentos from "@/app/components/ui/Segmentos/Segmentos";
+import { formatoNumero } from "@/app/shared/lib/formatos";
 
 function normalizeBool(v: unknown): boolean {
   if (typeof v === "boolean") return v;
@@ -546,6 +548,14 @@ const PARAMS_TAB: Record<TabSocios, Record<string, string>> = {
   organizaciones: { es_organizacion: "1" },
 };
 
+// Sólo en «Activos»: «facturan» son los que facturaron al menos una vez en los últimos 12 meses.
+const OPCIONES_FACTURACION = [
+  { valor: "todos", rotulo: "Todos" },
+  { valor: "facturan", rotulo: "Facturan" },
+] as const;
+
+type Facturacion = (typeof OPCIONES_FACTURACION)[number]["valor"];
+
 const UsersList: React.FC = () => {
   const [rawUsers, setRawUsers] = useState<MedicoRow[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -553,7 +563,10 @@ const UsersList: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [page, setPage] = useState(0);
   const [tab, setTab] = useState<TabSocios>("activos");
+  const [facturacion, setFacturacion] = useState<Facturacion>("todos");
+  const soloFacturan = tab === "activos" && facturacion === "facturan";
   const [isLastPage, setIsLastPage] = useState(false);
+  const [total, setTotal] = useState<number | undefined>(undefined);
   const navigate = useNavigate();
 
   const [error, setError] = useState<string | null>(null);
@@ -619,16 +632,18 @@ const UsersList: React.FC = () => {
       const params: Record<string, unknown> = {
         ...filterParams,
         ...PARAMS_TAB[tab],
+        ...(soloFacturan && { facturan: "1" }),
         skip: page * PAGE_SIZE,
         limit: PAGE_SIZE,
       };
       if (q.length >= 2) params.q = q;
 
       try {
-        const data = await listarSocios(params);
+        const { data, totalCount } = await listarSocios(params);
         if (cancelled) return;
         const rows: MedicoRow[] = Array.isArray(data) ? data : [];
         setRawUsers(rows);
+        setTotal(totalCount);
         setIsLastPage(rows.length < PAGE_SIZE);
         setInitialized(true);
       } catch (err) {
@@ -644,7 +659,7 @@ const UsersList: React.FC = () => {
       cancelled = true;
       if (debounceRef.current) window.clearTimeout(debounceRef.current);
     };
-  }, [committedFilters, searchTerm, page, tab]);
+  }, [committedFilters, searchTerm, page, tab, soloFacturan]);
 
   // El servidor ya aplica la mayoría de los filtros; client-only: adherente, tieneMalapraxis (belt-and-suspenders)
   const filteredUsers = useMemo(() => {
@@ -652,6 +667,13 @@ const UsersList: React.FC = () => {
     // especialidades en deps: recalcula los nombres cuando el catálogo termina de cargar
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rawUsers, committedFilters, especialidades]);
+
+  // Estos filtros se aplican sólo en pantalla: con ellos el total del servidor no es el del listado.
+  const { otros, vencimientos, faltantes } = committedFilters;
+  const totalConfiable =
+    !faltantes?.enabled && !otros.cuit && !otros.adherente &&
+    !vencimientos.dias && !vencimientos.fechaDesde && !vencimientos.fechaHasta &&
+    filteredUsers.length === rawUsers.length;
 
   function handleSearchChange(e: React.ChangeEvent<HTMLInputElement>) {
     setSearchTerm(e.target.value);
@@ -671,7 +693,9 @@ const UsersList: React.FC = () => {
     setPage(0);
 
     const fixedLogo = await getFixedLogoFile();
-    const ok = await onExportWithFilters(format, fixed, fixedLogo);
+    // Con «Facturan» elegido, el archivo trae lo mismo que la tabla.
+    const delListado = soloFacturan ? { estado: "activos", facturan: "1" } : undefined;
+    const ok = await onExportWithFilters(format, fixed, fixedLogo, delListado);
     if (ok) setIsExportOpen(false);
   }
 
@@ -811,6 +835,14 @@ const UsersList: React.FC = () => {
           value={searchTerm}
           onChange={handleSearchChange}
         />
+        {tab === "activos" && (
+          <Segmentos
+            ariaLabel="Facturación"
+            opciones={[...OPCIONES_FACTURACION]}
+            valor={facturacion}
+            onChange={(v) => { setFacturacion(v); setPage(0); }}
+          />
+        )}
         <div className={styles.headerActions}>
           {/* Control de calidad del padrón: sólo lectura, no modifica datos. */}
           <Button
@@ -860,6 +892,12 @@ const UsersList: React.FC = () => {
         <div style={{ textAlign: "center", padding: "8px 0", color: "red", fontSize: 13 }}>
           {error}
         </div>
+      )}
+
+      {total !== undefined && totalConfiable && (
+        <p className={styles.cuenta} aria-live="polite">
+          {formatoNumero.format(total)} {tab === "organizaciones" ? "organizaciones" : "médicos"} en el listado
+        </p>
       )}
 
       <div className={styles.tableContainer}>

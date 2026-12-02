@@ -31,6 +31,13 @@
   }
 }
 
+// Cuántos hay en total, arriba de la tabla.
+.cuenta {
+  margin: 0 0 $spacing-2;
+  font-size: $font-size-sm;
+  color: $gray-500;
+}
+
 .header {
   display: flex;
   justify-content: space-between;

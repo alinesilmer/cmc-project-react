@@ -10,7 +10,7 @@ type Props = {
   total: number;
 };
 
-/** Lo que hizo una persona: los totales del período y sus últimos movimientos. */
+/** Lo que hizo una persona: los totales del día y sus movimientos. */
 export default function DetallePersona({ persona, movimientos, total }: Props) {
   return (
     <div className={s.detalle}>
@@ -32,7 +32,7 @@ export default function DetallePersona({ persona, movimientos, total }: Props) {
         {movimientos.length > 0 ? (
           <Feed movimientos={movimientos} conPersona={false} porPagina={10} />
         ) : (
-          <p className={s.nada}>Sin movimientos entre los últimos del Colegio</p>
+          <p className={s.nada}>Sin movimientos ese día</p>
         )}
       </div>
     </div>

@@ -2,47 +2,45 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { listarCargaPorUsuario, listarCierresPorUsuario } from "@/app/pages/facturacion/api";
+import { hoyISO } from "@/app/shared/lib/fechas";
 import { detalleDeError } from "@/app/shared/lib/httpErrors";
 
 import { listarMovimientos } from "./actividad.api";
 import type { FiltrosActividad } from "./actividad.types";
-import { filtrarMovimientos, rangoDe, unirPersonas } from "./calculos";
+import { filtrarMovimientos, unirPersonas } from "./calculos";
 
-const INICIALES: FiltrosActividad = { q: "", tipo: "todos", dias: 30, desde: "", hasta: "" };
-
-/** Filtros de la pantalla y los datos que salen de las rutas que ya existen en el servidor. */
+/** Filtros de la pantalla y los datos del día elegido. */
 export function useActividad(habilitado: boolean) {
-  const [filtros, setFiltros] = useState<FiltrosActividad>(INICIALES);
+  const [filtros, setFiltros] = useState<FiltrosActividad>(() => ({ q: "", tipo: "todos", dia: hoyISO() }));
   // Sube con cada cambio de filtro: las listas con página lo usan de `key` para volver a la primera.
   const [version, setVersion] = useState(0);
-  const rango = useMemo(() => rangoDe(filtros), [filtros]);
-  // Con una sola fecha escrita todavía no hay rango que consultar.
-  const rangoListo = filtros.dias !== null || Boolean(filtros.desde && filtros.hasta);
+  const { dia } = filtros;
+  const rango = { desde: dia, hasta: dia };
 
   const movimientos = useQuery({
-    queryKey: ["actividad", "movimientos"],
-    queryFn: listarMovimientos,
+    queryKey: ["actividad", "movimientos", dia],
+    queryFn: () => listarMovimientos(dia),
     enabled: habilitado,
   });
   const cargas = useQuery({
-    queryKey: ["actividad", "cargas", rango],
+    queryKey: ["actividad", "cargas", dia],
     queryFn: () => listarCargaPorUsuario({ ...rango, limit: 200 }),
-    enabled: habilitado && rangoListo,
+    enabled: habilitado,
   });
   const cierres = useQuery({
-    queryKey: ["actividad", "cierres", rango],
+    queryKey: ["actividad", "cierres", dia],
     queryFn: () => listarCierresPorUsuario({ ...rango, limit: 200 }),
-    enabled: habilitado && rangoListo,
+    enabled: habilitado,
   });
 
   const visibles = useMemo(
-    () => filtrarMovimientos(movimientos.data ?? [], rango, filtros.q, filtros.tipo),
-    [movimientos.data, rango, filtros.q, filtros.tipo]
+    () => filtrarMovimientos(movimientos.data ?? [], filtros.q, filtros.tipo),
+    [movimientos.data, filtros.q, filtros.tipo]
   );
   // La lista de personas ignora el tipo: ese filtro es sólo de la solapa de movimientos.
   const delPersonal = useMemo(
-    () => filtrarMovimientos(movimientos.data ?? [], rango, filtros.q, "todos"),
-    [movimientos.data, rango, filtros.q]
+    () => filtrarMovimientos(movimientos.data ?? [], filtros.q, "todos"),
+    [movimientos.data, filtros.q]
   );
   const personas = useMemo(
     () => unirPersonas(cargas.data ?? [], cierres.data ?? [], filtros.q),
@@ -57,7 +55,6 @@ export function useActividad(habilitado: boolean) {
       setFiltros((f) => ({ ...f, ...cambio }));
       setVersion((v) => v + 1);
     },
-    movimientos: movimientos.data ?? [],
     visibles,
     delPersonal,
     personas,

@@ -23,36 +23,6 @@
   }
 }
 
-.barras {
-  display: flex;
-  align-items: flex-end;
-  gap: $spacing-1;
-  height: 7.5rem;
-
-  > div {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    justify-content: flex-end;
-    height: 100%;
-  }
-
-  i {
-    display: block;
-    min-height: 2px;
-    border-radius: 3px 3px 0 0;
-    background: $primary-blue;
-  }
-}
-
-.eje {
-  display: flex;
-  justify-content: space-between;
-  margin-top: $spacing-2;
-  font-size: $font-size-xs;
-  color: $gray-500;
-}
-
 .fila,
 .top {
   display: grid;

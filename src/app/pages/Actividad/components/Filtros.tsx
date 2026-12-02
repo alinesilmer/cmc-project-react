@@ -1,16 +1,10 @@
 import BotonPlano from "@/app/components/ui/BotonPlano/BotonPlano";
 import CampoFecha from "@/app/components/ui/CampoFecha/CampoFecha";
 import SearchField from "@/app/components/ui/SearchField/SearchField";
+import { hoyISO } from "@/app/shared/lib/fechas";
 
 import type { FiltrosActividad } from "../actividad.types";
 import s from "./Filtros.module.scss";
-
-const ATAJOS: { dias: number; rotulo: string }[] = [
-  { dias: 1, rotulo: "Hoy" },
-  { dias: 7, rotulo: "7 días" },
-  { dias: 30, rotulo: "30 días" },
-  { dias: 90, rotulo: "90 días" },
-];
 
 const TIPOS: { tipo: FiltrosActividad["tipo"]; rotulo: string }[] = [
   { tipo: "todos", rotulo: "Todo" },
@@ -25,7 +19,7 @@ type Props = {
   onChange: (cambio: Partial<FiltrosActividad>) => void;
 };
 
-/** Persona y período: lo mismo para las dos solapas. */
+/** Persona y día: lo mismo para las dos solapas. */
 export default function Filtros({ filtros, conTipo = false, onChange }: Props) {
   return (
     <div className={s.filtros}>
@@ -35,19 +29,8 @@ export default function Filtros({ filtros, conTipo = false, onChange }: Props) {
         onChange={(e) => onChange({ q: e.target.value })}
         onClear={() => onChange({ q: "" })}
       />
-      <div className={s.pastillas}>
-        {ATAJOS.map(({ dias, rotulo }) => (
-          <BotonPlano
-            key={dias}
-            type="button"
-            className={`${s.pastilla} ${filtros.dias === dias ? s.activa : ""}`}
-            aria-pressed={filtros.dias === dias}
-            onClick={() => onChange({ dias, desde: "", hasta: "" })}
-          >
-            {rotulo}
-          </BotonPlano>
-        ))}
-      </div>
+      {/* Un campo vaciado no cambia nada: siempre hay un día elegido. */}
+      <CampoFecha ariaLabel="Día" value={filtros.dia} max={hoyISO()} onChange={(dia) => dia && onChange({ dia })} />
       {conTipo && (
         <div className={s.pastillas}>
           {TIPOS.map(({ tipo, rotulo }) => (
@@ -63,11 +46,6 @@ export default function Filtros({ filtros, conTipo = false, onChange }: Props) {
           ))}
         </div>
       )}
-      <div className={s.fechas}>
-        <CampoFecha ariaLabel="Desde" value={filtros.desde} max={filtros.hasta || undefined} onChange={(desde) => onChange({ desde, dias: null })} />
-        <span aria-hidden="true">→</span>
-        <CampoFecha ariaLabel="Hasta" value={filtros.hasta} min={filtros.desde || undefined} onChange={(hasta) => onChange({ hasta, dias: null })} />
-      </div>
     </div>
   );
 }

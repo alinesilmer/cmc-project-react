@@ -15,7 +15,7 @@ export interface Movimiento {
   importe: Money;
 }
 
-/** Lo que cada persona del Colegio hizo en el rango elegido. */
+/** Lo que cada persona del Colegio hizo en el día elegido. */
 export interface Persona {
   usuario: string;
   nombre: string;
@@ -25,17 +25,10 @@ export interface Persona {
   importeCierres: number;
 }
 
-export interface Rango {
-  desde: string;
-  hasta: string;
-}
-
 export interface FiltrosActividad {
   q: string;
   /** Qué movimientos se ven: todos, sólo cargas o sólo facturas. */
   tipo: "todos" | TipoMovimiento;
-  /** Atajo elegido (1, 7, 30, 90) o `null` si se escribieron las fechas. */
-  dias: number | null;
-  desde: string;
-  hasta: string;
+  /** El día que se mira, `YYYY-MM-DD`. */
+  dia: string;
 }

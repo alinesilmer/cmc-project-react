@@ -1,7 +1,7 @@
 import { fechaAISO, hoyISO, parseFechaLocal } from "@/app/shared/lib/fechas";
 import type { CargaPorUsuario, CierresPorUsuario } from "@/app/pages/facturacion/types";
 
-import type { FiltrosActividad, Movimiento, Persona, Rango, TipoMovimiento } from "./actividad.types";
+import type { FiltrosActividad, Movimiento, Persona, TipoMovimiento } from "./actividad.types";
 
 export const HORAS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
 
@@ -22,22 +22,11 @@ export function iniciales(nombre: string): string {
   return ((partes[0]?.[0] ?? "") + (partes.length > 1 ? partes[partes.length - 1][0] : "")).toUpperCase() || "?";
 }
 
-/** El rango a consultar: las fechas escritas, o los últimos `dias` días contando hoy. */
-export function rangoDe({ dias, desde, hasta }: FiltrosActividad): Rango {
-  if (dias === null) return { desde, hasta };
-  const inicio = new Date();
-  inicio.setDate(inicio.getDate() - (dias - 1));
-  return { desde: fechaAISO(inicio), hasta: hoyISO() };
-}
-
-/** Los movimientos del rango y de la persona buscada. */
-export function filtrarMovimientos(movs: Movimiento[], rango: Rango, q: string, tipo: FiltrosActividad["tipo"]): Movimiento[] {
+/** Los movimientos de la persona buscada y del tipo elegido. */
+export function filtrarMovimientos(movs: Movimiento[], q: string, tipo: FiltrosActividad["tipo"]): Movimiento[] {
   const buscado = q.trim().toLowerCase();
   return movs.filter((m) => {
     if (tipo !== "todos" && m.tipo !== tipo) return false;
-    const dia = diaDe(m);
-    if (rango.desde && dia < rango.desde) return false;
-    if (rango.hasta && dia > rango.hasta) return false;
     return !buscado || `${nombreDe(m)} ${m.usuario}`.toLowerCase().includes(buscado);
   });
 }
@@ -70,23 +59,6 @@ export function unirPersonas(cargas: CargaPorUsuario[], cierres: CierresPorUsuar
 }
 
 export const totalDe = (p: Persona): number => p.cargas + p.cierres;
-
-/** Movimientos por día, del más antiguo al más reciente, sin saltear los días sin actividad. */
-export function porDia(movs: Movimiento[]): { dia: string; n: number }[] {
-  if (!movs.length) return [];
-  const cuenta = new Map<string, number>();
-  for (const m of movs) cuenta.set(diaDe(m), (cuenta.get(diaDe(m)) ?? 0) + 1);
-  const dias = [...cuenta.keys()].sort();
-  const primero = parseFechaLocal(dias[0]);
-  const ultimo = parseFechaLocal(dias[dias.length - 1]);
-  if (!primero || !ultimo) return [];
-  const salida: { dia: string; n: number }[] = [];
-  for (const d = new Date(primero); d <= ultimo; d.setDate(d.getDate() + 1)) {
-    const dia = fechaAISO(d);
-    salida.push({ dia, n: cuenta.get(dia) ?? 0 });
-  }
-  return salida;
-}
 
 export const porTipo = (movs: Movimiento[]): Record<TipoMovimiento, number> => ({
   carga: movs.filter((m) => m.tipo === "carga").length,
@@ -121,13 +93,6 @@ export function rotuloDia(dia: string): string {
   return parseFechaLocal(dia)?.toLocaleDateString("es-AR", { weekday: "short", day: "numeric", month: "short" }) ?? dia;
 }
 
-/** «hoy», «ayer» o «hace 3 días» desde el último movimiento. */
-export function haceCuanto(ultimoDia: string | undefined): string {
-  if (!ultimoDia) return "";
-  const desde = parseFechaLocal(ultimoDia);
-  const hoy = parseFechaLocal(hoyISO());
-  if (!desde || !hoy) return "";
-  const dias = Math.round((hoy.getTime() - desde.getTime()) / 86_400_000);
-  if (dias <= 0) return "hoy";
-  return dias === 1 ? "ayer" : `hace ${dias} días`;
-}
+/** La hora de la última carga: los cierres sólo guardan fecha. */
+export const ultimaHora = (movs: Movimiento[]): string | undefined =>
+  movs.filter((m) => m.tipo === "carga").map(minutosDe).sort().pop();

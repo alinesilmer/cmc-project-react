@@ -40,6 +40,7 @@ import {
   ReceiptText,
   RotateCcw,
   Search,
+  Send,
   ShieldCheck,
   ShieldUser,
   Sigma,
@@ -208,6 +209,7 @@ export const TOP_NAV: TopEntry[] = [
           { path: `${base}/convenios/obras-sociales`, icon: ClipboardList, label: "Listado de obras sociales", perms: ["catalogo:leer"] },
           { path: `${base}/convenios/obras-sociales/alta`, icon: HousePlus, label: "Alta de obra social", perms: ["catalogo:editar"] },
           { path: `${base}/historial-valores`, icon: History, label: "Historial de valores", perms: ["nomenclador:leer"] },
+          { path: `${base}/convenios/docs-para-enviar`, icon: Send, label: "Docs para enviar", perms: ["padron:leer"] },
         ],
       },
       {

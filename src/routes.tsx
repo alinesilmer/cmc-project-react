@@ -34,6 +34,7 @@ const AuditoriaPadron = lazy(
   () => import("./app/pages/UsersList/AuditoriaPadron"),
 );
 const RegisterSocio = lazy(() => import("./app/pages/RegisterSocio/RegisterSocio"));
+const DocsParaEnviarPage = lazy(() => import("./app/pages/DocsParaEnviar/DocsParaEnviarPage"));
 const PermissionsManager = lazy(() => import("./app/pages/PermissionsManager/PermissionsManager"));
 const Help = lazy(() => import("./app/pages/Help/Help"));
 const Login = lazy(() => import("./app/pages/Login/Login"));
@@ -422,6 +423,13 @@ export default function RootRoutes() {
                   path="solicitudes-cambio"
                   element={<SolicitudesCambioPage />}
                 />
+              </Route>
+
+              {/* Listados para terceros: cruzan el padrón de la obra social con las fichas de los socios. */}
+              <Route element={<RequireScope scope="padron:leer" />}>
+                <Route element={<RequireScope scope="medico:leer" />}>
+                  <Route path="convenios/docs-para-enviar" element={<DocsParaEnviarPage />} />
+                </Route>
               </Route>
 
               <Route path="convenios/obras-sociales">

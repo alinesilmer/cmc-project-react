@@ -1,8 +1,7 @@
 import { formatoNumero } from "@/app/shared/lib/formatos";
-import { formatFecha } from "@/app/shared/lib/fechas";
 
 import type { Movimiento, Persona } from "../actividad.types";
-import { ETIQUETA, HORAS, nivel, porDia, porHora, porTipo, totalDe } from "../calculos";
+import { ETIQUETA, HORAS, nivel, porHora, porTipo, totalDe } from "../calculos";
 import Avatar from "./Avatar";
 import s from "./Metricas.module.scss";
 
@@ -13,10 +12,8 @@ type Props = {
   personas: Persona[];
 };
 
-/** Las cuatro cajas de la derecha: por día, por tipo, horas pico y más activos. */
+/** Las tres cajas de la derecha: por tipo, horas pico y más activos. */
 export default function Metricas({ movimientos, personas }: Props) {
-  const dias = porDia(movimientos);
-  const maxDia = Math.max(1, ...dias.map((d) => d.n));
   const tipos = porTipo(movimientos);
   const maxTipo = Math.max(1, tipos.carga, tipos.cierre);
   const horas = porHora(movimientos);
@@ -26,23 +23,6 @@ export default function Metricas({ movimientos, personas }: Props) {
 
   return (
     <aside className={s.lateral}>
-      <section className={s.caja}>
-        <h2>Por día</h2>
-        <div className={s.barras}>
-          {dias.map((d) => (
-            <div key={d.dia} title={`${formatFecha(d.dia)}: ${d.n}`}>
-              <i style={{ height: `${(d.n / maxDia) * 100}%` }} />
-            </div>
-          ))}
-        </div>
-        {dias.length > 0 && (
-          <div className={s.eje}>
-            <span>{formatFecha(dias[0].dia)}</span>
-            <span>{formatFecha(dias[dias.length - 1].dia)}</span>
-          </div>
-        )}
-      </section>
-
       <section className={s.caja}>
         <h2>Por tipo</h2>
         {(["carga", "cierre"] as const).map((t) => (
@@ -70,7 +50,7 @@ export default function Metricas({ movimientos, personas }: Props) {
 
       <section className={s.caja}>
         <h2>Más activos</h2>
-        {top.length === 0 && <p className={s.nada}>Sin actividad en el período</p>}
+        {top.length === 0 && <p className={s.nada}>Sin actividad ese día</p>}
         {top.map((p) => (
           <div key={p.usuario} className={s.top}>
             <Avatar nombre={p.nombre} />
