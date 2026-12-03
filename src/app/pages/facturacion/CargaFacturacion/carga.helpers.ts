@@ -48,7 +48,13 @@ export const buildAyudantesFromGrupo = async (
   grupo: PrestacionRead[],
   medicos?: MedicoOption[],
 ): Promise<AyudanteLinea[]> => {
-  const miembros = grupo.filter((g) => parseMoney(g.ayudante) > 0);
+  // El ayudante se reconoce por su rol, no por el monto: con un código sin precio o con la
+  // ayudantía en $0 la fila queda en 0. `tipo_prestador` null con todo en 0 es un ayudante
+  // cargado así antes de que el rol se guardara (la cabeza y el pediatra traen el suyo).
+  const miembros = grupo.filter((g) =>
+    g.tipo_prestador === "Ayudante"
+    || parseMoney(g.ayudante) > 0
+    || (g.tipo_prestador == null && parseMoney(g.honorarios) === 0 && parseMoney(g.gastos) === 0));
   return Promise.all(
     miembros.map(async (g) => {
       const medico = await resolverMedico(g.cod_medico, medicos);

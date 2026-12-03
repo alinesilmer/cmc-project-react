@@ -96,8 +96,7 @@ export type DetalleJson = { info_medico?: InfoMedico; resumen?: ResumenRecibo; d
 export type ReciboParaPdf = {
   medico_id: number;
   total_neto: string | number;
-  emision_timestamp: string | null;
-  /** Estado del recibo: la fecha de emisión sólo vale si ya está emitido (o pagado). */
+  /** Estado del recibo: mientras no esté emitido (o pagado) el PDF lo avisa. */
   estado?: string;
   detalle_json?: DetalleJson;
 };
@@ -123,7 +122,7 @@ const claveFecha = (p: string | null) => {
 
 export async function generarReciboPdf(
   recibo: ReciboParaPdf,
-  pago: { id: number; mes: number; anio: number },
+  pago: { id: number; mes: number; anio: number; cierre_timestamp?: string | null },
   logo: string | null,
 ): Promise<jsPDF> {
   const dj = recibo.detalle_json;
@@ -132,7 +131,7 @@ export async function generarReciboPdf(
   const neto = Number(recibo.total_neto);
 
   const pdf = await PdfFormatoA.crear();
-  // La fecha del recibo es la de su emisión (cuando se marca el pago como pagado), no la de cuando se generó o recalculó.
+  // La única fecha del recibo es la de pago: la del cierre del pago. Con el pago abierto todavía no hay.
   const emitido = recibo.estado === "emitido" || recibo.estado === "pagado";
   const socio = [info?.nro_socio, info?.nombre ?? `Médico #${recibo.medico_id}`, info?.matricula]
     .filter((x) => x != null && x !== "")
@@ -143,7 +142,8 @@ export async function generarReciboPdf(
     logo,
     meta: [
       { t: "Liquidación ", b: `Nº ${pago.id}` },
-      { t: emitido && recibo.emision_timestamp ? `Emitido el ${fechaDMA(recibo.emision_timestamp)}` : "Recibo sin emitir" },
+      ...(pago.cierre_timestamp ? [{ t: "Fecha de pago ", b: fechaDMA(pago.cierre_timestamp) }] : []),
+      ...(emitido ? [] : [{ t: "Recibo sin emitir" }]),
     ],
     fila: { izquierda: socio, derecha: `Pago de ${mesLabel(pago.mes).toLowerCase()} ${pago.anio}` },
   });

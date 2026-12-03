@@ -55,6 +55,8 @@ export function useCargaGuardado(previo: useCargaContextoCtx & useCargaPreciosCt
         porcentaje: toInt(linea.porcentaje, 100),
         grupo_equipo_id: null,
         concepto_sin_precio: precio?.sin_precio ? "A" : null,
+        // Explícito: sin precio (o con la ayudantía en $0) la fila va toda en 0 y por montos no se sabría que es el ayudante.
+        rol: "ayudante",
       });
     }
 

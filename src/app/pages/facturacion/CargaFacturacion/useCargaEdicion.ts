@@ -106,6 +106,8 @@ export function useCargaEdicion(previo: useCargaContextoCtx & useCargaPreciosCtx
           gastos: 0,
           ayudante: ayAmount,
           porcentaje: toInt(linea.porcentaje, 100),
+          // Mismo criterio que en el alta: el rol no depende de que la ayudantía valga más de $0.
+          rol: "ayudante" as const,
         };
         if (linea.prestacionId) {
           // Existente → PATCH. Va también con la OS/período EFECTIVOS: si la cabecera se movió arriba, el ayudante tiene que moverse con ella .
