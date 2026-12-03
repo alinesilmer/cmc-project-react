@@ -134,6 +134,8 @@ export type FilaFactura = {
   porcentaje: number | null;
   h: number;
   g: number;
+  /** Honorarios + gastos de la fila. */
+  t: number;
   concepto: string;
   id: string;
   /** Los lotes llevan signo: «-» si restan y «+» si suman. */
@@ -177,6 +179,8 @@ export type ResumenArmado = {
   filas: FilaFactura[];
   sumaH: number;
   sumaG: number;
+  /** Honorarios + gastos de toda la tabla. */
+  sumaT: number;
   cantidadObrasSociales: number;
   compensaciones: CompensacionItem[];
   compensacionesNeto: number;
@@ -199,7 +203,7 @@ export function armarResumen(data: VistaPrevia, totalAPagar: number): ResumenArm
   const periodo = (mes: number, anio: number) => `${mesLabel(mes)} ${anio}`;
   const periodoNum = (mes: number, anio: number) => `${String(mes).padStart(2, "0")}/${anio}`;
 
-  const filas: FilaFactura[] = [];
+  const filas: Omit<FilaFactura, "t">[] = [];
   for (const l of liquidaciones.items) {
     filas.push({
       os: etiquetaOS(l.obra_social_id, l.obra_social_nombre), orden: 0, periodo: periodo(l.mes_periodo, l.anio_periodo),
@@ -245,15 +249,18 @@ export function armarResumen(data: VistaPrevia, totalAPagar: number): ResumenArm
   const centavos = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
   const sumaH = centavos(filas.reduce((s, f) => s + f.h, 0));
   const sumaG = centavos(filas.reduce((s, f) => s + f.g, 0));
+  const sumaT = centavos(sumaH + sumaG);
+  const conTotal: FilaFactura[] = filas.map((f) => ({ ...f, t: centavos(f.h + f.g) }));
 
   // Totales: los de la API, para que coincidan con el encabezado del pago.
   const r = data.resumen;
   return {
     nombre: nombrePago({ id: data.pago_id, mes: data.mes, anio: data.anio }),
     periodosLiquidados: textoPeriodos(periodosLiquidados(liquidaciones.items)),
-    filas,
+    filas: conTotal,
     sumaH,
     sumaG,
+    sumaT,
     cantidadObrasSociales: new Set(filas.map((f) => f.os)).size,
     compensaciones: compensaciones.items,
     compensacionesNeto: centavos(Number(compensaciones.totales.neto)),
@@ -280,9 +287,9 @@ export async function generarResumenPdf(
 
   // ── Una sola tabla ──
   const tabla: Fila[] = res.filas.map((f) => [
-    f.os, f.periodoNum, verPorcentaje(f.porcentaje), f.conSigno ? conSigno(f.h) : importe(f.h), f.conSigno ? conSigno(f.g) : importe(f.g), f.concepto, f.id,
+    f.os, f.periodoNum, verPorcentaje(f.porcentaje), f.conSigno ? conSigno(f.h) : importe(f.h), f.conSigno ? conSigno(f.g) : importe(f.g), f.conSigno ? conSigno(f.t) : importe(f.t), f.concepto, f.id,
   ]);
-  if (res.filas.length > 0) tabla.push({ total: true, celdas: [{ t: "Total", cols: 3 }, importe(res.sumaH), importe(res.sumaG), "", ""] });
+  if (res.filas.length > 0) tabla.push({ total: true, celdas: [{ t: "Total", cols: 3 }, importe(res.sumaH), importe(res.sumaG), importe(res.sumaT), "", ""] });
 
   // ── Cabecera ──
   const pdf = await PdfFormatoA.crear();
@@ -300,12 +307,13 @@ export async function generarResumenPdf(
   pdf.tabla(
     [
       // El ID («00031-00005178», 14 caracteres) tiene que entrar en una línea: antes se partía en dos.
-      { titulo: "Obra social", ancho: 25 },
-      { titulo: "Período", ancho: 10 },
-      { titulo: "%", ancho: 8, der: true },
-      { titulo: "Honorarios", ancho: 16, der: true },
-      { titulo: "Gastos", ancho: 13, der: true },
-      { titulo: "Concepto", ancho: 11 },
+      { titulo: "Obra social", ancho: 19 },
+      { titulo: "Período", ancho: 9 },
+      { titulo: "%", ancho: 7, der: true },
+      { titulo: "Honorarios", ancho: 13, der: true },
+      { titulo: "Gastos", ancho: 12, der: true },
+      { titulo: "Total", ancho: 13, der: true },
+      { titulo: "Concepto", ancho: 10 },
       { titulo: "ID", ancho: 17 },
     ],
     tabla,

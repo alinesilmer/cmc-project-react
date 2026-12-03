@@ -8,7 +8,7 @@ import Button from "@/app/components/ui/Button/Button";
 import lq from "../Liquidacion.module.scss";
 import Franja, { Solapa } from "@/app/components/layout/Franja/Franja";
 import Dialogo, { DialogoCampo } from "@/app/components/ui/Dialogo/Dialogo";
-import { type Pago, fmt, nombrePago } from "../types";
+import { type Pago, nombrePago } from "../types";
 
 import TabFacturas from "./tabs/TabFacturas";
 import TabDeducciones from "./tabs/TabDeducciones";
@@ -40,15 +40,6 @@ const TABS: {
     disabledWhen: (p) => p?.estado === "A",
   },
 ];
-
-/** Un renglón de la cuenta del encabezado: el signo (+ o −) queda en la misma línea que el importe y lo colorea. */
-const CuentaItem: React.FC<{ rotulo: string; valor: string; signo?: "+" | "−" }> = ({ rotulo, valor, signo }) => (
-  <div className={lq.cabPagoItem}>
-    {signo && <i className={lq.cabPagoOp} aria-hidden="true">{signo}</i>}
-    <span>{rotulo}</span>
-    <b className={signo === "−" ? lq.menos : signo === "+" ? lq.mas : undefined}>{valor}</b>
-  </div>
-);
 
 const PagoDetalle: React.FC = () => {
   const { pagoId } = useParams<{ pagoId: string }>();
@@ -188,8 +179,17 @@ const PagoDetalle: React.FC = () => {
 
   // Hay varios pagos en un mismo mes: el número los distingue (es el de la liquidación del sistema anterior).
   const nombreDelPago = pago ? nombrePago(pago) : "—";
-  // Con signo: a favor de los socios (+) o en contra (−).
-  const compensaciones = Number(pago?.total_compensaciones ?? 0);
+  // «41 facturas · 34 lotes · 679 socios»: lo que hay adentro del pago (lo que está en cero no se nombra).
+  const contenido = (
+    [
+      [pago?.cantidad_facturas, "factura", "facturas"],
+      [pago?.cantidad_lotes, "lote", "lotes"],
+      [pago?.cantidad_socios, "socio", "socios"],
+    ] as const
+  )
+    .filter(([n]) => !!n)
+    .map(([n, uno, varios]) => `${n} ${n === 1 ? uno : varios}`)
+    .join(" · ");
 
   const renderActionButton = () => {
     if (!pago) return null;
@@ -258,11 +258,13 @@ const PagoDetalle: React.FC = () => {
 
       {pago && (
         <div className={lq.cabPago}>
-          {/* Arriba, lo que se hace: estado, descripción y botones. */}
+          {/* La fila de todas las solapas: estado, qué pago es y qué se puede hacer con él. Los montos están en «Vista previa». */}
           <div className={lq.cabPagoArriba}>
             <span className={`${lq.estado} ${pago.estado === "A" ? lq.abierto : pago.estado === "P" ? lq.aplicado : lq.cerrado}`}>
               {pago.estado === "A" ? "Abierto" : pago.estado === "P" ? "Pagado" : "Cerrado"}
             </span>
+            <h2 className={lq.cabPagoTitulo}>Pago {nombreDelPago}</h2>
+            {contenido && <span className={lq.cabPagoDatos}>{contenido}</span>}
             {(pago.descripcion || pago.estado === "A") && (
               <span className={lq.tiraTexto}>
                 {pago.descripcion ?? <span className={lq.tenue}>Sin descripción</span>}
@@ -284,22 +286,6 @@ const PagoDetalle: React.FC = () => {
             </div>
           </div>
 
-          {/* Abajo, lo que se ve: la cuenta de izquierda a derecha, con el total al final. */}
-          <div className={lq.cabPagoCuenta}>
-            <CuentaItem rotulo="Bruto" valor={`$${fmt(pago.total_bruto)}`} />
-            <CuentaItem rotulo="Débitos de obras sociales" valor={`$${fmt(pago.total_debitos_os ?? pago.total_debitos)}`} signo="−" />
-            <CuentaItem rotulo="Créditos" valor={`$${fmt(pago.total_creditos)}`} signo="+" />
-            <CuentaItem
-              rotulo="Compensaciones"
-              valor={`$${fmt(Math.abs(compensaciones))}`}
-              signo={compensaciones < 0 ? "−" : "+"}
-            />
-            <CuentaItem rotulo="Deducciones" valor={`$${fmt(pago.total_deduccion)}`} signo="−" />
-            <div className={lq.cabPagoTotal}>
-              <span>= Total a pagar</span>
-              <b>${fmt(pago.total_a_pagar ?? pago.total_neto)}</b>
-            </div>
-          </div>
         </div>
       )}
 
@@ -343,7 +329,7 @@ const PagoDetalle: React.FC = () => {
             />
           )}
           {activeTab === "preview" && (
-            <TabResumen pagoId={Number(pagoId)} />
+            <TabResumen key={pago.estado} pagoId={Number(pagoId)} />
           )}
           {activeTab === "recibos" && (
             <TabRecibos pago={pago} pagoId={Number(pagoId)} />

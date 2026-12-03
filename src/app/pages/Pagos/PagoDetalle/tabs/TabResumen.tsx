@@ -3,6 +3,7 @@ import { saveAs } from "@/app/shared/lib/fileSaver";
 import { getVistaPrevia } from "@/app/pages/Pagos/pagos.api";
 import Card from "@/app/components/ui/Card/Card";
 import styles from "./tabs.module.scss";
+import ResumenCuenta from "./ResumenCuenta";
 import { fmt, mesLabel } from "../../types";
 import Tabla from "@/app/components/ui/Tabla/Tabla";
 import BotonDescarga from "@/app/components/ui/BotonDescarga/BotonDescarga";
@@ -86,6 +87,8 @@ const TabResumen: React.FC<Props> = ({ pagoId }) => {
 
   return (
     <div className={styles.tabWrap}>
+      <ResumenCuenta data={data} res={res} />
+
       {/* ── Toolbar con exportes ── */}
       <div className={styles.toolbar}>
         <div />
@@ -107,6 +110,7 @@ const TabResumen: React.FC<Props> = ({ pagoId }) => {
                 <th className={styles.numCell}>%</th>
                 <th className={styles.numCell}>Honorarios</th>
                 <th className={styles.numCell}>Gastos</th>
+                <th className={styles.numCell}>Total</th>
                 <th>Concepto</th>
                 <th>ID</th>
               </tr>
@@ -114,7 +118,7 @@ const TabResumen: React.FC<Props> = ({ pagoId }) => {
             <tbody>
               {res.filas.length === 0 && (
                 <tr>
-                  <td colSpan={7} className={styles.emptyCell}>
+                  <td colSpan={8} className={styles.emptyCell}>
                     Sin facturas, adelantos ni lotes en este pago.
                   </td>
                 </tr>
@@ -126,6 +130,7 @@ const TabResumen: React.FC<Props> = ({ pagoId }) => {
                   <td className={styles.numCell} style={{ whiteSpace: "nowrap" }}>{verPorcentaje(f.porcentaje)}</td>
                   <td className={styles.numCell}>{monto(f.h, f.conSigno)}</td>
                   <td className={styles.numCell}>{monto(f.g, f.conSigno)}</td>
+                  <td className={styles.numCell} style={{ fontWeight: 700 }}>{monto(f.t, f.conSigno)}</td>
                   <td>{f.concepto}</td>
                   <td style={{ fontFamily: "monospace", fontSize: 11 }}>{f.id}</td>
                 </tr>
@@ -137,6 +142,7 @@ const TabResumen: React.FC<Props> = ({ pagoId }) => {
                   <td colSpan={3}>TOTAL</td>
                   <td className={styles.numCell}>${fmt(res.sumaH)}</td>
                   <td className={styles.numCell}>${fmt(res.sumaG)}</td>
+                  <td className={styles.numCell}>${fmt(res.sumaT)}</td>
                   <td colSpan={2} />
                 </tr>
               </tfoot>
@@ -221,61 +227,6 @@ const TabResumen: React.FC<Props> = ({ pagoId }) => {
           </Tabla>
         </div>
       </Card>
-
-      {/* ── Cierre de cuentas: los mismos números que el encabezado del pago ── */}
-      <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 8 }}>
-        <table style={{ minWidth: 320, borderCollapse: "collapse", fontSize: 13, color: paleta.gray800 }}>
-          <tbody>
-            {(
-              [
-                ["Brutos y débitos", monto(res.brutosYDebitos, false)],
-                ["Compensaciones", monto(res.compensacionesTotal, true)],
-                ["Deducciones", monto(-res.deduccionesAplicadas, true)],
-                ...(res.arrastreCobrado !== 0 ? [["Saldo arrastrado", monto(-res.arrastreCobrado, true)]] : []),
-              ] as [string, React.ReactNode][]
-            ).map(([rotulo, valor]) => (
-              <tr key={rotulo}>
-                <td style={{ padding: "4px 16px 4px 0" }}>{rotulo}</td>
-                <td className={styles.numCell} style={{ padding: "4px 0", textAlign: "right" }}>{valor}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* ── Total a Pagar ── */}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "flex-end",
-          marginTop: 8,
-          marginBottom: 24,
-        }}
-      >
-        <div
-          style={{
-            background: `linear-gradient(135deg, ${paleta.tonoAzul450B} 0%, ${paleta.tonoAzul550} 100%)`,
-            color: paleta.white,
-            borderRadius: 10,
-            padding: "14px 28px",
-            display: "flex",
-            alignItems: "center",
-            gap: 32,
-            boxShadow: "0 4px 16px rgba(27,86,255,0.25)",
-          }}
-        >
-          <span
-            style={{ fontSize: 14, fontWeight: 600, letterSpacing: "0.04em" }}
-          >
-            TOTAL A PAGAR
-          </span>
-          <span
-            style={{ fontSize: 22, fontWeight: 800, letterSpacing: "-0.01em" }}
-          >
-            ${fmt(totalAPagar)}
-          </span>
-        </div>
-      </div>
     </div>
   );
 };

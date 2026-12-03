@@ -27,6 +27,10 @@ export type Pago = {
   total_negativo_proximo_mes?: string;
   // Lo que se les paga a todos los médicos (suma de sus netos): es el único «total a pagar» de todas las solapas.
   total_a_pagar?: string;
+  // Lo que hay adentro del pago. Vienen al pedir un pago, no en el listado.
+  cantidad_facturas?: number | null;
+  cantidad_lotes?: number | null;
+  cantidad_socios?: number | null;
 };
 
 // Qué pasó con las prestaciones de una factura al agregarla al pago.

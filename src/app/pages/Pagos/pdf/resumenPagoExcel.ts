@@ -60,16 +60,16 @@ export async function generarResumenExcel(data: VistaPrevia, totalAPagar: number
 
   // ── Una sola tabla ──
   seccion("Facturas, adelantos, lotes y refacturaciones");
-  encabezado(ws.addRow(["Obra social", "Período", "%", "Honorarios", "Gastos", "Concepto", "ID"]));
+  encabezado(ws.addRow(["Obra social", "Período", "%", "Honorarios", "Gastos", "Total", "Concepto", "ID"]));
   res.filas.forEach((f) => {
-    const r = ws.addRow([f.os, f.periodo, verPorcentaje(f.porcentaje), f.h, f.g, f.concepto, f.id]);
-    importes(r, [3, 4, 5], f.conSigno ? MONEDA_CON_SIGNO : MONEDA);
+    const r = ws.addRow([f.os, f.periodo, verPorcentaje(f.porcentaje), f.h, f.g, f.t, f.concepto, f.id]);
+    importes(r, [3, 4, 5, 6], f.conSigno ? MONEDA_CON_SIGNO : MONEDA);
     r.getCell(3).numFmt = "General";
   });
   if (res.filas.length > 0) {
-    const r = ws.addRow(["TOTAL", "", "", res.sumaH, res.sumaG, "", ""]);
+    const r = ws.addRow(["TOTAL", "", "", res.sumaH, res.sumaG, res.sumaT, "", ""]);
     total(r);
-    importes(r, [4, 5]);
+    importes(r, [4, 5, 6]);
   }
 
   // ── Compensaciones ──
@@ -85,7 +85,7 @@ export async function generarResumenExcel(data: VistaPrevia, totalAPagar: number
     importes(r, [4], MONEDA_CON_SIGNO);
   }
 
-  [34, 18, 10, 30, 16, 16, 24].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+  [34, 18, 10, 30, 16, 18, 16, 24].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
 
   // ── Deducciones por concepto: en otra hoja, como en el PDF (que las pone en una hoja aparte) ──
   ws = wb.addWorksheet("Deducciones");
