@@ -1,0 +1,129 @@
+@use "@/app/styles/all.scss" as *;
+
+// Resumen de montos de la vista previa del pago: las cifras principales y, desplegada, la cuenta completa.
+.resumen {
+  background: $white;
+  border: 1px solid $gray-200;
+  border-radius: $radio-lg;
+  overflow: hidden;
+}
+
+.cifras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: $spacing-4;
+  padding: $spacing-5 $spacing-6;
+}
+
+.cifra,
+.cifraTotal {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 0;
+
+  span { font-size: $font-size-xs; letter-spacing: 0.06em; text-transform: uppercase; }
+
+  b {
+    font-family: $fuente-titulos;
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-bold;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  small { font-size: $font-size-xs; }
+}
+
+.cifra {
+  flex: 1 1 13rem;
+
+  span, small { color: $gray-500; }
+  b { color: $gray-900; }
+
+  & + & { padding-left: $spacing-4; border-left: 1px solid $gray-200; }
+
+  // El color del importe gana sobre el del valor.
+  b.menos { color: $danger-red; }
+  b.mas { color: $tono-verde-550; }
+}
+
+.cifraTotal {
+  flex: 1 1 16rem;
+  padding: $spacing-3 $spacing-5;
+  color: $white;
+  background: $franja-azul;
+  border-radius: $radio-lg;
+
+  span { opacity: 0.8; }
+}
+
+.barra {
+  display: flex;
+  justify-content: center;
+  padding: $spacing-2;
+  border-top: 1px solid $gray-200;
+}
+
+.detalle {
+  padding: 0 $spacing-6 $spacing-5;
+  border-top: 1px solid $gray-200;
+}
+
+.etapa {
+  margin: 0;
+  padding: $spacing-5 0 $spacing-2;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: $gray-500;
+}
+
+.renglon {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+  column-gap: $spacing-2;
+  align-items: baseline;
+  padding: 0.5rem $spacing-3;
+  font-size: $font-size-base;
+  color: $gray-800;
+}
+
+.signo { font-weight: $font-weight-bold; color: $gray-500; }
+
+.importe { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.nota { font-size: $font-size-sm; color: $gray-500; }
+
+.menos { color: $danger-red; }
+.mas { color: $tono-verde-550; }
+
+.subtotal { font-weight: $font-weight-semibold; border-top: 1px solid $gray-200; }
+
+.bruto,
+.total {
+  font-family: $fuente-titulos;
+  font-weight: $font-weight-bold;
+  border-radius: $radio-lg;
+
+  .signo { color: inherit; }
+}
+
+.bruto {
+  margin-top: $spacing-1;
+  padding-block: 0.7rem;
+  font-size: $font-size-lg;
+  color: $franja-azul;
+  background: $franja-perla;
+}
+
+.total {
+  margin-top: $spacing-3;
+  padding-block: 0.9rem;
+  font-size: $font-size-2xl;
+  color: $white;
+  background: $franja-azul;
+}
