@@ -55,12 +55,6 @@ export function saludoSegunHora(ahora: Date = new Date()): string {
   return "Buenas noches";
 }
 
-/** El saludo del Día del Médico se muestra del 3 al 6 de diciembre, todos los años. */
-export function esDiaDelMedico(ahora: Date = new Date()): boolean {
-  const mesDia = new Intl.DateTimeFormat("en-US", { month: "2-digit", day: "2-digit", timeZone: ZONA_CORRIENTES }).format(ahora);
-  return mesDia >= "12/03" && mesDia <= "12/06";
-}
-
 /** Fecha como se lee en un documento: DD/MM/AAAA. (`fmtDate` es para nombres de archivo.) */
 export function fmtFechaVisible(d: Date): string {
   const dd = String(d.getDate()).padStart(2, "0");

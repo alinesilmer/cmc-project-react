@@ -16,11 +16,10 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "../../auth/useAuth";
-import { esDiaDelMedico, saludoSegunHora } from "@/app/shared/lib/fechas";
+import { saludoSegunHora } from "@/app/shared/lib/fechas";
 import { esOrganizacion } from "../../auth/roles";
 import FranjaSaludo from "@/app/components/layout/FranjaSaludo/FranjaSaludo";
 import Carrusel from "./components/Carrusel/Carrusel";
-import SaludoDiaDelMedico from "./components/SaludoDiaDelMedico/SaludoDiaDelMedico";
 import { getBeneficiosVigentes } from "../Beneficios/beneficios.api";
 import type { Beneficio } from "../Beneficios/beneficios.types";
 import styles from "./InicioMedico.module.scss";
@@ -122,7 +121,6 @@ const InicioMedico: React.FC = () => {
 
   return (
     <div className={styles.pagina}>
-      {!esOrg && esDiaDelMedico() && <SaludoDiaDelMedico />}
       <FranjaSaludo fecha={fecha} saludo={`${saludo}${nombre ? `, ${nombre}` : ""}`} />
 
       <div className={styles.cuerpo}>
