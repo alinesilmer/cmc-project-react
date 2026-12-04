@@ -13,6 +13,8 @@ export type MiRecibo = {
   total_neto: string | number;
   estado: string;
   emision_timestamp: string | null;
+  /** Cierre del pago: la «fecha de pago» que ve el socio. */
+  cierre_timestamp?: string | null;
 };
 
 export type MiReciboDetalle = MiRecibo & { detalle_json: DetalleJson | null };

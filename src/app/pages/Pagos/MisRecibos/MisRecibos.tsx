@@ -42,8 +42,8 @@ const MisRecibos: React.FC = () => {
       const detalle = await getMiRecibo(r.id);
       const logo = await obtenerLogo();
       const doc = await generarReciboPdf(
-        { medico_id: 0, total_neto: detalle.total_neto, emision_timestamp: detalle.emision_timestamp, estado: detalle.estado, detalle_json: detalle.detalle_json ?? undefined },
-        { id: detalle.pago_id, mes: detalle.mes, anio: detalle.anio },
+        { medico_id: 0, total_neto: detalle.total_neto, estado: detalle.estado, detalle_json: detalle.detalle_json ?? undefined },
+        { id: detalle.pago_id, mes: detalle.mes, anio: detalle.anio, cierre_timestamp: detalle.cierre_timestamp },
         logo,
       );
       doc.save(`recibo_liquidacion_${detalle.pago_id}.pdf`);
@@ -67,7 +67,7 @@ const MisRecibos: React.FC = () => {
               <tr>
                 <th>Liquidación</th>
                 <th>Período</th>
-                <th>Emitido</th>
+                <th>Fecha de pago</th>
                 <th>Neto a cobrar</th>
                 <th aria-label="Acciones" />
               </tr>
@@ -84,7 +84,7 @@ const MisRecibos: React.FC = () => {
                 <tr key={r.id}>
                   <td>Nº {r.pago_id}</td>
                   <td>{mesLabel(r.mes)} {r.anio}</td>
-                  <td>{fechaDMA(r.emision_timestamp)}</td>
+                  <td>{fechaDMA(r.cierre_timestamp)}</td>
                   <td>${fmt(r.total_neto)}</td>
                   <td><BotonDescarga formato="pdf" onClick={() => descargar(r)} /></td>
                 </tr>

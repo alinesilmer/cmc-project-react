@@ -1,4 +1,6 @@
 // Equipo quirúrgico: qué prestaciones van pegadas a qué médico de cabecera.
+// Misma regla que `cmc_api/app/modules/facturacion/equipo.py`. El rol es `tipo_prestador`, que
+// arma la API: un ayudante en $0 (código sin precio o ayudantía en 0) también llega como "Ayudante".
 import type { PrestacionConSocio } from "./FilaPrestacion";
 
 // Códigos (parto / cesárea) cuya carga habilita un pediatra: ahí está su cabecera.

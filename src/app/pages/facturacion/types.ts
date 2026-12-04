@@ -72,8 +72,9 @@ export interface PrestacionItem {
   /** Importe que el afiliado paga de su bolsillo; se descuenta del total. undefined/null = usar el sugerido por el Valor del código. */
   coseguro?: number | Money | null;
   grupo_equipo_id?: number | null;
-  /** Rol del integrante dentro del equipo. undefined/null = comportamiento histórico (el rol se infiere del concepto en >0). */
-  rol?: "pediatra" | null;
+  /** Rol del integrante dentro del equipo. undefined/null = comportamiento histórico (el rol se infiere del concepto en >0).
+   * "ayudante" lo marca como ayudante aunque la fila quede en $0 (código sin precio o ayudantía en 0 para esa obra social). */
+  rol?: "pediatra" | "ayudante" | null;
   /** Solo si el código se carga sin precio: qué conceptos cotizar al revalorizar (H honorarios, G gastos, A ayudante). */
   concepto_sin_precio?: "H" | "G" | "HG" | "A" | null;
 }
