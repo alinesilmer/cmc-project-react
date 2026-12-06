@@ -19,6 +19,7 @@ import { useAuth } from "../../auth/useAuth";
 import { saludoSegunHora } from "@/app/shared/lib/fechas";
 import { esOrganizacion } from "../../auth/roles";
 import FranjaSaludo from "@/app/components/layout/FranjaSaludo/FranjaSaludo";
+import FotosEvento from "@/app/components/layout/FotosEvento/FotosEvento";
 import Carrusel from "./components/Carrusel/Carrusel";
 import { getBeneficiosVigentes } from "../Beneficios/beneficios.api";
 import type { Beneficio } from "../Beneficios/beneficios.types";
@@ -126,6 +127,7 @@ const InicioMedico: React.FC = () => {
       <div className={styles.cuerpo}>
         {/* ── Accesos ── */}
         <section className={styles.seccion}>
+          <FotosEvento />
           <h2 className={styles.titulo}>Accesos rápidos</h2>
 
           <div className={styles.accesos}>

@@ -1,0 +1,63 @@
+@use "@/app/styles/all.scss" as *;
+
+// Acceso a las fotos del evento en los dos inicios; el margen lo pone cada pantalla.
+.aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-3 $spacing-5;
+  padding: $spacing-4 $spacing-6;
+  color: $franja-azul;
+  text-decoration: none;
+  background: $primary-yellow-light;
+  border: 1px solid $primary-yellow;
+  border-radius: $radio-lg;
+
+  &:hover .accion {
+    background: $primary-blue-darker;
+  }
+
+  &:focus-visible {
+    outline: 3px solid $franja-azul;
+    outline-offset: 3px;
+  }
+
+  @media (max-width: $breakpoint-md) {
+    padding: $spacing-4;
+  }
+}
+
+.icono {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  color: $franja-crema;
+  background: $franja-azul;
+  border-radius: 50%;
+}
+
+.titulo {
+  flex: 1;
+  min-width: 12rem;
+  font-family: $fuente-titulos;
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-bold;
+  line-height: 1.2;
+}
+
+.accion {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-2;
+  min-height: 3rem;
+  padding: 0 $spacing-6;
+  font-family: $fuente-titulos;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $franja-crema;
+  background: $franja-azul;
+  border-radius: 999px;
+  transition: background-color 0.16s ease;
+}
