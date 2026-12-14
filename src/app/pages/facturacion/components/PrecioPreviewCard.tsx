@@ -8,10 +8,12 @@ import BotonPlano from "@/app/components/ui/BotonPlano/BotonPlano";
 
 interface Props {
   precio: PrecioResponse;
+  /** Con clínica los gastos no los cobra el médico: se muestran en 0, como se proponen en los montos. */
+  gastosEnCero?: boolean;
   onVolverATradicional?: () => void;
 }
 
-const PrecioPreviewCard: React.FC<Props> = ({ precio, onVolverATradicional }) => {
+const PrecioPreviewCard: React.FC<Props> = ({ precio, gastosEnCero, onVolverATradicional }) => {
   const etiqueta = etiquetaPrecio(precio);
   return (
   <div
@@ -70,7 +72,7 @@ const PrecioPreviewCard: React.FC<Props> = ({ precio, onVolverATradicional }) =>
       </div>
       <div>
         <span style={{ fontSize: 11, color: paleta.gray500, display: "block" }}>Gastos</span>
-        <strong style={{ fontSize: 14 }}>{formatMoney(precio.gastos)}</strong>
+        <strong style={{ fontSize: 14 }}>{formatMoney(gastosEnCero ? "0" : precio.gastos)}</strong>
       </div>
       <div>
         <span style={{ fontSize: 11, color: paleta.gray500, display: "block" }}>Ayudantía (total)</span>

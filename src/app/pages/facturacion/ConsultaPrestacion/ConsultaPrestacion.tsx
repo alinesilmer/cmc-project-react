@@ -16,6 +16,7 @@ import { useAppSnackbar } from "@/app/hooks/useAppSnackbar";
 import { usePermisos } from "@/app/auth/usePermisos";
 import { anularPrestacion, fetchPrestacionFicha, listarPrestaciones, marcarRevisado, moverPeriodo } from "../api";
 import { detailMessage } from "../types";
+import { estadoLabel } from "../utiles";
 import type { MotivoEliminacion, PrestacionFicha, PrestacionRead } from "../types";
 import { formatMoney } from "../money";
 import { FranjaEstado, LineaDeTiempo } from "./HistorialFicha";
@@ -542,9 +543,9 @@ const ConsultaPrestacion: React.FC = () => {
                       Factura #{ficha.factura.id_prestaciones} · versión {ficha.factura.version}
                     </div>
                     <div className={styles.cardSub}>
-                      Fase colegio: {ficha.factura.estado === "A" ? "Abierta" : ficha.factura.estado === "C" ? "Cerrada" : ficha.factura.estado ?? "—"}
+                      Fase colegio: {estadoLabel(ficha.factura.estado ?? null)}
                       {" · "}
-                      Fase médico: {ficha.factura.estado_doctor === "A" ? "Abierta" : ficha.factura.estado_doctor === "C" ? "Cerrada" : ficha.factura.estado_doctor ?? "—"}
+                      Fase médico: {estadoLabel(ficha.factura.estado_doctor ?? null)}
                     </div>
                   </>
                 ) : (

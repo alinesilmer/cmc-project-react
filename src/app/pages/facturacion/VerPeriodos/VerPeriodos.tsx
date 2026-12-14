@@ -1,13 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CheckCircle2, Eye, EyeOff, FileText, ListFilter, LockKeyhole, Receipt } from "lucide-react";
+import { Archive, CheckCircle2, Eye, EyeOff, FileText, ListFilter, LockKeyhole, Receipt } from "lucide-react";
 
 import { useAppSnackbar } from "@/app/hooks/useAppSnackbar";
 import { conProceso } from "@/app/hooks/proceso";
 import { abrirAdjunto } from "@/app/shared/lib/archivos";
 import { listarFacturas, publicarPeriodo } from "../api";
 import type { FacturaRead, ListarFacturasParams, ObraSocialOption } from "../types";
-import { detailMessage } from "../types";
+import { detailMessage, ESTADO_ARCHIVADA, FACTURA_ESTADOS_CERRADOS, versionLabel } from "../types";
 import { formatMoney } from "../money";
 import { estadoLabel } from "../utiles";
 import ObraSocialAutocomplete from "../components/ObraSocialAutocomplete";
@@ -27,9 +27,6 @@ import Paginador from "@/app/components/ui/Paginador/Paginador";
 import { comoErrorApi } from "@/app/shared/lib/httpErrors";
 import BotonPlano from "@/app/components/ui/BotonPlano/BotonPlano";
 
-// Mismos estados que `FACTURA_ESTADOS_CERRADOS` en el backend (service.py): 'C' es el estado actual.
-const ESTADOS_CERRADOS = new Set(["C", "L", "LC"]);
-
 const PAGE_SIZES = [25, 50, 100, 200];
 const DEFAULT_LIMIT = 50;
 
@@ -37,9 +34,15 @@ const SOLAPAS: Array<{ value: string; titulo: string; icono: typeof Receipt }> =
   { value: "", titulo: "Todos", icono: ListFilter },
   { value: "A", titulo: "Abiertos", icono: CheckCircle2 },
   { value: "C", titulo: "Cerrados", icono: LockKeyhole },
+  { value: ESTADO_ARCHIVADA, titulo: "Archivadas", icono: Archive },
 ];
 
-const estadoClase = (estado: string | null): string => (estado === "A" ? lq.abierto : lq.cerrado);
+const estadoClase = (estado: string | null): string =>
+  estado === "A" ? lq.abierto : estado === ESTADO_ARCHIVADA ? "" : lq.cerrado;
+
+// En «Archivadas» entran también las complementarias: no tienen otra pantalla donde verlas.
+const soloOriginales = (estado: string | undefined): boolean | undefined =>
+  estado === ESTADO_ARCHIVADA ? undefined : false;
 
 const VerPeriodos: React.FC = () => {
   const navigate = useNavigate();
@@ -94,7 +97,7 @@ const VerPeriodos: React.FC = () => {
     setFiltros({
       limit: filtros.limit ?? DEFAULT_LIMIT,
       offset: 0,
-      solo_complementos: false,
+      solo_complementos: soloOriginales(filtros.estado),
       estado: filtros.estado,
     });
   };
@@ -140,7 +143,7 @@ const VerPeriodos: React.FC = () => {
     <div className={styles.container}>
       <Franja titulo="Períodos" icono={Receipt}>
         {SOLAPAS.map(({ value, titulo, icono: Icono }) => (
-          <Solapa key={value} activa={(filtros.estado ?? "") === value} onClick={() => set({ estado: value || undefined })}>
+          <Solapa key={value} activa={(filtros.estado ?? "") === value} onClick={() => set({ estado: value || undefined, solo_complementos: soloOriginales(value) })}>
             <Icono size={18} /> {titulo}
           </Solapa>
         ))}
@@ -223,6 +226,7 @@ const VerPeriodos: React.FC = () => {
                   <td>
                     {row.periodo_label || row.periodo}
                     {row.periodo_label && <span className={styles.codigo}>{row.periodo}</span>}
+                    {(row.version ?? 1) > 1 && <span className={styles.codigo}>{versionLabel(row.version ?? 1)}</span>}
                   </td>
                   <td><span className={`${lq.estado} ${estadoClase(row.estado)}`}>{estadoLabel(row.estado)}</span></td>
                   <td>
@@ -239,17 +243,19 @@ const VerPeriodos: React.FC = () => {
                   <td>
                     <div className={lq.accionesFila}>
                       <BotonVer onClick={() => handleVer(row)} />
-                      {row.estado && ESTADOS_CERRADOS.has(row.estado) && row.documento_url && (
+                      {row.estado && FACTURA_ESTADOS_CERRADOS.has(row.estado) && row.documento_url && (
                         <BotonAccion icono={FileText} etiqueta="Ver factura" onClick={() => handleVerFactura(row)} />
                       )}
-                      <BotonPlano
-                        type="button"
-                        className={`${vp.publicar} ${row.publicado ? vp.publicado : ""}`}
-                        onClick={() => setAPublicar(row)}
-                      >
-                        {row.publicado ? <Eye size={15} /> : <EyeOff size={15} />}
-                        {row.publicado ? "Publicado" : "No publicado"}
-                      </BotonPlano>
+                      {row.estado !== ESTADO_ARCHIVADA && (
+                        <BotonPlano
+                          type="button"
+                          className={`${vp.publicar} ${row.publicado ? vp.publicado : ""}`}
+                          onClick={() => setAPublicar(row)}
+                        >
+                          {row.publicado ? <Eye size={15} /> : <EyeOff size={15} />}
+                          {row.publicado ? "Publicado" : "No publicado"}
+                        </BotonPlano>
+                      )}
                     </div>
                   </td>
                 </tr>

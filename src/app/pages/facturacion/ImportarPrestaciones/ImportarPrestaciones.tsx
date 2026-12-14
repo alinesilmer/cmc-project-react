@@ -85,6 +85,8 @@ export default function ImportarPrestaciones() {
   const [periodoTexto, setPeriodoTexto] = useState(""); // lo que se ve en el campo: MM/AAAA
   const [sugerido, setSugerido] = useState("");
   const [minimo, setMinimo] = useState<string | null>(null);
+  /** Anteriores al mínimo que igual admiten carga (factura reabierta o archivada). */
+  const [atrasados, setAtrasados] = useState<string[]>([]);
   const [errorPeriodos, setErrorPeriodos] = useState("");
   /** Cambia el período desde afuera del campo (sugerido, cambio de obra social): actualiza ambos. */
   const fijarPeriodo = (p: string) => {
@@ -138,6 +140,7 @@ export default function ImportarPrestaciones() {
         setPeriodos(res.periodos);
         setSugerido(res.sugerido);
         setMinimo(res.minimo);
+        setAtrasados(res.atrasados ?? []);
         // Arranca en el sugerido (el período que corresponde cargar); después se puede cambiar a mano.
         const inicial = res.periodos.find((p) => p.periodo === res.sugerido && !p.cerrado) ?? res.periodos.find((p) => !p.cerrado);
         fijarPeriodo(inicial?.periodo ?? "");
@@ -155,11 +158,11 @@ export default function ImportarPrestaciones() {
     if (periodos.find((p) => p.periodo === periodo)?.cerrado) {
       return `El período ${periodoLegible(periodo)} está cerrado por el Colegio: elegí otro o cargá un complemento.`;
     }
-    if (minimo && periodo < minimo) {
+    if (minimo && periodo < minimo && !atrasados.includes(periodo)) {
       return `El período ${periodoLegible(periodo)} es anterior al primero disponible (${periodoLegible(minimo)}). Si ya está cerrado, cargá un complemento.`;
     }
     return "";
-  }, [periodo, periodoTexto, periodos, minimo]);
+  }, [periodo, periodoTexto, periodos, minimo, atrasados]);
 
   const previsualizar = useCallback(async () => {
     if (!archivo || numeroOS == null || !periodo || errorPeriodo) return;

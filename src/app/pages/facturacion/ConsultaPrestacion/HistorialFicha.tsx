@@ -49,6 +49,7 @@ const TONO_FRANJA: Record<ClaseEstadoFicha, string> = {
   eliminada_medico: styles.franjaMalSuave,
   eliminada: styles.franjaMalSuave,
   rechazada_os: styles.franjaAviso,
+  archivada: styles.franjaMalSuave,
 };
 
 const TITULO_FRANJA: Record<ClaseEstadoFicha, string> = {
@@ -59,6 +60,7 @@ const TITULO_FRANJA: Record<ClaseEstadoFicha, string> = {
   eliminada_medico: "Eliminada por el médico",
   eliminada: "Eliminada",
   rechazada_os: "Rechazada por la O.S.",
+  archivada: "Archivada",
 };
 
 export const FranjaEstado: React.FC<{ ficha: PrestacionFicha }> = ({ ficha }) => {
@@ -99,6 +101,11 @@ export const FranjaEstado: React.FC<{ ficha: PrestacionFicha }> = ({ ficha }) =>
       if (e.respuesta_os) texto = <>Respuesta de la obra social: «{e.respuesta_os}»</>;
       pie = "El médico la ve como «Rechazada» en su panel.";
       break;
+    case "archivada":
+      subtitulo = "Se archivó su factura";
+      if (e.motivo_texto) texto = <>«{e.motivo_texto}»</>;
+      pie = "El médico no la ve.";
+      break;
   }
 
   const quien = e.actor_tipo ? actorDe(e.actor_nombre, e.actor_socio, e.actor_tipo) : null;
@@ -132,6 +139,9 @@ const TIPO_LABEL: Record<string, string> = {
   eliminada: "Eliminada",
   rechazada_os: "Rechazada por la O.S.",
   periodo_cerrado: "Período cerrado",
+  periodo_reabierto: "Período reabierto",
+  archivada: "Factura archivada",
+  desarchivada: "Factura desarchivada",
   liquidada: "Liquidada",
   liquidacion_revertida: "Liquidación revertida",
   recotizada: "Precio recalculado",
@@ -145,6 +155,9 @@ const TONO_EVENTO: Record<string, string> = {
   rechazada_os: styles.tlAviso,
   auditada: styles.tlOk,
   periodo_cerrado: styles.tlOk,
+  periodo_reabierto: styles.tlAviso,
+  archivada: styles.tlMal,
+  desarchivada: styles.tlInfo,
   liquidada: styles.tlOk,
   editada: styles.tlInfo,
   movida_periodo: styles.tlInfo,

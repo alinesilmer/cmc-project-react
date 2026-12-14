@@ -3,6 +3,7 @@ import { type MedicoOption, type ObraSocialOption, type PrestacionItem, type Tip
 import { FACTURACION_ULTIMA_OS_KEY, usaFechaPrescripcion } from "../constants";
 import { buildAyudantesFromGrupo, buildPediatraFromGrupo, fetchPrestacionCabecera, seleccionPrestadorDe, tieneAutorizacionDistintaPorIntegrante, toInt } from "./carga.helpers";
 import { parseMoney } from "../money";
+import { periodoMuyAnterior } from "../utiles";
 import { fetchClinicas, fetchCodigosHabilitados, fetchMedicos, fetchObraSocialPorCodigo } from "../api";
 import { montoPediatra } from "./sections/pediatra.helpers";
 import { totalAyudantes } from "./sections/ayudante.helpers";
@@ -214,7 +215,7 @@ export function useCargaCambios(previo: useCargaContextoCtx & useCargaPreciosCtx
       if (!obraSocial) errs.obraSocial = "Requerido";
       // Sin automático, un período elegido a mano ("Elegir período" — obra social sin período cerrado previo) es válido igual.
       if (!periodo && !periodoOverride) errs.periodo = "Sin período activo";
-      if (periodoOverride && periodo && periodoOverride < periodo.periodo) {
+      if (periodo && periodoMuyAnterior(periodo, periodoOverride)) {
         errs.periodo = `El período no puede ser anterior a ${periodo.periodo_label}`;
       }
     }

@@ -11,11 +11,12 @@ import {
 import type {
   FacturaDetalleResponse, MotivoEliminacion, PrestacionFacturaDetalle, Tipo,
 } from "../types";
-import { detailMessage } from "../types";
+import { detailMessage, type AccionFactura } from "../types";
 import { formatMoney, parseMoney } from "../money";
 import ConfirmActionModal from "../components/ConfirmActionModal";
 import EliminarPrestacionModal from "../components/EliminarPrestacionModal";
 import ExportPanel from "./export/ExportPanel";
+import AccionFacturaModal from "./AccionFacturaModal";
 import VistaPanel from "./vista/VistaPanel";
 import type { FiltrosVista, OrdenDireccion, OrdenVista, VistaOpciones } from "./vista/types";
 import {
@@ -180,6 +181,7 @@ const FacturaDetalle: React.FC = () => {
   const [busyGroups, setBusyGroups] = useState<Set<string>>(new Set());
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
+  const [accionFactura, setAccionFactura] = useState<AccionFactura | null>(null);
   const [vistaOpen, setVistaOpen] = useState(false);
   // Obras sociales con documentación digital: el detalle tiene una segunda pestaña.
   const [pestana, setPestana] = useState<"detalle" | "documentacion">("detalle");
@@ -705,7 +707,17 @@ const FacturaDetalle: React.FC = () => {
         onVolver={() => navigate("/panel/facturacion/periodos")}
         onIrAFactura={(idFactura) => navigate(`/panel/facturacion/periodos/${idFactura}`)}
         onCompactaChange={setBarraCompacta}
+        onAccion={can("facturacion:cerrar") ? setAccionFactura : undefined}
       />
+
+      {accionFactura && detalle && (
+        <AccionFacturaModal
+          accion={accionFactura}
+          detalle={detalle}
+          onClose={() => setAccionFactura(null)}
+          onHecho={recargarEnSilencio}
+        />
+      )}
 
       {pestana === "documentacion" && detalle?.documentacion_digital ? (
         <PestanaDocumentacion detalle={detalle} filas={todasFlat} vista={vistaOpciones} />

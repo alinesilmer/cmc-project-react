@@ -99,6 +99,8 @@ export interface PeriodoActivoResponse {
   /** Presentes desde el cambio de complementos; defaults 1/false en el caso normal. */
   version?: number;
   es_complemento?: boolean;
+  /** Períodos anteriores al activo en los que igual se puede cargar (factura reabierta o archivada). */
+  periodos_atrasados?: string[];
 }
 
 /** Período de la O.S. donde ya hay prestaciones con un Nº de autorización. */
@@ -451,9 +453,26 @@ interface PrestadorFacturaGrupo {
   prestaciones: PrestacionFacturaDetalle[];
 }
 
+/** Mismos estados que `FACTURA_ESTADOS_CERRADOS` en el backend (service.py): 'C' es el actual, 'L'/'LC' los históricos. */
+export const FACTURA_ESTADOS_CERRADOS = new Set(["C", "L", "LC"]);
+
+/** `estado` de una factura o prestación archivada. */
+export const ESTADO_ARCHIVADA = "I";
+
+export type AccionFactura = "reabrir" | "archivar" | "desarchivar";
+
+export interface AccionesFacturaResponse {
+  accion: AccionFactura;
+  /** Por qué no se puede. Vacío = se puede. */
+  bloqueos: string[];
+  cantidad: number;
+  importe_total: string;
+}
+
 export interface FacturaDetalleResponse {
   id_factura: number;
   version: number;
+  archivado?: { motivo: string; archivado_por: string; archivado_en: string } | null;
   periodo: string;
   periodo_label: string;
   cod_obra: string;
@@ -628,7 +647,8 @@ export type ClaseEstadoFicha =
   | "eliminada_colegio"
   | "eliminada_medico"
   | "eliminada"
-  | "rechazada_os";
+  | "rechazada_os"
+  | "archivada";
 
 /** La franja de estado de la ficha: quién la eliminó y por qué, o qué respondió la O.S. */
 export interface EstadoFicha {

@@ -8,7 +8,7 @@ import { actualizarClinicas } from "./catalogosCarga";
 import type { CargaCtx } from "./useCargaFacturacion";
 
 export default function CargaPacientePrestacion({ ctx }: { ctx: CargaCtx }) {
-  const { editId, isEdit, clinicasPrecargadas, codigoPreset, clinicaPreset, setClinicaPreset, payeeEsOrganizacion, afiliadoId, dni, nombrePaciente, pideFechaPrescripcion, fechaPrescripcion, setFechaPrescripcion, fechaPractica, setFechaPractica, codClinica, setCodClinica, codNomenclador, setCodNomenclador, tipoCalculo, via, setVia, setGastos, tipoPrestador, guardando, documentosNuevos, setDocumentosNuevos, errores, pacienteResetKey, nomencladorResetKey, clinicaResetKey, codMedicoEfectivo, codObraEfectivo, precio, precioLoading, precioError, handleAfiliadoChange, volverATradicional, formDisabled } = ctx;
+  const { editId, isEdit, clinicasPrecargadas, codigoPreset, clinicaPreset, setClinicaPreset, payeeEsOrganizacion, afiliadoId, dni, nombrePaciente, pideFechaPrescripcion, fechaPrescripcion, setFechaPrescripcion, fechaPractica, setFechaPractica, codClinica, setCodClinica, codNomenclador, setCodNomenclador, tipoCalculo, via, setVia, setGastos, tipoPrestador, guardando, documentosNuevos, setDocumentosNuevos, errores, pacienteResetKey, nomencladorResetKey, clinicaResetKey, codMedicoEfectivo, codObraEfectivo, precio, precioLoading, precioError, gastosEnCero, handleAfiliadoChange, volverATradicional, formDisabled } = ctx;
   return (
     <>
       {/* 3. Paciente */}
@@ -72,6 +72,7 @@ export default function CargaPacientePrestacion({ ctx }: { ctx: CargaCtx }) {
         precio={precio}
         precioLoading={precioLoading}
         precioError={precioError}
+        gastosEnCero={gastosEnCero}
         via={via}
         onViaChange={setVia}
         // La vía se ofrece cuando la API dice que el código admite laparoscopía (galeno de cirugía adulto/infantil, fuera del nivel tope) .

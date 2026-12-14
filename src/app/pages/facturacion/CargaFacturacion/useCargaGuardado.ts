@@ -1,4 +1,5 @@
 import { detailMessage, type PrestacionItem } from "../types";
+import { periodoMuyAnterior } from "../utiles";
 import { parseMoney } from "../money";
 import { toInt } from "./carga.helpers";
 import { agregarDocumentosPrestacion, crearPrestaciones, crearPrestacionesComplementaria } from "../api";
@@ -151,8 +152,8 @@ export function useCargaGuardado(previo: useCargaContextoCtx & useCargaPreciosCt
 
   // Si el payee es una clínica, no se puede guardar sin el médico ejecutor.
   const ejecutorOk = !payeeEsOrganizacion || !!codMedicoEjecutor;
-  // El período editado no puede ser anterior al automático (el backend lo rechaza con 422).
-  const periodoOk = !periodoOverride || !periodo || periodoOverride >= periodo.periodo;
+  // Un período anterior al automático sólo vale si tiene una factura reabierta o archivada.
+  const periodoOk = !periodoMuyAnterior(periodo, periodoOverride);
   // Resuelto = hay automático, o el operador ya eligió uno a mano con "Elegir período" (caso de obra social sin período cerrado previo.
   const periodoResuelto = !!periodo || !!periodoOverride;
   const periodoErrorBloquea = periodoError && !periodoOverride;
