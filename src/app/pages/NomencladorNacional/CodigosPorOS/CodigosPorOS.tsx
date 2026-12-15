@@ -107,7 +107,7 @@ function opcionesDeAccion(
   if (activos.length) out.push({ id: "suspender", label: TEXTO_ACCION.suspender, ids: activos });
   if (suspendidos.length) out.push({ id: "reactivar", label: TEXTO_ACCION.reactivar, ids: suspendidos });
   if (conDocumentacion && sinDoc.length) out.push({ id: "activar_documentacion", label: TEXTO_ACCION.activar_documentacion, ids: sinDoc });
-  if (conDocumentacion && conDoc.length) out.push({ id: "cambiar_documentacion", label: `Cambiar a quién se le pide (${conDoc.length})`, ids: conDoc });
+  if (conDocumentacion && conDoc.length) out.push({ id: "cambiar_documentacion", label: `Modificar habilitación de doc. digital (${conDoc.length})`, ids: conDoc });
   if (conDocumentacion && conDoc.length) out.push({ id: "desactivar_documentacion", label: TEXTO_ACCION.desactivar_documentacion, ids: conDoc });
   return out;
 }
@@ -424,7 +424,7 @@ export default function CodigosPorOS() {
                           <BotonPlano
                             type="button"
                             className={styles.docCambiar}
-                            title="Cambiar a quién se le pide"
+                            title="Modificar habilitación de doc. digital"
                             onClick={() => setADocumentar([i])}
                           >
                             {resumenAlcance(i.documentacion_alcance, i.documentacion_medicos)}
