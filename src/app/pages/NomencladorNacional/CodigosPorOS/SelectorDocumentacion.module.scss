@@ -1,0 +1,68 @@
+@use "@/app/styles/all.scss" as *;
+
+.selector {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.nota,
+.vacio {
+  margin: 0;
+  font-size: 0.85rem;
+  color: $tinta-2;
+}
+
+.vacio { color: $alerta; }
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.buscador { flex: 1 1 16rem; }
+
+.pegar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  width: 100%;
+
+  textarea { width: 100%; resize: vertical; }
+}
+
+.lista {
+  width: 100%;
+  max-height: 14rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid $linea;
+  border-radius: $radio-sm;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.3125rem 0.625rem;
+    font-size: 0.85rem;
+    color: $tinta;
+
+    & + li { border-top: 1px solid $linea; }
+  }
+}
+
+.quitar {
+  display: inline-flex;
+  padding: 0.25rem;
+  color: $peligro;
+  cursor: pointer;
+}

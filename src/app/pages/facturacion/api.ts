@@ -127,11 +127,13 @@ export const fetchAutorizacionExistente = (cod_obra: string, autorizacion: strin
 
 export const fetchPrecio = (
   cod_medico: string, cod_obra: string, codigo: string, fecha?: string, via?: ViaPractica,
+  /** Al editar: si se le pide documentación se decide con la fecha en que se cargó. */
+  prestacion_id?: number,
 ) =>
   traced(
     "GET /nomenclador/precio",
-    { cod_medico, cod_obra, codigo, fecha, via },
-    getJSON<PrecioResponse>(`${BASE}/nomenclador/precio`, { cod_medico, cod_obra, codigo, fecha, via }),
+    { cod_medico, cod_obra, codigo, fecha, via, prestacion_id },
+    getJSON<PrecioResponse>(`${BASE}/nomenclador/precio`, { cod_medico, cod_obra, codigo, fecha, via, prestacion_id }),
   );
 
 export const listarPrestaciones = (filtros: ListarPrestacionesParams) =>

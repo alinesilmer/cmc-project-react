@@ -11,9 +11,11 @@ interface Params {
   codigo: string | null;
   fecha?: string | null;
   via?: ViaPractica;
+  /** La prestación que se está editando, si es una edición. */
+  prestacionId?: number;
 }
 
-export function useNomencladorPrecio({ codMedico, codObra, codigo, fecha, via }: Params) {
+export function useNomencladorPrecio({ codMedico, codObra, codigo, fecha, via, prestacionId }: Params) {
   const [precio, setPrecio] = useState<PrecioResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -32,7 +34,7 @@ export function useNomencladorPrecio({ codMedico, codObra, codigo, fecha, via }:
       setLoading(true);
       setError(null);
       try {
-        const data = await fetchPrecio(codMedico, codObra, codigo, fecha ?? undefined, via);
+        const data = await fetchPrecio(codMedico, codObra, codigo, fecha ?? undefined, via, prestacionId);
         setPrecio(data);
       } catch (e) {
         const err = comoErrorApi(e);
@@ -47,7 +49,7 @@ export function useNomencladorPrecio({ codMedico, codObra, codigo, fecha, via }:
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [codMedico, codObra, codigo, fecha, via]);
+  }, [codMedico, codObra, codigo, fecha, via, prestacionId]);
 
   const reset = () => { setPrecio(null); setError(null); };
 

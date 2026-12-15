@@ -78,6 +78,12 @@
 .accionSelect { min-width: 18rem; max-width: 100%; }
 .docSi { font-weight: 700; color: $tono-verde-550; }
 .docNo { color: $tinta-3; }
+.docCambiar {
+  font-weight: 700;
+  color: $tono-verde-550;
+  text-decoration: underline;
+  cursor: pointer;
+}
 .noAplica {
   margin: 0;
   padding-left: 1.125rem;

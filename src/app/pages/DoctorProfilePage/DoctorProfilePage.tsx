@@ -32,6 +32,7 @@ import ModalesEspecialidades from "./legajo/ModalesEspecialidades";
 import TabConceptos from "./legajo/TabConceptos";
 import TabDatos from "./legajo/TabDatos";
 import TabDocumentos from "./legajo/TabDocumentos";
+import TabDocumentacionDigital from "./legajo/TabDocumentacionDigital";
 import TabEspecialidades from "./legajo/TabEspecialidades";
 import TabPermisos from "./legajo/TabPermisos";
 import RenovarPasswordModal from "./legajo/RenovarPasswordModal";
@@ -119,10 +120,13 @@ const DoctorProfilePage: React.FC<DoctorProfilePageProps> = ({
           "especialidades",
           "conceptos",
           "padrones",
+          "documentacion",
           "credencial",
           "reportes",
         ] as TabKey[])
-  ).filter((k) => k !== "especialidades" || legajoEsMedico);
+  ).filter((k) => k !== "especialidades" || legajoEsMedico)
+    // A quién se le pide la documentación digital se administra como los códigos que la exigen.
+    .filter((k) => k !== "documentacion" || (legajoEsMedico && can("nomenclador:editar")));
 
   // Reclamo de corrección: sólo existe en modo lectura, que es como el socio ve su propio legajo.
   const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
@@ -372,6 +376,18 @@ const DoctorProfilePage: React.FC<DoctorProfilePageProps> = ({
                             <PadronesForm medicoId={medicoId} />
                           </Suspense>
                         </div>
+                      </motion.div>
+                    )}
+
+                    {tab === "documentacion" && visibleTabs.includes("documentacion") && data?.nro_socio && (
+                      <motion.div
+                        key="tab-documentacion"
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 8 }}
+                        className={styles.tabBody}
+                      >
+                        <TabDocumentacionDigital nroSocio={Number(data.nro_socio)} />
                       </motion.div>
                     )}
 

@@ -21,6 +21,7 @@ import type {
   AltaCodigosPayload,
   AccionCodigosOS,
   AccionCodigosResult,
+  AlcanceDocumentacion,
   AltaCodigoResultado,
   CodigoObraSocialOut,
   CodigoObraSocialUpdate,
@@ -549,6 +550,10 @@ export const accionCodigosOS = (payload: {
   obra_social_nro: number;
   nomenclador_ids: number[];
   accion: AccionCodigosOS;
+  /** Con «activar_documentacion»: a quién se le pide. */
+  documentacion_alcance?: AlcanceDocumentacion;
+  documentacion_medicos?: number[];
+  incluir_planes?: boolean;
 }): Promise<AccionCodigosResult> =>
   postJSON<AccionCodigosResult>("/api/codigos_os/acciones", payload, { timeout: TIMEOUT_MASIVO_MS });
 

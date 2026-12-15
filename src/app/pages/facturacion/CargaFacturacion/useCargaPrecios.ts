@@ -24,6 +24,7 @@ export function useCargaPrecios(previo: useCargaContextoCtx) {
     // Sin fecha de práctica el backend cotiza el valor vigente a hoy (el más actual).
     fecha: fechaPractica || null,
     via,
+    prestacionId: isEdit && editId ? Number(editId) : undefined,
   });
 
   // ¿El Nº de autorización ya está cargado en esta O.S.? Sólo avisa.

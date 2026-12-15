@@ -46,6 +46,16 @@ import SearchField from "@/app/components/ui/SearchField/SearchField";
 import Vacio from "@/app/components/ui/Vacio/Vacio";
 import c from "@/app/components/ui/Paso/Campos.module.scss";
 import BotonPlano from "@/app/components/ui/BotonPlano/BotonPlano";
+import DocumentacionModal from "./DocumentacionModal";
+import SelectorDocumentacion from "./SelectorDocumentacion";
+import {
+  CONFIG_INICIAL,
+  configCompleta,
+  getDocumentacionCodigo,
+  numerosDe,
+  resumenAlcance,
+  type ConfigDocumentacion,
+} from "./documentacionMedicos.api";
 const PRECIOS_PATH = "/panel/nomenclador/precios/por-obra-social";
 const PAGE_SIZE = 50;
 type Toast = { type: "success" | "error"; msg: string };
@@ -68,7 +78,7 @@ function quienFactura(i: CodigoPorOSItem): React.ReactNode {
   return <span className={styles.peligro}>Nadie</span>;
 }
 
-type AccionElegida = "alta" | AccionCodigosOS;
+type AccionElegida = "alta" | "cambiar_documentacion" | AccionCodigosOS;
 
 const TEXTO_ACCION: Record<AccionCodigosOS, string> = {
   suspender: "Suspender códigos",
@@ -97,6 +107,7 @@ function opcionesDeAccion(
   if (activos.length) out.push({ id: "suspender", label: TEXTO_ACCION.suspender, ids: activos });
   if (suspendidos.length) out.push({ id: "reactivar", label: TEXTO_ACCION.reactivar, ids: suspendidos });
   if (conDocumentacion && sinDoc.length) out.push({ id: "activar_documentacion", label: TEXTO_ACCION.activar_documentacion, ids: sinDoc });
+  if (conDocumentacion && conDoc.length) out.push({ id: "cambiar_documentacion", label: `Cambiar a quién se le pide (${conDoc.length})`, ids: conDoc });
   if (conDocumentacion && conDoc.length) out.push({ id: "desactivar_documentacion", label: TEXTO_ACCION.desactivar_documentacion, ids: conDoc });
   return out;
 }
@@ -126,6 +137,8 @@ export default function CodigosPorOS() {
   const [aConfirmar, setAConfirmar] = useState<{ accion: AccionCodigosOS; ids: number[] } | null>(null);
   const [ejecutando, setEjecutando] = useState(false);
   const [resultado, setResultado] = useState<AccionCodigosResult | null>(null);
+  // Códigos sobre los que se está eligiendo a quién se le pide la documentación.
+  const [aDocumentar, setADocumentar] = useState<CodigoPorOSItem[] | null>(null);
 
   const showToast = useCallback((type: Toast["type"], msg: string) => {
     setToast({ type, msg });
@@ -220,7 +233,12 @@ export default function CodigosPorOS() {
       return;
     }
     const op = opciones.find((o) => o.id === accion);
-    if (op) setAConfirmar({ accion, ids: op.ids });
+    if (!op) return;
+    if (accion === "activar_documentacion" || accion === "cambiar_documentacion") {
+      setADocumentar(marcados.filter((i) => op.ids.includes(i.nomenclador_id)));
+      return;
+    }
+    setAConfirmar({ accion, ids: op.ids });
   }
 
   async function confirmarAccion() {
@@ -402,7 +420,16 @@ export default function CodigosPorOS() {
                     <td><EstadoCodigoPill estado={i.estado} /></td>
                     {conDocumentacion && (
                       <td className={i.requiere_documentacion ? styles.docSi : styles.docNo}>
-                        {i.requiere_documentacion ? "Sí" : "—"}
+                        {!i.requiere_documentacion ? "—" : puedeEditar ? (
+                          <BotonPlano
+                            type="button"
+                            className={styles.docCambiar}
+                            title="Cambiar a quién se le pide"
+                            onClick={() => setADocumentar([i])}
+                          >
+                            {resumenAlcance(i.documentacion_alcance, i.documentacion_medicos)}
+                          </BotonPlano>
+                        ) : resumenAlcance(i.documentacion_alcance, i.documentacion_medicos)}
                       </td>
                     )}
                     <td>
@@ -461,6 +488,22 @@ export default function CodigosPorOS() {
         />
       )}
 
+      {os !== null && aDocumentar && (
+        <DocumentacionModal
+          os={os}
+          codigos={aDocumentar}
+          planes={datos?.planes_con_documentacion ?? []}
+          onClose={() => setADocumentar(null)}
+          onHecho={(r) => {
+            setADocumentar(null);
+            setAccion("");
+            setSel(new Map());
+            listado.refetch();
+            if (r.aplicados) showToast("success", "Documentación digital guardada.");
+            if (r.resultados.some((x) => x.estado === "no_aplica")) setResultado(r);
+          }}
+        />
+      )}
       {aConfirmar && (
         <Modal isOpen onClose={() => !ejecutando && setAConfirmar(null)} title={TEXTO_ACCION[aConfirmar.accion]} size="small">
           <div className={styles.modalBody}>
@@ -484,7 +527,9 @@ export default function CodigosPorOS() {
             <p>Se aplicó a <strong>{resultado.aplicados}</strong> código{resultado.aplicados === 1 ? "" : "s"}. No correspondió en:</p>
             <ul className={styles.noAplica}>
               {resultado.resultados.filter((x) => x.estado === "no_aplica").map((x) => (
-                <li key={x.nomenclador_id}><strong>{x.codigo}</strong>: {x.motivo}</li>
+                <li key={`${x.obra_social_nro}-${x.nomenclador_id}`}>
+                  <strong>{x.codigo}</strong>{x.obra_social_nro && x.obra_social_nro !== os ? ` (obra social ${x.obra_social_nro})` : ""}: {x.motivo}
+                </li>
               ))}
             </ul>
             <div className={styles.modalFooter}>
@@ -669,6 +714,8 @@ function EditarAltaModal({
     requiere_documentacion: false, cantidad_ayudantes: "", observacion: "", sin_restriccion: false, especialidades: [] as number[],
   });
   const [guardando, setGuardando] = useState(false);
+  // A quién se le pide la documentación; null mientras se trae lo que ya tiene el código.
+  const [documentacion, setDocumentacion] = useState<ConfigDocumentacion | null>(CONFIG_INICIAL);
   // Quitar especialidades con precio: qué precios se cerrarían si se confirma.
   const [cierre, setCierre] = useState<PreciosDependientes | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -688,6 +735,12 @@ function EditarAltaModal({
       .then((p) => {
         if (!vivo) return;
         setPar(p);
+        if (p.requiere_documentacion && p.documentacion_digital) {
+          setDocumentacion(null);
+          getDocumentacionCodigo(os, nomencladorId)
+            .then((d) => vivo && setDocumentacion({ alcance: d.alcance, medicos: d.medicos }))
+            .catch((e) => vivo && setError(detalleError(e, "No se pudo traer a quién se le pide.")));
+        }
         setForm({
           descripcion: p.descripcion ?? "",
           categoria: p.categoria ?? "",
@@ -706,6 +759,10 @@ function EditarAltaModal({
     };
   }, [os, nomencladorId]);
 
+  // Marcado para llevar documentación pero sin terminar de decir a quién.
+  const faltaDocumentacion = !!par?.documentacion_digital && form.requiere_documentacion
+    && (!documentacion || !configCompleta(documentacion));
+
   async function guardar(cerrarPrecios = false) {
     setGuardando(true);
     setError(null);
@@ -718,6 +775,9 @@ function EditarAltaModal({
         requiere_autorizacion: form.requiere_autorizacion,
         // Con la obra social sin documentación digital el check no se puede tocar: no se manda.
         ...(par?.documentacion_digital ? { requiere_documentacion: form.requiere_documentacion } : {}),
+        ...(par?.documentacion_digital && form.requiere_documentacion && documentacion
+          ? { documentacion_alcance: documentacion.alcance, documentacion_medicos: numerosDe(documentacion) }
+          : {}),
         cantidad_ayudantes: form.cantidad_ayudantes.trim() === "" ? null : Number(form.cantidad_ayudantes),
         observacion: form.observacion.trim() || null,
         sin_restriccion_especialidad: form.sin_restriccion,
@@ -808,6 +868,11 @@ function EditarAltaModal({
                 <span className={base.hintText}> (la obra social no la tiene habilitada)</span>
               )}
             </label>
+            {par.documentacion_digital && form.requiere_documentacion && (
+              documentacion
+                ? <SelectorDocumentacion valor={documentacion} onChange={setDocumentacion} />
+                : <p className={base.hintText}>Cargando a quién se le pide…</p>
+            )}
 
             <h3 className={styles.subtitulo}>Quién lo factura en esta obra social</h3>
             <label className={styles.check}>
@@ -864,7 +929,7 @@ function EditarAltaModal({
           )}
           <span className={styles.flex1} />
           <BotonPlano type="button" className={base.btnGhost} onClick={onClose}>Cancelar</BotonPlano>
-          <BotonPlano type="button" className={base.btnPrimary} onClick={() => void guardar()} disabled={guardando || !par}>
+          <BotonPlano type="button" className={base.btnPrimary} onClick={() => void guardar()} disabled={guardando || !par || faltaDocumentacion}>
             {guardando ? <><Cargando size={14} /> Guardando…</> : "Guardar"}
           </BotonPlano>
         </div>
