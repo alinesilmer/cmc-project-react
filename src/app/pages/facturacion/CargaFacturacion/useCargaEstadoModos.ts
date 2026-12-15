@@ -30,6 +30,8 @@ export function useCargaEstadoModos({ isReplicando, isComplemento, isEdit, editI
     cod_obra_social_label?: string;
     periodo: string;
     estado: string | null;
+    /** >1 = la prestación está en una factura complementaria: OS y período quedan fijos. */
+    version: number;
   } | null>(null);
   const [loadingEdit, setLoadingEdit] = useState(isEdit);
   // Por qué no se pudo abrir la edición (null = se pudo). Un 404 es "no existe"; el resto

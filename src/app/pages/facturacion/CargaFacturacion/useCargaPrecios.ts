@@ -101,12 +101,15 @@ export function useCargaPrecios(previo: useCargaContextoCtx) {
           cod_obra_social_label: os ? `${os.nro_obra_social} · ${os.nombre.trim()}` : undefined,
           periodo: p.periodo,
           estado: p.estado ?? null,
+          version: p.version ?? 1,
         });
+        const enComplemento = (p.version ?? 1) > 1;
         // Seedea el campo editable de Obra social/Período con el valor actual de la fila — de acá en más `obraSocial`/`periodo`.
         // su período sigue abierto (gate de `editMeta.estado === "A"` más abajo).
+        // En una complementaria el período es el de ella y no se ofrece: el período activo de la OS no pinta nada acá.
         if (os) {
           setObraSocial(os);
-          loadPeriodo(String(os.nro_obra_social));
+          if (!enComplemento) loadPeriodo(String(os.nro_obra_social));
         }
 
         // La prestación solo trae códigos: los labels descriptivos se resuelven ANTES de habilitar el render del formulario (`editHidratado`).

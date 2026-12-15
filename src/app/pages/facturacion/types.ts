@@ -148,6 +148,8 @@ export interface PrecioResponse {
 
 export interface PrestacionRead {
   id: number; periodo: string; cod_medico: string;
+  /** Versión de la factura donde está la fila: 1 = original, >1 = complementaria. */
+  version?: number | null;
   /** NRO_SOCIO del médico ejecutor (solo si el payee es una clínica); precarga el campo. */
   cod_medico_ejecutor?: string | null;
   /** @deprecated Ahora es igual a `id`. Viene por compatibilidad; usar `id` como identificador. */

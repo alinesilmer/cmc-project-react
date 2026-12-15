@@ -77,6 +77,9 @@ export function useCargaContexto() {
     codObraEfectivo ?? (isEdit ? modos.editMeta?.cod_obra_social : null),
   );
 
+  // Editar una prestación que ya está en una complementaria: mismo criterio que cargar en una (OS y período fijos, sin el campo período).
+  const edicionComplemento = isEdit && (modos.editMeta?.version ?? 1) > 1;
+
   return {
     navigate,
     notify,
@@ -88,6 +91,7 @@ export function useCargaContexto() {
     fromFactura,
     isEdit,
     isComplemento,
+    edicionComplemento,
     complementoId,
     replicarParam,
     isReplicando,

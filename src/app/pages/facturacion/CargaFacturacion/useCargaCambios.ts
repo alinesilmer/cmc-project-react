@@ -13,7 +13,7 @@ import type { useCargaPreciosCtx } from "./useCargaPrecios";
 
 /** Parte de la lógica de CargaFacturacion: qué pasa al cambiar afiliado, obra social o código, y el reseteo. El texto es el del componente original. */
 export function useCargaCambios(previo: useCargaContextoCtx & useCargaPreciosCtx) {
-  const { notify, fromFactura, isEdit, isComplemento, replicarParam, isReplicando, setLoadingReplicar, setMedicoPreset, setCodigoPreset, setClinicaPreset, setEjecutorPreset, autorizacion, setAutorizacion, codMedico, setCodMedico, setMedicoSeleccionado, payeeEsOrganizacion, setPayeeEsOrganizacion, codMedicoEjecutor, setCodMedicoEjecutor, setMedicoEjecutor, obraSocial, setObraSocial, periodo, loadPeriodo, resetPeriodo, periodoOverride, setPeriodoOverride, afiliadoId, setAfiliadoId, dni, setDni, nombrePaciente, setNombrePaciente, pideFechaPrescripcion, fechaPrescripcion, setFechaPrescripcion, fechaPractica, setFechaPractica, codClinica, setCodClinica, codNomenclador, setCodNomenclador, cantidad, setCantidad, sesion, setSesion, tipoCalculo, setTipoCalculo, via, setVia, porcentaje, setPorcentaje, honorarios, setHonorarios, gastos, setGastos, coseguro, setCoseguro, tipoPrestador, setTipoPrestador, montoAyudante, setMontoAyudante, ayudantes, setAyudantes, pediatra, setPediatra, setAutorizacionPorIntegrante, mantener, setDocumentosNuevos, setErrores, setMedicoResetKey, setEjecutorResetKey, setPacienteResetKey, setNomencladorResetKey, setClinicaResetKey, setOsResetKey, setResetTick, pendingFocusRef, pediatraOriginalRef, precio, precioPediatra, precioPediatraLoading } = previo;
+  const { notify, fromFactura, isEdit, isComplemento, edicionComplemento, replicarParam, isReplicando, setLoadingReplicar, setMedicoPreset, setCodigoPreset, setClinicaPreset, setEjecutorPreset, autorizacion, setAutorizacion, codMedico, setCodMedico, setMedicoSeleccionado, payeeEsOrganizacion, setPayeeEsOrganizacion, codMedicoEjecutor, setCodMedicoEjecutor, setMedicoEjecutor, obraSocial, setObraSocial, periodo, loadPeriodo, resetPeriodo, periodoOverride, setPeriodoOverride, afiliadoId, setAfiliadoId, dni, setDni, nombrePaciente, setNombrePaciente, pideFechaPrescripcion, fechaPrescripcion, setFechaPrescripcion, fechaPractica, setFechaPractica, codClinica, setCodClinica, codNomenclador, setCodNomenclador, cantidad, setCantidad, sesion, setSesion, tipoCalculo, setTipoCalculo, via, setVia, porcentaje, setPorcentaje, honorarios, setHonorarios, gastos, setGastos, coseguro, setCoseguro, tipoPrestador, setTipoPrestador, montoAyudante, setMontoAyudante, ayudantes, setAyudantes, pediatra, setPediatra, setAutorizacionPorIntegrante, mantener, setDocumentosNuevos, setErrores, setMedicoResetKey, setEjecutorResetKey, setPacienteResetKey, setNomencladorResetKey, setClinicaResetKey, setOsResetKey, setResetTick, pendingFocusRef, pediatraOriginalRef, precio, precioPediatra, precioPediatraLoading } = previo;
 
   // eslint-disable-next-line react-hooks/exhaustive-deps -- los setters y refs vienen de otra parte del hook: son estables
   const volverATradicional = useCallback(() => setVia("T"), []);
@@ -210,8 +210,8 @@ export function useCargaCambios(previo: useCargaContextoCtx & useCargaPreciosCtx
 
   const validate = (): boolean => {
     const errs: Record<string, string> = {};
-    // La complementaria fija OS/período (van en el badge, no son campos del form).
-    if (!isComplemento) {
+    // La complementaria fija OS/período (van en el badge, no son campos del form), también al editar una prestación de ella.
+    if (!isComplemento && !edicionComplemento) {
       if (!obraSocial) errs.obraSocial = "Requerido";
       // Sin automático, un período elegido a mano ("Elegir período" — obra social sin período cerrado previo) es válido igual.
       if (!periodo && !periodoOverride) errs.periodo = "Sin período activo";

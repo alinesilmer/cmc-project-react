@@ -12,7 +12,7 @@ import type { useCargaEdicionCtx } from "./useCargaEdicion";
 
 /** Parte de la lógica de CargaFacturacion: guardar la prestación y validar. El texto es el del componente original. */
 export function useCargaGuardado(previo: useCargaContextoCtx & useCargaPreciosCtx & useCargaCambiosCtx & useCargaEdicionCtx) {
-  const { notify, isEdit, isComplemento, complementoId, complementoMeta, editMeta, loadingEdit, codMedico, medicoSeleccionado, payeeEsOrganizacion, codMedicoEjecutor, obraSocial, periodo, periodoError, periodoOverride, codNomenclador, ayudantes, pediatra, autorizacionPorIntegrante, guardando, setGuardando, documentosNuevos, duplicado, setDuplicado, setUltimoMedico, setRefreshKey, precio, precioLoading, precioPediatra, buildMainItem, validate, resetForm, doGuardarEdit } = previo;
+  const { notify, isEdit, isComplemento, edicionComplemento, complementoId, complementoMeta, editMeta, loadingEdit, codMedico, medicoSeleccionado, payeeEsOrganizacion, codMedicoEjecutor, obraSocial, periodo, periodoError, periodoOverride, codNomenclador, ayudantes, pediatra, autorizacionPorIntegrante, guardando, setGuardando, documentosNuevos, duplicado, setDuplicado, setUltimoMedico, setRefreshKey, precio, precioLoading, precioPediatra, buildMainItem, validate, resetForm, doGuardarEdit } = previo;
 
   const doGuardar = async (confirmarDuplicado = false) => {
     if (isEdit) {
@@ -159,10 +159,7 @@ export function useCargaGuardado(previo: useCargaContextoCtx & useCargaPreciosCt
   const periodoErrorBloquea = periodoError && !periodoOverride;
 
   const canGuardar = isEdit
-    ? !!obraSocial &&
-      periodoResuelto &&
-      !periodoErrorBloquea &&
-      periodoOk &&
+    ? (edicionComplemento || (!!obraSocial && periodoResuelto && !periodoErrorBloquea && periodoOk)) &&
       !!codMedico &&
       ejecutorOk &&
       !!codNomenclador &&

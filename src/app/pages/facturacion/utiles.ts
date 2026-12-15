@@ -19,6 +19,17 @@ export const periodoMuyAnterior = (
 ): boolean =>
   !!activo && !!elegido && elegido < activo.periodo && !activo.periodos_atrasados?.includes(elegido);
 
+const MESES = [
+  "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+  "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
+];
+
+/** "202606" → "Junio 2026". */
+export const periodoLabel = (periodo: string): string => {
+  const mes = Number(periodo.slice(4, 6));
+  return MESES[mes - 1] ? `${MESES[mes - 1]} ${periodo.slice(0, 4)}` : periodo;
+};
+
 export const fmtFecha = (iso: string | null): string => {
   if (!iso) return "—";
   // `new Date("2026-11-01")` parsea las date-only como medianoche UTC, y al mostrarlas en hora local (AR = UTC-3) retroceden un día.
