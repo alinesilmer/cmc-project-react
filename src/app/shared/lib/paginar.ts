@@ -11,18 +11,20 @@ export type OpcionesPaginado = {
   size: number;
   /** Corte de seguridad. Por defecto 100 páginas. */
   maxPaginas?: number;
+  /** Páginas simultáneas. Con 1 se piden de a una: para endpoints pesados. */
+  concurrencia?: number;
 };
 
 /** Pide páginas hasta que una vuelve incompleta y devuelve todo junto, en orden. */
 export async function paginar<T>(
   pedir: (page: number) => Promise<T[]>,
-  { size, maxPaginas = MAX_PAGINAS_POR_DEFECTO }: OpcionesPaginado,
+  { size, maxPaginas = MAX_PAGINAS_POR_DEFECTO, concurrencia = CONCURRENCIA }: OpcionesPaginado,
 ): Promise<T[]> {
   const todo: T[] = [];
 
-  for (let desde = 1; desde <= maxPaginas; desde += CONCURRENCIA) {
+  for (let desde = 1; desde <= maxPaginas; desde += concurrencia) {
     const tanda = Array.from(
-      { length: Math.min(CONCURRENCIA, maxPaginas - desde + 1) },
+      { length: Math.min(concurrencia, maxPaginas - desde + 1) },
       (_, i) => pedir(desde + i),
     );
     const paginas = await Promise.all(tanda);

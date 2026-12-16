@@ -1,0 +1,261 @@
+@use "@/app/styles/all.scss" as *;
+
+// Ver CopiarPrecios.tsx. Mismo lenguaje visual que «Importar valores fijos».
+
+.container {
+  padding: $spacing-8;
+  padding-bottom: 96px; // lugar para el pie fijo
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-5;
+  min-height: 100%;
+
+  @media (max-width: 640px) { padding: $spacing-4 $spacing-4 120px; }
+}
+
+.header { display: flex; align-items: center; gap: $spacing-4; }
+.headerIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: $radio-lg;
+  background-color: $acento-tinte;
+  color: $acento;
+  flex-shrink: 0;
+}
+.title { font-size: $font-size-2xl; font-weight: $font-weight-bold; color: $gray-900; margin: 0; }
+.subtitle { margin: 2px 0 0; color: $gray-500; font-size: $font-size-sm; max-width: 80ch; }
+
+.panel {
+  background-color: $white;
+  border: 1px solid $gray-200;
+  border-radius: $radio-lg;
+  box-shadow: $shadow-sm;
+  padding: $spacing-5;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-3;
+
+  @media (max-width: 720px) { grid-template-columns: 1fr; }
+}
+.campo { display: flex; flex-direction: column; gap: $spacing-1; min-width: 0; }
+.label { font-size: $font-size-xs; font-weight: $font-weight-semibold; color: $gray-600; }
+
+.grupo { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: $spacing-2; }
+.opcion {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: $spacing-3;
+  cursor: pointer;
+  font-size: $font-size-sm;
+
+  input { flex-shrink: 0; width: 1.05rem; height: 1.05rem; margin-top: 0.15rem; accent-color: $acento; }
+  span { display: flex; flex-direction: column; gap: 2px; }
+  small { font-size: $font-size-xs; color: $gray-600; }
+}
+
+.vigencia,
+.politica { display: flex; flex-wrap: wrap; align-items: center; gap: $spacing-3; }
+
+.input {
+  font: inherit;
+  font-size: $font-size-sm;
+  color: $gray-800;
+  background: $white;
+  border: 1px solid $gray-300;
+  border-radius: $radio-sm;
+  padding: 0 $spacing-3;
+  height: 36px;
+  min-width: 0;
+
+  &:focus-visible { outline: 2px solid $acento-suave; outline-offset: 1px; }
+}
+
+.btnPrimary,
+.btnSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-2;
+  height: 36px;
+  padding: 0 $spacing-4;
+  border-radius: $radio-sm;
+  font: inherit;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+  &:focus-visible { outline: 2px solid $acento-suave; outline-offset: 1px; }
+}
+.btnPrimary { border: 1px solid $acento; background: $acento; color: $white; }
+.btnSecondary { border: 1px solid $gray-300; background: $white; color: $gray-700; }
+
+.error {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-2;
+  margin: 0;
+  color: $tono-rojo-600-c;
+  font-size: $font-size-sm;
+}
+.ayuda { margin: 0; color: $gray-600; font-size: $font-size-sm; }
+.grow { flex: 1; min-width: 0; }
+.sub { display: block; margin-top: 2px; font-size: $font-size-xs; color: $gray-500; }
+
+// ── Resultado ───────────────────────────────────────────────────────────────
+.okTitle {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  margin: 0;
+  font-size: $font-size-lg;
+  color: $tono-verde-700-b;
+}
+.paso,
+.pasoError { font-size: $font-size-sm; border-radius: $radio-sm; padding: $spacing-2 $spacing-3; }
+.paso { background: $gray-50; }
+.pasoError { background: $tono-rojo-50-c; color: $tono-rojo-600-c; }
+
+// ── Bloques ─────────────────────────────────────────────────────────────────
+.tablaPanel {
+  background-color: $white;
+  border: 1px solid $gray-200;
+  border-radius: $radio-lg;
+  box-shadow: $shadow-sm;
+  overflow: hidden;
+}
+.bloqueCabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-2;
+  padding: $spacing-3 $spacing-4;
+
+  h2 { margin: 0 $spacing-2 0 0; font-size: $font-size-base; color: $gray-900; }
+}
+.pill {
+  display: inline-block;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semibold;
+  border-radius: 999px;
+  padding: 2px 8px;
+  background: $gray-100;
+  color: $gray-700;
+  white-space: nowrap;
+}
+.ok { background: $tono-verde-50-e; color: $tono-verde-700-b; }
+.warn { background: $tono-naranja-50-b; color: $tono-naranja-700-b; }
+.bad { background: $tono-rojo-50-c; color: $tono-rojo-600-c; }
+
+.omitidos {
+  padding: 0 $spacing-4 $spacing-3;
+  font-size: $font-size-sm;
+  color: $gray-600;
+
+  summary { cursor: pointer; }
+  ul { margin: $spacing-2 0 0; padding-left: $spacing-5; display: grid; gap: $spacing-2; max-height: 260px; overflow-y: auto; }
+}
+.paso .omitidos,
+.pasoError .omitidos { padding: $spacing-1 0 0; }
+
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-2;
+  padding: $spacing-3 $spacing-4;
+  border-top: 1px solid $gray-200;
+  border-bottom: 1px solid $gray-200;
+
+  .input { width: 280px; max-width: 100%; }
+}
+
+.tablaWrap { overflow-x: auto; }
+.tabla {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: $font-size-sm;
+
+  th {
+    padding: $spacing-2 $spacing-3;
+    font-size: $font-size-xs;
+    font-weight: $font-weight-semibold;
+    color: $gray-500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: left;
+    border-bottom: 1px solid $gray-200;
+  }
+  td { padding: $spacing-2 $spacing-3; border-bottom: 1px solid $gray-100; color: $gray-800; vertical-align: top; }
+}
+.marcada td { background: rgba($tono-naranja-50-b, 0.6); }
+.colCheck { width: 110px; text-align: center; input { width: 1.05rem; height: 1.05rem; accent-color: $acento; } }
+.colCodigo { max-width: 300px; }
+
+.cambios {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+
+  li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+}
+.campoCambio { font-size: $font-size-xs; color: $gray-500; min-width: 120px; }
+.antes { color: $gray-600; }
+.despues { font-weight: $font-weight-semibold; }
+.bloqueo { display: block; margin-top: 4px; font-size: $font-size-xs; color: $tono-rojo-600-c; }
+.aviso { display: block; margin-top: 4px; font-size: $font-size-xs; color: $tono-naranja-700-b; }
+
+// ── Pie fijo ────────────────────────────────────────────────────────────────
+.pie {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-3;
+  padding: $spacing-3 $spacing-4;
+  background: $white;
+  border: 1px solid $gray-200;
+  border-radius: $radio-lg;
+  box-shadow: $shadow-md;
+  font-size: $font-size-sm;
+  color: $gray-600;
+
+  b { color: $gray-900; }
+}
+
+// ── Modal ───────────────────────────────────────────────────────────────────
+.confirmList {
+  list-style: none;
+  margin: $spacing-3 0;
+  padding: 0;
+  display: grid;
+  gap: $spacing-2;
+  font-size: $font-size-sm;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: $spacing-3;
+    padding-bottom: $spacing-2;
+    border-bottom: 1px dashed $gray-200;
+  }
+  b { font-variant-numeric: tabular-nums; }
+}
+.modalAcciones { display: flex; justify-content: flex-end; gap: $spacing-2; flex-wrap: wrap; }

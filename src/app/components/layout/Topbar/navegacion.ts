@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  ArrowRightLeft,
   ArrowLeftRight,
   ArrowRightToLine,
   BarChart3,
@@ -232,6 +233,8 @@ export const TOP_NAV: TopEntry[] = [
           { path: `${base}/nomenclador/aumento-porcentual`, icon: Percent, label: "Aumento porcentual", perms: ["nomenclador:masivo"] },
           // Excel con los valores fijos NE de una obra social: vista previa y después aplica.
           { path: `${base}/nomenclador/importar-valores-fijos`, icon: FileSpreadsheet, label: "Importar valores fijos", perms: ["nomenclador:masivo"] },
+          // Valores y/o galenos con sus códigos de una obra social a otra, con vista previa.
+          { path: `${base}/nomenclador/copiar-precios`, icon: ArrowRightLeft, label: "Copiar precios entre obras sociales", perms: ["nomenclador:masivo"] },
           { path: `${base}/nomenclador/actualizar-precios`, icon: TrendingUp, label: "Actualizar unidades", perms: ["nomenclador:editar"] },
           // Completa galenos base + valores NN faltantes de una OS en $0, sin tocar lo que ya tiene.
           { path: `${base}/herramientas/completar-nomenclador-nn`, icon: DatabaseZap, label: "Completar nomenclador NN", perms: ["nomenclador:masivo"] },

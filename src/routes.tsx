@@ -132,6 +132,7 @@ const CompletarNomencladorNN = lazy(() => import("./app/pages/NomencladorNaciona
 const AgregarCodigoObrasSociales = lazy(() => import("./app/pages/NomencladorNacional/AgregarCodigoObrasSociales/AgregarCodigoObrasSociales"));
 const ActualizacionesValores = lazy(() => import("./app/pages/NomencladorNacional/ActualizacionesValores/ActualizacionesValores"));
 const ImportarValoresFijos = lazy(() => import("./app/pages/NomencladorNacional/ImportarValoresFijos/ImportarValoresFijos"));
+const CopiarPrecios = lazy(() => import("./app/pages/NomencladorNacional/CopiarPrecios/CopiarPrecios"));
 const AumentoPorcentual = lazy(() => import("./app/pages/NomencladorNacional/AumentoPorcentual/AumentoPorcentual"));
 
 /** /panel/dashboard: el socio ve su portal, el personal el tablero de siempre. */
@@ -393,6 +394,7 @@ export default function RootRoutes() {
               </Route>
               <Route element={<RequireScope scope="nomenclador:masivo" />}>
                 <Route path="nomenclador/importar-valores-fijos" element={<ImportarValoresFijos />} />
+                <Route path="nomenclador/copiar-precios" element={<CopiarPrecios />} />
                 <Route path="nomenclador/aumento-porcentual" element={<AumentoPorcentual />} />
                 <Route path="herramientas/completar-nomenclador-nn" element={<CompletarNomencladorNN />} />
                 <Route path="herramientas/agregar-codigo-obras-sociales" element={<AgregarCodigoObrasSociales />} />

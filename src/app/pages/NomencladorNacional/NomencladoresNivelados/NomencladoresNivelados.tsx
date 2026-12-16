@@ -16,6 +16,7 @@ import { getEspecialidades } from "../../Especialidades/especialidades.api";
 import {
   actualizarCodigoNivelado,
   actualizarEspecialidadesNivelado,
+  actualizarRecargoLaparoscopia,
   agregarCodigoNivelado,
   getEscalaNivelado,
   guardarEscalaNivelado,
@@ -174,6 +175,16 @@ export default function NomencladoresNivelados() {
                   <p className={base.hintText}>
                     {actual.total_codigos} códigos · {actual.niveles} niveles · <strong>{actual.galeno_nombre ?? actual.galeno_grupo}</strong>
                   </p>
+                  {actual.niveles === 10 && (
+                    <RecargoLaparoscopia
+                      key={actual.slug}
+                      slug={actual.slug}
+                      porcentaje={actual.recargo_laparoscopia}
+                      puedeEditar={puedeEditar}
+                      onGuardado={() => { showToast("success", "Recargo guardado."); void listado.refetch(); }}
+                      onError={(m) => showToast("error", m)}
+                    />
+                  )}
                 </div>
                 {puedeEditar && (
                   <Button onClick={() => setAplicarOpen(true)}>Aplicar a una obra social</Button>
@@ -647,6 +658,80 @@ function EspecialidadesDelNomenclador({
             </BotonPlano>
           </div>
         </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Recargo por vía laparoscópica (10 niveles) ──────────────────────────────
+
+function RecargoLaparoscopia({
+  slug,
+  porcentaje,
+  puedeEditar,
+  onGuardado,
+  onError,
+}: {
+  slug: string;
+  porcentaje: number | null;
+  puedeEditar: boolean;
+  onGuardado: () => void;
+  onError: (mensaje: string) => void;
+}) {
+  const [editando, setEditando] = useState(false);
+  const [valor, setValor] = useState("");
+  const [guardando, setGuardando] = useState(false);
+  const numero = Number(valor.replace(",", "."));
+  const valido = valor.trim() !== "" && numero >= 0 && numero <= 100;
+
+  async function guardar() {
+    setGuardando(true);
+    try {
+      await actualizarRecargoLaparoscopia(slug, Math.round(numero * 100) / 100);
+      setEditando(false);
+      onGuardado();
+    } catch (e) {
+      onError(detalleError(e, "No se pudo guardar el recargo."));
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  return (
+    <div className={styles.especialidadesCabecera}>
+      <span className={styles.especialidadesTitulo}>Vía laparoscópica:</span>
+      {editando ? (
+        <>
+          <input
+            className={`${base.formInput} ${styles.recargoInput}`}
+            inputMode="decimal"
+            value={valor}
+            onChange={(e) => setValor(e.target.value)}
+            aria-label="Porcentaje de recargo por vía laparoscópica"
+            autoFocus
+          />
+          <span>%</span>
+          <BotonPlano type="button" className={base.btnGhost} disabled={guardando} onClick={() => setEditando(false)}>
+            Cancelar
+          </BotonPlano>
+          <BotonPlano type="button" className={base.btnPrimary} disabled={guardando || !valido} onClick={() => void guardar()}>
+            Guardar
+          </BotonPlano>
+        </>
+      ) : (
+        <>
+          <strong>+{porcentaje ?? 30} %</strong>
+          <span className={base.hintText}>rige para lo que se cargue de ahora en más</span>
+          {puedeEditar && (
+            <BotonPlano
+              type="button"
+              className={base.btnGhost}
+              onClick={() => { setValor(String(porcentaje ?? 30)); setEditando(true); }}
+            >
+              Editar
+            </BotonPlano>
+          )}
+        </>
       )}
     </div>
   );
