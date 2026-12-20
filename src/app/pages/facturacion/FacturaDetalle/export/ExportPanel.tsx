@@ -3,7 +3,7 @@ import { X } from "lucide-react";
 import { descargarExportDetalle, descargarExportCaratula } from "../../api";
 import { saveAs } from "@/app/shared/lib/fileSaver";
 import { mostrarPdf } from "@/app/shared/lib/abrirPdf";
-import type { FacturaDetalleResponse } from "../../types";
+import { FACTURA_ESTADOS_CERRADOS, type FacturaDetalleResponse } from "../../types";
 import type { VistaOpciones } from "../vista/types";
 import type { ColumnaExport } from "./types";
 import { opcionesDesdeVista } from "./types";
@@ -37,6 +37,9 @@ async function extraerMensajeError(err: unknown): Promise<string> {
 export default function ExportPanel({ detalle, vista, onClose }: Props) {
   const [tab, setTab] = useState<"detalle" | "caratula">("detalle");
   const [columnas, setColumnas] = useState<ColumnaExport[]>(() => opcionesDesdeVista(vista).columnas);
+
+  // La carátula es la presentación ante la obra social: sólo sale de una factura cerrada (la API también lo exige).
+  const cerrada = !!detalle.estado && FACTURA_ESTADOS_CERRADOS.has(detalle.estado);
 
   const exportarDetalle = async (formato: "pdf" | "xlsx", ventana: Window | null) => {
     try {
@@ -115,7 +118,11 @@ export default function ExportPanel({ detalle, vista, onClose }: Props) {
                   La carátula siempre incluye el total completo de la factura — no aplica los filtros del detalle.
                 </p>
               </div>
-              <ExportButtons onExport={exportarCaratula} />
+              <ExportButtons
+                onExport={exportarCaratula}
+                disabled={!cerrada}
+                disabledHint="La carátula se habilita cuando la factura está cerrada."
+              />
             </>
           )}
         </div>

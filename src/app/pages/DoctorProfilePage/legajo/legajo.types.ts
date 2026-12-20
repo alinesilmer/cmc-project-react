@@ -8,6 +8,7 @@ export type TabKey =
   | "conceptos"
   | "especialidades"
   | "padrones"
+  | "documentacion"
   | "credencial"
   | "valoresPdf"
   | "reportes"

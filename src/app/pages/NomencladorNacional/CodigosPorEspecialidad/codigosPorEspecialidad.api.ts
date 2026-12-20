@@ -16,6 +16,12 @@ const TABLA_PAGE = 500;
 /** Una OS real ronda los cientos de códigos; con estos `size` sobra de lejos. */
 const MAX_PAGINAS = 12;
 
+/**
+ * `tabla_valores` se pide de a una página: cada una recorre toda la obra social y ocupa una
+ * conexión de la base, que en producción son pocas y las comparten todos (login incluido).
+ */
+const TABLA_PAGINADO = { size: TABLA_PAGE, maxPaginas: MAX_PAGINAS, concurrencia: 1 };
+
 /** Códigos que el servidor habilita para el usuario logueado en esa obra social. */
 export const fetchCatalogoOS = (obraSocialNro: number): Promise<NomencladorOut[]> =>
   paginar(
@@ -54,7 +60,7 @@ export async function fetchDescripcionesOS(
   const filas = await paginar(
     (page) =>
       getTablaValores({ obra_social_nro: obraSocialNro, orden: "codigo", page, size: TABLA_PAGE }),
-    { size: TABLA_PAGE, maxPaginas: MAX_PAGINAS },
+    TABLA_PAGINADO,
   );
   const map = new Map<string, { descripcion: string; universal: boolean }>();
   for (const f of filas) {
@@ -82,5 +88,5 @@ export const fetchTablaValores = (params: {
         page,
         size: TABLA_PAGE,
       }),
-    { size: TABLA_PAGE, maxPaginas: MAX_PAGINAS },
+    TABLA_PAGINADO,
   );

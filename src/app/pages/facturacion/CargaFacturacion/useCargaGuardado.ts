@@ -1,4 +1,5 @@
 import { detailMessage, type PrestacionItem } from "../types";
+import { periodoMuyAnterior } from "../utiles";
 import { parseMoney } from "../money";
 import { toInt } from "./carga.helpers";
 import { agregarDocumentosPrestacion, crearPrestaciones, crearPrestacionesComplementaria } from "../api";
@@ -11,7 +12,7 @@ import type { useCargaEdicionCtx } from "./useCargaEdicion";
 
 /** Parte de la lógica de CargaFacturacion: guardar la prestación y validar. El texto es el del componente original. */
 export function useCargaGuardado(previo: useCargaContextoCtx & useCargaPreciosCtx & useCargaCambiosCtx & useCargaEdicionCtx) {
-  const { notify, isEdit, isComplemento, complementoId, complementoMeta, editMeta, loadingEdit, codMedico, medicoSeleccionado, payeeEsOrganizacion, codMedicoEjecutor, obraSocial, periodo, periodoError, periodoOverride, codNomenclador, ayudantes, pediatra, autorizacionPorIntegrante, guardando, setGuardando, documentosNuevos, duplicado, setDuplicado, setUltimoMedico, setRefreshKey, precio, precioLoading, precioPediatra, buildMainItem, validate, resetForm, doGuardarEdit } = previo;
+  const { notify, isEdit, isComplemento, edicionComplemento, complementoId, complementoMeta, editMeta, loadingEdit, codMedico, medicoSeleccionado, payeeEsOrganizacion, codMedicoEjecutor, obraSocial, periodo, periodoError, periodoOverride, codNomenclador, ayudantes, pediatra, autorizacionPorIntegrante, guardando, setGuardando, documentosNuevos, duplicado, setDuplicado, setUltimoMedico, setRefreshKey, precio, precioLoading, precioPediatra, buildMainItem, validate, resetForm, doGuardarEdit } = previo;
 
   const doGuardar = async (confirmarDuplicado = false) => {
     if (isEdit) {
@@ -151,17 +152,14 @@ export function useCargaGuardado(previo: useCargaContextoCtx & useCargaPreciosCt
 
   // Si el payee es una clínica, no se puede guardar sin el médico ejecutor.
   const ejecutorOk = !payeeEsOrganizacion || !!codMedicoEjecutor;
-  // El período editado no puede ser anterior al automático (el backend lo rechaza con 422).
-  const periodoOk = !periodoOverride || !periodo || periodoOverride >= periodo.periodo;
+  // Un período anterior al automático sólo vale si tiene una factura reabierta o archivada.
+  const periodoOk = !periodoMuyAnterior(periodo, periodoOverride);
   // Resuelto = hay automático, o el operador ya eligió uno a mano con "Elegir período" (caso de obra social sin período cerrado previo.
   const periodoResuelto = !!periodo || !!periodoOverride;
   const periodoErrorBloquea = periodoError && !periodoOverride;
 
   const canGuardar = isEdit
-    ? !!obraSocial &&
-      periodoResuelto &&
-      !periodoErrorBloquea &&
-      periodoOk &&
+    ? (edicionComplemento || (!!obraSocial && periodoResuelto && !periodoErrorBloquea && periodoOk)) &&
       !!codMedico &&
       ejecutorOk &&
       !!codNomenclador &&

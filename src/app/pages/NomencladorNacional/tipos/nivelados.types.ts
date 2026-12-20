@@ -13,6 +13,8 @@ export type NomencladorNiveladoOut = {
   niveles: number;
   /** ID_COLEGIO_ESPE a las que se aplica el nomenclador; vacío = todas las del código. */
   especialidades: number[];
+  /** % de la vía laparoscópica; sólo en los de 10 niveles (los de 7 suben un nivel). */
+  recargo_laparoscopia: number | null;
   total_codigos: number;
   /** nivel → cantidad de códigos (las claves llegan como texto en el JSON). */
   por_nivel: Record<string, number>;

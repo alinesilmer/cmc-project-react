@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  AlertTriangle, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Download, FileCheck2, SlidersHorizontal,
+  AlertTriangle, Archive, ArchiveRestore, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Download, FileCheck2,
+  LockOpen, SlidersHorizontal,
 } from "lucide-react";
 
 import { formatMoney, parseMoney } from "../money";
-import type { FacturaDetalleResponse } from "../types";
+import { ESTADO_ARCHIVADA, FACTURA_ESTADOS_CERRADOS, type AccionFactura, type FacturaDetalleResponse } from "../types";
+import { fmtFecha } from "../utiles";
 import { ORDEN_TIPOS } from "./vista/types";
 import { RESUMEN_TIPO_LABEL } from "./totales";
 import type { PrestacionConSocio } from "./FilaPrestacion";
@@ -21,9 +23,10 @@ import { useAltoTopbar } from "@/app/components/layout/Topbar/altoTopbar";
 // El alto del topbar de la app no se hardcodea: lo publica el propio Topbar (`--alto-topbar`) y la barra fija va debajo.
 export const ALTO_BARRA_COMPACTA = 56;
 
-const estadoChip = (estado: string | null | undefined) => (estado === "A" ? styles.chipAbierta : styles.chipCerrada);
+const estadoChip = (estado: string | null | undefined) =>
+  estado === "A" ? styles.chipAbierta : estado === ESTADO_ARCHIVADA ? styles.chipGris : styles.chipCerrada;
 const estadoLabel = (estado: string | null | undefined) =>
-  estado === "A" ? "Abierta" : estado === "C" ? "Cerrada" : estado || "—";
+  estado === "A" ? "Abierta" : estado === "C" ? "Cerrada" : estado === ESTADO_ARCHIVADA ? "Archivada" : estado || "—";
 
 const entero = (n: number): string => n.toLocaleString("es-AR");
 
@@ -38,10 +41,12 @@ interface Props {
   onIrAFactura: (idFactura: number) => void;
   /** Avisa cuando la barra compacta aparece o desaparece. */
   onCompactaChange: (compacta: boolean) => void;
+  /** Reabrir, archivar o desarchivar. Sin esto no se ofrecen (falta el permiso). */
+  onAccion?: (accion: AccionFactura) => void;
 }
 
 export default function CabeceraExpediente({
-  detalle, filas, onVista, onExportar, onVolver, onIrAFactura, onCompactaChange,
+  detalle, filas, onVista, onExportar, onVolver, onIrAFactura, onCompactaChange, onAccion,
 }: Props) {
   const cabeceraRef = useRef<HTMLDivElement>(null);
   const [compacta, setCompacta] = useState(false);
@@ -117,15 +122,38 @@ export default function CabeceraExpediente({
     } catch { /* sin permiso de portapapeles */ }
   };
 
+  const archivada = detalle?.estado === ESTADO_ARCHIVADA;
+  const cerrada = !!detalle?.estado && FACTURA_ESTADOS_CERRADOS.has(detalle.estado);
+
   const botones = (
     <>
       <Button variant="ghost" leftIcon={<SlidersHorizontal size={17} aria-hidden="true" />} onClick={onVista} disabled={!detalle}>
         Vista
       </Button>
-      <Button variant="secondary" leftIcon={<Download size={17} aria-hidden="true" />} onClick={onExportar} disabled={!detalle}>
-        Exportar
-      </Button>
-      <ExportarOsBoton detalle={detalle} />
+      {/* Una archivada no se exporta: la API lo rechaza. */}
+      {!archivada && (
+        <>
+          <Button variant="secondary" leftIcon={<Download size={17} aria-hidden="true" />} onClick={onExportar} disabled={!detalle}>
+            Exportar
+          </Button>
+          <ExportarOsBoton detalle={detalle} />
+        </>
+      )}
+      {onAccion && detalle?.estado === "A" && (
+        <Button variant="danger" leftIcon={<Archive size={17} aria-hidden="true" />} onClick={() => onAccion("archivar")}>
+          Archivar
+        </Button>
+      )}
+      {onAccion && cerrada && (
+        <Button variant="ghost" leftIcon={<LockOpen size={17} aria-hidden="true" />} onClick={() => onAccion("reabrir")}>
+          Reabrir
+        </Button>
+      )}
+      {onAccion && archivada && (
+        <Button variant="ghost" leftIcon={<ArchiveRestore size={17} aria-hidden="true" />} onClick={() => onAccion("desarchivar")}>
+          Desarchivar
+        </Button>
+      )}
     </>
   );
 
@@ -252,7 +280,7 @@ export default function CabeceraExpediente({
             </div>
           )}
           <div className={`${styles.stat} ${styles.statTotal}`}>
-            <span className={styles.statEtiqueta}>Total a facturar</span>
+            <span className={styles.statEtiqueta}>{archivada ? "Total archivado" : "Total a facturar"}</span>
             <span className={`${styles.statValor} ${styles.statValorTotal}`}>{formatMoney(totalMostrado)}</span>
             <span className={styles.statNota}>
               {conDocumentacion
@@ -261,6 +289,18 @@ export default function CabeceraExpediente({
             </span>
           </div>
         </div>
+
+        {archivada && (
+          <div className={styles.alertaCierre} role="status">
+            <Archive size={16} aria-hidden="true" />
+            <span>
+              <strong>Factura archivada.</strong>
+              {detalle.archivado && (
+                <> La archivó {detalle.archivado.archivado_por} el {fmtFecha(detalle.archivado.archivado_en)}. Motivo: {detalle.archivado.motivo}</>
+              )}
+            </span>
+          </div>
+        )}
 
         {conDocumentacion && abierta && doc.sinAuditar > 0 && (
           <div className={styles.alertaCierre} role="alert">

@@ -10,7 +10,7 @@ import type { useCargaCambiosCtx } from "./useCargaCambios";
 
 /** Parte de la lógica de CargaFacturacion: hidratación al editar, complementar o replicar. El texto es el del componente original. */
 export function useCargaEdicion(previo: useCargaContextoCtx & useCargaPreciosCtx & useCargaCambiosCtx) {
-  const { navigate, notify, capa, editId, fromFactura, isEdit, isComplemento, editMeta, setEditMeta, setErrorEdicion, setEditHidratado, setMedicoPreset, setCodigoPreset, setClinicaPreset, setEjecutorPreset, autorizacion, codMedico, medicoSeleccionado, payeeEsOrganizacion, codMedicoEjecutor, obraSocial, periodo, periodoOverride, afiliadoId, dni, pideFechaPrescripcion, fechaPrescripcion, fechaPractica, codClinica, codNomenclador, cantidad, sesion, tipoCalculo, via, porcentaje, honorarios, gastos, coseguro, tipoPrestador, montoAyudante, ayudantes, pediatra, autorizacionPorIntegrante, setGuardando, ayudantesOriginalesRef, pediatraOriginalRef, headPrestacionIdRef, setUltimoMedico, setRefreshKey, precio, precioPediatra, volverA, validate, resetForm, modoEdicionAnteriorRef } = previo;
+  const { navigate, notify, capa, editId, fromFactura, isEdit, isComplemento, edicionComplemento, editMeta, setEditMeta, setErrorEdicion, setEditHidratado, setMedicoPreset, setCodigoPreset, setClinicaPreset, setEjecutorPreset, autorizacion, codMedico, medicoSeleccionado, payeeEsOrganizacion, codMedicoEjecutor, obraSocial, periodo, periodoOverride, afiliadoId, dni, pideFechaPrescripcion, fechaPrescripcion, fechaPractica, codClinica, codNomenclador, cantidad, sesion, tipoCalculo, via, porcentaje, honorarios, gastos, coseguro, tipoPrestador, montoAyudante, ayudantes, pediatra, autorizacionPorIntegrante, setGuardando, ayudantesOriginalesRef, pediatraOriginalRef, headPrestacionIdRef, setUltimoMedico, setRefreshKey, precio, precioPediatra, volverA, validate, resetForm, modoEdicionAnteriorRef } = previo;
   // Médico de la prestación recién guardada: al volver a la carga, la tabla de abajo lo sigue mostrando (ya recargada) aunque el reset limpie el formulario.
   const medicoGuardadoRef = useRef<MedicoOption | null>(null);
   useEffect(() => {
@@ -37,10 +37,13 @@ export function useCargaEdicion(previo: useCargaContextoCtx & useCargaPreciosCtx
   const doGuardarEdit = async () => {
     if (!validate() || !editId) return;
     // Efectivos = lo que está elegido ahora en el form, no el snapshot original de `editMeta`: si el operador cambió la OS/período.
-    const obraSocialEfectiva = obraSocial
+    // En una complementaria no hay nada que elegir: la OS y el período son los de la fila (si no, se movería a otro período).
+    const obraSocialEfectiva = !edicionComplemento && obraSocial
       ? String(obraSocial.nro_obra_social)
       : editMeta!.cod_obra_social;
-    const periodoEfectivo = periodoOverride ?? periodo?.periodo ?? editMeta!.periodo;
+    const periodoEfectivo = edicionComplemento
+      ? editMeta!.periodo
+      : periodoOverride ?? periodo?.periodo ?? editMeta!.periodo;
     const prescripcion = pideFechaPrescripcion ? fechaPrescripcion || null : null;
     const payload: PrestacionUpdate = {
       cod_medico: codMedico!,

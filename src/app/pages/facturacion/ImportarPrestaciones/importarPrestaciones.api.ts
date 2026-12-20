@@ -140,6 +140,8 @@ export interface PeriodosOut {
   periodos: PeriodoOpcion[];
   /** Primer período en el que se puede cargar (último cerrado + 1); null si aún no hay ninguno cerrado. */
   minimo: string | null;
+  /** Anteriores al mínimo que igual admiten carga. */
+  atrasados?: string[];
 }
 
 // ── Traducción snake_case ↔ camelCase ────────────────────────────────────────

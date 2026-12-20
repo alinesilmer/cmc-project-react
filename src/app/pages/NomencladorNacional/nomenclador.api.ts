@@ -21,6 +21,7 @@ import type {
   AltaCodigosPayload,
   AccionCodigosOS,
   AccionCodigosResult,
+  AlcanceDocumentacion,
   AltaCodigoResultado,
   CodigoObraSocialOut,
   CodigoObraSocialUpdate,
@@ -549,6 +550,10 @@ export const accionCodigosOS = (payload: {
   obra_social_nro: number;
   nomenclador_ids: number[];
   accion: AccionCodigosOS;
+  /** Con «activar_documentacion»: a quién se le pide. */
+  documentacion_alcance?: AlcanceDocumentacion;
+  documentacion_medicos?: number[];
+  incluir_planes?: boolean;
 }): Promise<AccionCodigosResult> =>
   postJSON<AccionCodigosResult>("/api/codigos_os/acciones", payload, { timeout: TIMEOUT_MASIVO_MS });
 
@@ -617,6 +622,12 @@ export const actualizarEspecialidadesNivelado = (
   especialidades: number[],
 ): Promise<{ especialidades: number[] }> =>
   putJSON<{ especialidades: number[] }>(`/api/nomencladores_nivelados/${slug}/especialidades`, { especialidades });
+
+export const actualizarRecargoLaparoscopia = (
+  slug: string,
+  recargo_laparoscopia: number,
+): Promise<{ recargo_laparoscopia: number }> =>
+  putJSON<{ recargo_laparoscopia: number }>(`/api/nomencladores_nivelados/${slug}/recargo_laparoscopia`, { recargo_laparoscopia });
 
 export const quitarCodigoNivelado = (slug: string, nomencladorId: number): Promise<void> =>
   delJSON<void>(`/api/nomencladores_nivelados/${slug}/codigos/${nomencladorId}`);

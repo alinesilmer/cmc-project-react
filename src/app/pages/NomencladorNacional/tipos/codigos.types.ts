@@ -82,12 +82,20 @@ export type CodigoPorOSItem = {
   plantilla_sin_restriccion: boolean;
   /** El código exige documentación digital en esta obra social. */
   requiere_documentacion: boolean;
+  /** A quién se le pide, y cuántos médicos hay en la lista de «solo» o «excepto». */
+  documentacion_alcance: AlcanceDocumentacion;
+  documentacion_medicos: number;
 };
+
+/** A todos los médicos, solo a los de una lista o a todos menos los de la lista. */
+export type AlcanceDocumentacion = "todos" | "solo" | "excepto";
 
 export type CodigosPorOSResult = {
   obra_social_nro: number;
   /** La obra social tiene la documentación digital habilitada. */
   documentacion_digital: boolean;
+  /** Planes asociados que también la tienen habilitada. */
+  planes_con_documentacion: number[];
   total: number;
   page: number;
   size: number;
@@ -121,6 +129,8 @@ export type CodigoObraSocialUpdate = Partial<{
   complejidad: Complejidad | null;
   requiere_autorizacion: boolean | null;
   requiere_documentacion: boolean;
+  documentacion_alcance: AlcanceDocumentacion;
+  documentacion_medicos: number[];
   cantidad_ayudantes: number | null;
   observacion: string | null;
   sin_restriccion_especialidad: boolean;
@@ -160,6 +170,7 @@ type AccionCodigoResultado = {
   codigo: string;
   estado: "aplicado" | "no_aplica";
   motivo: string | null;
+  obra_social_nro: number | null;
 };
 
 export type AccionCodigosResult = {

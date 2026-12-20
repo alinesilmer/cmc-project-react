@@ -5,7 +5,7 @@ import { AlertTriangle } from "lucide-react";
 import type { CargaCtx } from "./useCargaFacturacion";
 
 export default function CargaMedicoObraSocial({ ctx, medicosPrecargados, obrasSocialesPrecargadas }: { ctx: CargaCtx; medicosPrecargados: NonNullable<CargaCtx["medicosPrecargados"]>; obrasSocialesPrecargadas: NonNullable<CargaCtx["obrasSocialesPrecargadas"]> }) {
-  const { isEdit, isComplemento, editMeta, medicoPreset, setClinicaPreset, ejecutorPreset, codMedico, setCodMedico, medicoSeleccionado, setMedicoSeleccionado, payeeEsOrganizacion, setPayeeEsOrganizacion, codMedicoEjecutor, setCodMedicoEjecutor, medicoEjecutor, setMedicoEjecutor, obraSocial, periodo, periodoError, periodoOverride, setPeriodoOverride, setCodClinica, setGastos, guardando, errores, medicoResetKey, ejecutorResetKey, setEjecutorResetKey, setClinicaResetKey, osResetKey, setUltimoMedico, handleObraSocialChange, formDisabled } = ctx;
+  const { isEdit, isComplemento, edicionComplemento, editMeta, medicoPreset, setClinicaPreset, ejecutorPreset, codMedico, setCodMedico, medicoSeleccionado, setMedicoSeleccionado, payeeEsOrganizacion, setPayeeEsOrganizacion, codMedicoEjecutor, setCodMedicoEjecutor, medicoEjecutor, setMedicoEjecutor, obraSocial, periodo, periodoError, periodoOverride, setPeriodoOverride, setCodClinica, setGastos, guardando, errores, medicoResetKey, ejecutorResetKey, setEjecutorResetKey, setClinicaResetKey, osResetKey, setUltimoMedico, handleObraSocialChange, formDisabled } = ctx;
   return (
     <>
       {/* 1. Médico cabecera */}
@@ -51,10 +51,10 @@ export default function CargaMedicoObraSocial({ ctx, medicosPrecargados, obrasSo
         medicosPrecargados={medicosPrecargados}
       />
 
-      {/* 2. Obra social + período. */}
+      {/* 2. Obra social + período. En una complementaria (cargando o editando) son fijos: no se ofrecen, ver el aviso de arriba. */}
       {isComplemento ? null : (
         <>
-          <DatosGeneralesSection
+          {!edicionComplemento && <DatosGeneralesSection
             key={`os-${osResetKey}`}
             obraSocial={obraSocial}
             onObraSocialChange={handleObraSocialChange}
@@ -65,7 +65,7 @@ export default function CargaMedicoObraSocial({ ctx, medicosPrecargados, obrasSo
             periodoOverride={periodoOverride}
             onPeriodoOverrideChange={setPeriodoOverride}
             obrasSocialesPrecargadas={obrasSocialesPrecargadas}
-          />
+          />}
           {isEdit && editMeta && editMeta.estado !== "A" && (
             <div className={comun.errorBox}>
               <AlertTriangle size={14} style={{ verticalAlign: "-2px" }} aria-hidden="true" /> Esta prestación ya no está en estado abierto — no se puede

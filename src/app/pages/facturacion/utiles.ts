@@ -7,8 +7,27 @@ export const estadoLabel = (estado: string | null): string => {
   switch (estado) {
     case "A": return "Abierta";
     case "C": return "Cerrada";
+    case "I": return "Archivada";
     default:  return estado || "—";
   }
+};
+
+/** El período elegido a mano es anterior al activo y no admite carga (la API lo rechaza igual). */
+export const periodoMuyAnterior = (
+  activo: { periodo: string; periodos_atrasados?: string[] } | null | undefined,
+  elegido: string | null | undefined,
+): boolean =>
+  !!activo && !!elegido && elegido < activo.periodo && !activo.periodos_atrasados?.includes(elegido);
+
+const MESES = [
+  "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+  "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
+];
+
+/** "202606" → "Junio 2026". */
+export const periodoLabel = (periodo: string): string => {
+  const mes = Number(periodo.slice(4, 6));
+  return MESES[mes - 1] ? `${MESES[mes - 1]} ${periodo.slice(0, 4)}` : periodo;
 };
 
 export const fmtFecha = (iso: string | null): string => {

@@ -1,0 +1,31 @@
+@use "@/app/styles/all.scss" as *;
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.nota {
+  margin: 0;
+  font-size: 0.85rem;
+  color: $tinta-2;
+}
+
+.alerta {
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  border-radius: $radio-sm;
+  border: 1px solid $alerta-linea;
+  background: $alerta-bg;
+  color: $alerta;
+  font-size: 0.82rem;
+}
+
+.envoltorio {
+  overflow-x: auto;
+  background: $white;
+  border: 1px solid $gray-200;
+  border-radius: $radio-lg;
+}

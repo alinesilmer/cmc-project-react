@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import ObraSocialAutocomplete from "../../components/ObraSocialAutocomplete";
 import type { ObraSocialOption, PeriodoActivoResponse } from "../../types";
+import { periodoMuyAnterior } from "../../utiles";
 import comun from "../Comun.module.scss";
 import styles from "./DatosGeneralesSection.module.scss";;
 import { AlertTriangle } from "lucide-react";
@@ -44,9 +45,9 @@ const DatosGeneralesSection: React.FC<Props> = ({
 }) => {
   const [editando, setEditando] = useState(false);
 
-  // El automático es el piso: un período editado no puede ser anterior.
+  // El automático es el piso, salvo los períodos con factura reabierta o archivada.
   const automatico = periodo?.periodo ?? null;
-  const fueraDeRango = !!automatico && !!periodoOverride && periodoOverride < automatico;
+  const fueraDeRango = periodoMuyAnterior(periodo, periodoOverride);
 
   const periodoMostrado = periodoOverride ?? automatico;
   const labelMostrado =

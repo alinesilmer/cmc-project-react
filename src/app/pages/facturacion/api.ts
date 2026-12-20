@@ -7,7 +7,7 @@ import type {
   PrestacionRead, PrestacionesCreate, PrestacionesComplementariaCreate, GuardadoResponse,
   PrestacionUpdate, MoverPeriodoPayload, MoverPeriodoResponse,
   CierrePreviewResponse, CierreResponse, CierrePayload, ListarPrestacionesParams,
-  FacturaRead, ListarFacturasParams, FacturaDetalleResponse, ComplementoCreate,
+  FacturaRead, ListarFacturasParams, FacturaDetalleResponse, AccionesFacturaResponse, ComplementoCreate,
   ViaPractica, PrestacionFicha, MotivoEliminacion,
   CargaPorUsuario, CierresPorUsuario, RegistroPorUsuarioParams, PublicarPeriodoPayload, PublicarPeriodoResponse,
   PeriodoPropio,
@@ -127,11 +127,13 @@ export const fetchAutorizacionExistente = (cod_obra: string, autorizacion: strin
 
 export const fetchPrecio = (
   cod_medico: string, cod_obra: string, codigo: string, fecha?: string, via?: ViaPractica,
+  /** Al editar: si se le pide documentación se decide con la fecha en que se cargó. */
+  prestacion_id?: number,
 ) =>
   traced(
     "GET /nomenclador/precio",
-    { cod_medico, cod_obra, codigo, fecha, via },
-    getJSON<PrecioResponse>(`${BASE}/nomenclador/precio`, { cod_medico, cod_obra, codigo, fecha, via }),
+    { cod_medico, cod_obra, codigo, fecha, via, prestacion_id },
+    getJSON<PrecioResponse>(`${BASE}/nomenclador/precio`, { cod_medico, cod_obra, codigo, fecha, via, prestacion_id }),
   );
 
 export const listarPrestaciones = (filtros: ListarPrestacionesParams) =>
@@ -164,6 +166,19 @@ export const fetchFacturaDetalle = (id: number | string) =>
     { id },
     getJSON<FacturaDetalleResponse>(`${BASE}/facturas/${id}/detalle`),
   );
+
+/** Qué se puede hacer con la factura (reabrir, archivar o desarchivar) y si algo lo impide. */
+export const fetchAccionesFactura = (id: number) =>
+  getJSON<AccionesFacturaResponse>(`${BASE}/facturas/${id}/acciones`);
+
+export const reabrirFactura = (id: number, motivo: string) =>
+  traced(`POST /facturas/${id}/reabrir`, { motivo }, postJSON<FacturaRead>(`${BASE}/facturas/${id}/reabrir`, { motivo }));
+
+export const archivarFactura = (id: number, motivo: string) =>
+  traced(`POST /facturas/${id}/archivar`, { motivo }, postJSON<FacturaRead>(`${BASE}/facturas/${id}/archivar`, { motivo }));
+
+export const desarchivarFactura = (id: number) =>
+  traced(`POST /facturas/${id}/desarchivar`, {}, postJSON<FacturaRead>(`${BASE}/facturas/${id}/desarchivar`, {}));
 
 export const fetchPrestacion = (id: number | string) =>
   traced(`GET /prestaciones/${id}`, { id }, getJSON<PrestacionRead>(`${BASE}/prestaciones/${id}`));
