@@ -64,7 +64,7 @@ export async function login(
   password: string
 ): Promise<User> {
   const id = identificador.trim();
-  const cuerpo = /^d+$/.test(id)
+  const cuerpo = /^\d+$/.test(id)
     ? { nro_socio: Number(id), password }
     : { usuario: id.toLowerCase(), password };
   const { data } = await httpBare.post("/auth/login", cuerpo);
