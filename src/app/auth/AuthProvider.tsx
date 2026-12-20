@@ -25,8 +25,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const navigate = useNavigate();
 
-  const login = async (nroSocio: number, password: string) => {
-    const u = await apiLogin(nroSocio, password);
+  const login = async (identificador: string, password: string) => {
+    const u = await apiLogin(identificador, password);
     setUser(u);
     anotarIngreso(u);
     return u;

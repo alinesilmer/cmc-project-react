@@ -18,11 +18,17 @@ interface Props {
   blurOnSelect?: boolean;
   /** Lista ya traída entera (ver CargaFacturacion.tsx): si viene, se filtra en memoria y no se pega más a `/medicos` por cada tecleo. */
   medicosPrecargados?: MedicoOption[];
+  /** Nros de socio de las organizaciones que sí se pueden elegir; sin esto el buscador sólo trae médicos individuales. */
+  organizacionesHabilitadas?: number[];
 }
 
 const MedicoAutocomplete: React.FC<Props> = ({
-  value, onChange, disabled, presetLabel, blurOnSelect, medicosPrecargados,
+  value, onChange, disabled, presetLabel, blurOnSelect, medicosPrecargados, organizacionesHabilitadas,
 }) => {
+  const admitido = useCallback(
+    (m: MedicoOption) => !m.es_organizacion || Boolean(organizacionesHabilitadas?.includes(Number(m.cod))),
+    [organizacionesHabilitadas],
+  );
   const [options, setOptions] = useState<MedicoOption[]>(() =>
     value && presetLabel ? [{ cod: value, nombre: presetLabel }] : [],
   );
@@ -37,30 +43,30 @@ const MedicoAutocomplete: React.FC<Props> = ({
     try {
       const rows = await fetchMedicos(q);
       // Este autocomplete es para médicos individuales (ejecutor, ayudante, equipo quirúrgico): /medicos mezcla médicos y organizaciones, así que se filtran las clínicas .
-      setOptions(rows.filter((m) => !m.es_organizacion));
+      setOptions(rows.filter(admitido));
     } catch {
       // abort or network error
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [admitido]);
 
   // Mismo filtro (sin organizaciones) que el buscador remoto, pero en memoria — sobre la lista que ya trajo CargaFacturacion.tsx una sola vez.
   const buscarLocal = useCallback((q: string) => {
     if (!medicosPrecargados) { setOptions([]); return; }
     if (q.length === 0) {
-      setOptions(medicosPrecargados.filter((m) => !m.es_organizacion));
+      setOptions(medicosPrecargados.filter(admitido));
       return;
     }
     if (q.length < minLenFor(q)) { setOptions([]); return; }
     // Orden de prioridad de coincidencia: Nº de socio > Matrícula > Nombre.
     const filtrados = filtrarYOrdenar(
-      medicosPrecargados.filter((m) => !m.es_organizacion),
+      medicosPrecargados.filter(admitido),
       q,
       (m) => [m.cod, m.matricula, m.nombre],
     );
     setOptions(filtrados);
-  }, [medicosPrecargados]);
+  }, [medicosPrecargados, admitido]);
 
   useEffect(() => () => { abortRef.current?.abort(); }, []);
 

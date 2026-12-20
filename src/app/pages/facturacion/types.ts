@@ -381,6 +381,8 @@ export interface ListarFacturasParams {
   /** true = solo complementos (v2+); false = solo originales (v1); omitido = todas. */
   solo_complementos?: boolean;
   q?: string;
+  /** Nro de expediente: trae esa factura, sea original o complemento. */
+  expediente?: number;
   limit?: number;
   offset?: number;
 }

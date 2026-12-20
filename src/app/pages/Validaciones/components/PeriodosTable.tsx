@@ -5,6 +5,7 @@ import type { Periodo } from "../validaciones.types";
 import s from "./Tablas.module.scss";
 import Tabla from "@/app/components/ui/Tabla/Tabla";
 import BotonPlano from "@/app/components/ui/BotonPlano/BotonPlano";
+import { useVeImportes } from "../useVeImportes";
 
 interface Props {
   periodos: Periodo[];
@@ -13,6 +14,8 @@ interface Props {
 }
 
 export default function PeriodosTable({ periodos, cargando, onVerDetalle }: Props) {
+  const conImportes = useVeImportes();
+
   if (cargando)
     return (
       <div className={s.skeletonWrap}>
@@ -38,7 +41,7 @@ export default function PeriodosTable({ periodos, cargando, onVerDetalle }: Prop
             <tr>
               <th>Período</th>
               <th className={s.center}>Prestaciones</th>
-              <th className={s.right}>Total facturado</th>
+              {conImportes && <th className={s.right}>Total facturado</th>}
               <th className={s.center}>Detalle</th>
             </tr>
           </thead>
@@ -49,9 +52,11 @@ export default function PeriodosTable({ periodos, cargando, onVerDetalle }: Prop
                   {nombreMes(p.mes)} {p.anio}
                 </td>
                 <td className={s.center}>{p.cantidad}</td>
-                <td className={`${s.right} ${s.mono} ${s.total}`}>
-                  {formatMoneda(p.total)}
-                </td>
+                {conImportes && (
+                  <td className={`${s.right} ${s.mono} ${s.total}`}>
+                    {formatMoneda(p.total)}
+                  </td>
+                )}
                 <td className={s.center}>
                   <BotonPlano
                     type="button"
@@ -74,7 +79,7 @@ export default function PeriodosTable({ periodos, cargando, onVerDetalle }: Prop
               <strong className={s.periodoNombre}>
                 {nombreMes(p.mes)} {p.anio}
               </strong>
-              <span className={`${s.mono} ${s.total}`}>{formatMoneda(p.total)}</span>
+              {conImportes && <span className={`${s.mono} ${s.total}`}>{formatMoneda(p.total)}</span>}
             </div>
             <p className={s.cardSub}>{p.cantidad} prestaciones autorizadas</p>
             <div className={s.cardActions}>

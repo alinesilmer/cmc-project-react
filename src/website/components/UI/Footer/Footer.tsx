@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 import { ArrowUp, Instagram, MapPin, Phone, Mail } from "lucide-react";
 import { NAVEGACION } from "../Header/navegacion";
 import { CONTACTO, linkWhatsApp } from "@/website/lib/contacto";
-import logo from "@/website/assets/images/logoCMC-web.png";
+import { CLASE_LOGO, LOGO_COLEGIO } from "@/app/features/navidad/temporada";
+import { SaludoFiestas } from "@/app/features/navidad/Decoraciones";
 import styles from "./Footer.module.scss";
 import Button from "@/website/components/UI/Button/Button";
 
@@ -27,7 +28,7 @@ export default function Footer() {
       <div className={styles.contenido}>
         <div className={styles.marca}>
           <Link to="/" className={styles.logo} aria-label="Colegio Médico de Corrientes, inicio">
-            <img src={logo} alt="" width={64} height={64} loading="lazy" />
+            <img src={LOGO_COLEGIO} alt="" width={64} height={64} loading="lazy" className={CLASE_LOGO} />
             <span>
               Colegio Médico
               <small>de Corrientes</small>
@@ -43,6 +44,7 @@ export default function Footer() {
             <Instagram aria-hidden="true" />
             @colegiomedicoctes
           </a>
+          <SaludoFiestas />
         </div>
 
         <nav className={styles.columna} aria-label="Institucional">

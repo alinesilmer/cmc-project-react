@@ -14,7 +14,7 @@ import styles from "./DoctorProfilePage.module.scss";
 import RequirePermission from "../../auth/RequirePermission";
 import { usePermisos } from "../../auth/usePermisos";
 import { useAuth } from "../../auth/useAuth";
-import { esOrganizacion, isMedico, ROL_MEDICO } from "../../auth/roles";
+import { esOrganizacion, isMedico, isSecretaria, ROL_MEDICO } from "../../auth/roles";
 import BackButton from "@/app/components/ui/BackButton/BackButton";
 import Credencial from "./Credencial";
 import FormularioCambiosModal from "./FormularioCambiosModal";
@@ -132,7 +132,9 @@ const DoctorProfilePage: React.FC<DoctorProfilePageProps> = ({
   // El personal con `medico:editar` ya puede editar cualquier legajo desde el padrón: en "Mi perfil" edita el suyo en vez de pedir la corrección.
   const editaSuLegajo =
     readOnly && esLegajoPropio && !isMedico(user) && can("medico:editar");
-  const reportar = crearReportar(readOnly && !editaSuLegajo, setReportTarget);
+  // Una secretaria mira el legajo del médico: los reclamos de datos los hace él.
+  const puedeReportar = readOnly && !editaSuLegajo && !isSecretaria(user);
+  const reportar = crearReportar(puedeReportar, setReportTarget);
 
   const [delOpen, setDelOpen] = useState(false);
   const [renovarOpen, setRenovarOpen] = useState(false);
@@ -243,7 +245,7 @@ const DoctorProfilePage: React.FC<DoctorProfilePageProps> = ({
                     )}
 
                     {/* Salida general para lo que no tiene su propio "reportar" al lado (especialidades, padrón, cualquier otra cosa). */}
-                    {readOnly && !editaSuLegajo && (
+                    {puedeReportar && (
                       <div className={styles.headerActions}>
                         <Button
                           variant="ghost"

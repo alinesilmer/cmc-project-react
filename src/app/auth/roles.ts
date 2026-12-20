@@ -4,8 +4,15 @@ import type { User } from "./api";
 /** Rol RBAC del socio: es lo que decide la API, así que el front mira lo mismo. */
 export const ROL_MEDICO = "medico";
 
+/** Rol de una secretaria: opera por un médico, con lo que él le delegó. */
+export const ROL_SECRETARIA = "secretaria";
+
+export const isSecretaria = (user: User | null | undefined): boolean =>
+  user?.role === ROL_SECRETARIA;
+
+/** La vista de socio, que no es la del personal: la tiene el médico y también su secretaria. */
 export const isMedico = (user: User | null | undefined): boolean =>
-  user?.role === ROL_MEDICO;
+  user?.role === ROL_MEDICO || isSecretaria(user);
 
 /** Prefijos de ruta del panel habilitados para un médico. */
 const MEDICO_ALLOWED_PATHS = [

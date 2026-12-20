@@ -25,6 +25,7 @@ import {
   History,
   Home,
   HousePlus,
+  Hash,
   Inbox,
   Kanban,
   Landmark,
@@ -126,6 +127,7 @@ export const TOP_NAV: TopEntry[] = [
         heading: "Consultas",
         items: [
           { path: `${base}/facturacion/consulta`, icon: Search, label: "Buscar prestación", perms: ["facturacion:leer"] },
+          { path: `${base}/facturacion/expediente`, icon: Hash, label: "Buscar expediente", perms: ["facturacion:leer"] },
           { path: `${base}/facturacion/detalle-medico`, icon: UserSearch, label: "Detalle por médico", perms: ["facturacion:leer"] },
           { path: `${base}/facturacion/registro`, icon: History, label: "Registro de facturación", perms: ["facturacion:registro"] },
         ],
@@ -287,12 +289,13 @@ export const DOCTOR_TOP_NAV: TopEntry[] = [
   { kind: "link", path: `${base}/nomenclador/consulta-precios`, icon: DollarSign, label: "Consulta de precios" },
   { kind: "link", path: `${base}/boletin-valores`, icon: FileBoxIcon, label: "Valores boletín" },
   { kind: "link", path: `${base}/planillas`, icon: FileText, label: "Planillas" },
-  { kind: "link", path: `${base}/facturacion/mi-recepcion`, icon: Receipt, label: "Mi recepción" },
-  { kind: "link", path: `${base}/mis-recibos`, icon: ReceiptText, label: "Mis recibos" },
-  { kind: "link", path: MI_PERFIL.path, icon: MI_PERFIL.icon, label: MI_PERFIL.label },
+  // Con los mismos permisos que exige cada ruta: una secretaria sólo ve lo que su médico le delegó.
+  { kind: "link", path: `${base}/facturacion/mi-recepcion`, icon: Receipt, label: "Mi recepción", perms: ["facturacion:leer_propio"] },
+  { kind: "link", path: `${base}/mis-recibos`, icon: ReceiptText, label: "Mis recibos", perms: ["liquidacion:leer_propio"] },
+  { kind: "link", path: MI_PERFIL.path, icon: MI_PERFIL.icon, label: MI_PERFIL.label, perms: ["medico:leer_propio", "medico:leer"] },
 ];
 
-export const MENU_USUARIO_SOCIO: MenuLink[] = [MI_PERFIL];
+export const MENU_USUARIO_SOCIO: MenuLink[] = [{ ...MI_PERFIL, perms: ["medico:leer_propio", "medico:leer"] }];
 
 // ─── Ayudas ───────────────────────────────────────────────────────────────────
 

@@ -46,19 +46,19 @@ export default function Login() {
     setAviso("");
 
     const datos = new FormData(e.currentTarget);
-    const nro = Number(String(datos.get("username") ?? "").trim());
+    const identificador = String(datos.get("username") ?? "").trim();
     const password = String(datos.get("password") ?? "").trim();
-    if (!nro || !password) {
-      setError("Completá tu número de socio y tu contraseña.");
+    if (!identificador || !password) {
+      setError("Completá tu número de socio (o usuario) y tu contraseña.");
       return;
     }
 
     setCargando(true);
     try {
-      const usuario = await login(nro, password);
+      const usuario = await login(identificador, password);
       irADestino(destinoDe(usuario), navigate);
     } catch (err) {
-      setError(mensajeDeError(err, "El número de socio o la contraseña no coinciden."));
+      setError(mensajeDeError(err, "El número de socio, el usuario o la contraseña no coinciden."));
     } finally {
       setCargando(false);
     }
@@ -96,12 +96,12 @@ export default function Login() {
             etiqueta="Número de socio"
             icono={<IdCard />}
             placeholder="Ej: 1234"
-            inputMode="numeric"
             autoComplete="username"
             invalido={Boolean(error)}
             onInput={() => setError("")}
             required
           />
+          <p className={styles.aclaracion}>Médicos: número de socio. Secretarias: usuario.</p>
 
           <CampoAcceso
             id="login-password"

@@ -6,6 +6,7 @@ import { abrirChatbot } from "../../Chatbot/abrirChatbot";
 import TitularRotativo from "./TitularRotativo";
 import SelloColegio from "./SelloColegio";
 import styles from "./HeroColegio.module.scss";
+import { Nieve } from "@/app/features/navidad/Decoraciones";
 
 /** Portada del sitio: el titular que cambia, el sello que gira y los dos accesos principales. Sin fotos: carga al instante. */
 export default function HeroColegio() {
@@ -13,6 +14,7 @@ export default function HeroColegio() {
 
   return (
     <section className={styles.hero} aria-label="Portada">
+      <Nieve />
       <div className={styles.contenido}>
         <div className={styles.texto}>
           <TitularRotativo />

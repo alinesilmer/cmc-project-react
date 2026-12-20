@@ -11,6 +11,9 @@ import SeccionImpositivos from "./SeccionImpositivos";
 import SeccionPersonales from "./SeccionPersonales";
 import SeccionProfesionales from "./SeccionProfesionales";
 import BotonPlano from "@/app/components/ui/BotonPlano/BotonPlano";
+import { useAuth } from "@/app/auth/useAuth";
+import { isSecretaria, ROL_MEDICO } from "@/app/auth/roles";
+import SeccionSecretarias from "./secretarias/SeccionSecretarias";
 
 type Props = {
   data: DoctorProfileX;
@@ -22,10 +25,17 @@ type Props = {
 
 export default function TabDatos({ data, readOnly, editaSuLegajo, edicion, reportar }: Props) {
   const { can } = usePermisos();
+  const { user } = useAuth();
   const { isEditing, saving, draft, setField, seccionAbierta, alternarSeccion } = edicion;
   const campos = camposEdicion(draft, setField);
   const tituloSeccion = crearTituloSeccion(seccionAbierta, alternarSeccion);
   const seccion = { data, readOnly, isEditing, campos, reportar, tituloSeccion, seccionAbierta };
+
+  // Las secretarias son del médico: él las gestiona y el Colegio las mira o las gestiona. Una secretaria no ve las suyas ni las de nadie.
+  const esPropio = user?.id != null && user.id === data.id;
+  const esMedicoElLegajo = data.rol == null || data.rol === ROL_MEDICO;
+  const veSecretarias = !isSecretaria(user) && esMedicoElLegajo && (esPropio || can("medico:leer"));
+  const gestionaSecretarias = esPropio || can("medico:editar");
 
   return (
     <>
@@ -44,6 +54,15 @@ export default function TabDatos({ data, readOnly, editaSuLegajo, edicion, repor
       <SeccionPersonales {...seccion} />
       <SeccionProfesionales {...seccion} />
       <SeccionImpositivos {...seccion} />
+      {veSecretarias && (
+        <SeccionSecretarias
+          medicoId={data.id}
+          puedeGestionar={gestionaSecretarias}
+          porElColegio={!esPropio}
+          tituloSeccion={tituloSeccion}
+          seccionAbierta={seccionAbierta}
+        />
+      )}
 
       {isEditing && (
         <div className={styles.editActions}>

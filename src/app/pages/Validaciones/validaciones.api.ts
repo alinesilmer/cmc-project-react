@@ -272,5 +272,9 @@ export const eliminarPrestacion = (id: string, nroSocio?: number): Promise<void>
 export type CredencialPortal = { label: string; valor: string };
 
 /** GET /api/validaciones/portales/{slug}/credenciales — usuario y clave que el Colegio comparte para un portal externo. */
+/** Nros de socio de las organizaciones con permiso para validar (las únicas que el Colegio puede elegir). */
+export const getOrganizacionesHabilitadas = (): Promise<number[]> =>
+  getJSON<number[]>(`${BASE}/organizaciones-habilitadas`);
+
 export const getCredencialesPortal = (slug: string): Promise<CredencialPortal[]> =>
   getJSON<CredencialPortal[]>(`${BASE}/portales/${encodeURIComponent(slug)}/credenciales`);

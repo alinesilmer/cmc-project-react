@@ -277,6 +277,8 @@ export type LoteListItem = {
   obra_social_id: number;
   obra_social_nombre: string;
   nro_factura: string | null;
+  /** Factura (expediente) de la que cuelga el lote; null en los lotes sin factura y en los anteriores a esta columna. */
+  factura_id?: number | null;
   total_debitos: string;
   total_creditos: string;
   // Cuándo se creó el lote (ISO).

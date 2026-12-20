@@ -5,7 +5,7 @@ import { useAuth } from "../../auth/useAuth";
 import DoctorProfilePage from "../DoctorProfilePage/DoctorProfilePage";
 import Franja from "@/app/components/layout/Franja/Franja";
 
-/** "Mi perfil" del socio: el mismo legajo que ve el personal del Colegio, pero fijado al médico logueado y en modo lectura. */
+/** "Mi perfil" del socio: el mismo legajo que ve el personal del Colegio, pero fijado al médico logueado (o al de su secretaria) y en modo lectura. */
 const MiPerfil: React.FC = () => {
   const { user, ready } = useAuth();
 
@@ -21,7 +21,7 @@ const MiPerfil: React.FC = () => {
   return (
     <>
       <Franja suelta titulo="Mi perfil" icono={UserRound} />
-      <DoctorProfilePage medicoId={user.id} readOnly />
+      <DoctorProfilePage medicoId={user.actua_por?.id ?? user.id} readOnly />
     </>
   );
 };

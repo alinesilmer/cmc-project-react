@@ -2,6 +2,12 @@ import { http, httpBare } from "@/app/shared/lib/http";
 import { setAccessToken } from "../auth/token";
 import { forceLogout } from "./session";
 
+/** El médico por el que opera una secretaria. */
+export type ActuaPor = { id: number; nro_socio: number; nombre: string };
+
+/** La cuenta de una secretaria; `id` y `nro_socio` del User son los de su médico. */
+export type CuentaSecretaria = { id: number; usuario: string };
+
 export type User = {
   id: number;
   nro_socio?: number | null;
@@ -12,6 +18,10 @@ export type User = {
   /** ID_COLEGIO_ESPE en orden de prioridad (principal primero). Vacía si no tiene. */
   especialidades: number[];
   es_organizacion?: number | null;
+  /** Sólo en la sesión de una secretaria: el médico por el que opera. */
+  actua_por?: ActuaPor | null;
+  /** Sólo en la sesión de una secretaria: su cuenta (ella no tiene número de socio). */
+  secretaria?: CuentaSecretaria | null;
   /** Altas nuevas nacen en true (contraseña pública `cmc1785`); las cuentas existentes siempre llegan en false y nunca ven la pantalla de cambio. */
   must_change_password: boolean;
 };
@@ -28,6 +38,8 @@ type UsuarioCrudo = {
   especialidades?: number[];
   es_organizacion?: number | string | null;
   must_change_password?: boolean;
+  actua_por?: ActuaPor | null;
+  secretaria?: CuentaSecretaria | null;
 };
 
 function normalizeUser(raw: UsuarioCrudo | null | undefined): User {
@@ -41,14 +53,21 @@ function normalizeUser(raw: UsuarioCrudo | null | undefined): User {
     especialidades: Array.isArray(raw?.especialidades) ? raw.especialidades : [],
     es_organizacion: raw?.es_organizacion != null ? Number(raw.es_organizacion) : null,
     must_change_password: Boolean(raw?.must_change_password),
+    actua_por: raw?.actua_por ?? null,
+    secretaria: raw?.secretaria ?? null,
   };
 }
 
+/** Un socio entra con su número; una secretaria, con su usuario (que nunca es sólo dígitos). */
 export async function login(
-  nro_socio: number,
+  identificador: string,
   password: string
 ): Promise<User> {
-  const { data } = await httpBare.post("/auth/login", { nro_socio, password });
+  const id = identificador.trim();
+  const cuerpo = /^d+$/.test(id)
+    ? { nro_socio: Number(id), password }
+    : { usuario: id.toLowerCase(), password };
+  const { data } = await httpBare.post("/auth/login", cuerpo);
   setAccessToken(data.access_token);
   http.defaults.headers.common["Authorization"] = `Bearer ${data.access_token}`;
   return normalizeUser(data.user); 

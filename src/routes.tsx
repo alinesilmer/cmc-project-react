@@ -12,6 +12,7 @@ import RequireScope from "./app/auth/RequireScope";
 import { useAuth } from "./app/auth/useAuth";
 import { usePermisos } from "./app/auth/usePermisos";
 import { isMedico } from "./app/auth/roles";
+import ScrollAlTope from "./app/components/layout/ScrollAlTope/ScrollAlTope";
 
 // El layout del panel y su tema de MUI también van lazy: el sitio público.
 const TemaPanel = lazy(() => import("./app/TemaPanel"));
@@ -68,6 +69,7 @@ const VerPeriodos = lazy(() => import("./app/pages/facturacion/VerPeriodos/VerPe
 const Complementarias = lazy(() => import("./app/pages/facturacion/Complementarias/Complementarias"));
 const FacturacionFacturaDetalle = lazy(() => import("./app/pages/facturacion/FacturaDetalle/FacturaDetalle"));
 const ConsultaPrestacion = lazy(() => import("./app/pages/facturacion/ConsultaPrestacion/ConsultaPrestacion"));
+const BuscarExpediente = lazy(() => import("./app/pages/facturacion/BuscarExpediente/BuscarExpediente"));
 const DetallePorMedico = lazy(() => import("./app/pages/facturacion/DetallePorMedico/DetallePorMedico"));
 const RegistroFacturacion = lazy(() => import("./app/pages/facturacion/RegistroFacturacion/RegistroFacturacion"));
 const MiRecepcion = lazy(() => import("./app/pages/facturacion/MiRecepcion/MiRecepcion"));
@@ -162,6 +164,7 @@ export default function RootRoutes() {
 
   return (
     <RutaCapaContext.Provider value={rutaCapa}>
+      <ScrollAlTope enCapa={rutaCapa !== null} />
       <Suspense fallback={<div style={{ padding: 24 }}>Cargando…</div>}>
         <Routes location={rutaCapa && fondo ? fondo : location}>
           <Route element={<TemaPanel />}>
@@ -276,6 +279,7 @@ export default function RootRoutes() {
                   </Route>
                   <Route path="periodos/:id" element={<FacturacionFacturaDetalle />} />
                   <Route path="consulta" element={<ConsultaPrestacion />} />
+                  <Route path="expediente" element={<BuscarExpediente />} />
                   <Route path="consulta/:id" element={<ConsultaPrestacion />} />
                   <Route path="detalle-medico" element={<DetallePorMedico />} />
                 </Route>

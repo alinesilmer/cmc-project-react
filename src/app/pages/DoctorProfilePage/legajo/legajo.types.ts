@@ -13,4 +13,4 @@ export type TabKey =
   | "reportes"
   | "permisos";
 
-export type SeccionDatos = "personales" | "profesionales" | "impositivos";
+export type SeccionDatos = "personales" | "profesionales" | "impositivos" | "secretarias";

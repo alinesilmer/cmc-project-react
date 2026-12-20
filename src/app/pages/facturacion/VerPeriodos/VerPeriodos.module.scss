@@ -6,6 +6,14 @@
   color: $gray-500;
 }
 
+// Original / complementaria y los lotes de la factura, en una fila que baja de línea.
+.tipos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-2;
+}
+
 // Estado de publicación: una píldora que se toca para cambiarlo.
 .publicar {
   display: inline-flex;

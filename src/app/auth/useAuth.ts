@@ -3,7 +3,7 @@ import type { User } from "./api";
 
 export type AuthCtx = {
   user: User | null;
-  login: (nroSocio: number, password: string) => Promise<User>;
+  login: (identificador: string, password: string) => Promise<User>;
   logout: () => Promise<void>;
   ready: boolean;
 };

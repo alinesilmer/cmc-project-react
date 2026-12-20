@@ -34,7 +34,9 @@ export default function SeccionProfesionales({ data, readOnly, isEditing, campos
                 {isEditing ? (
                   RText("categoria")
                 ) : (
-                  <span>{fmt(data.categoria)}</span>
+                  <Copiable label="Categoría" value={data.categoria} enabled={!readOnly}>
+                    {fmt(data.categoria)}
+                  </Copiable>
                 )}
               </div>
               <div>
@@ -42,7 +44,9 @@ export default function SeccionProfesionales({ data, readOnly, isEditing, campos
                 {isEditing ? (
                   RText("titulo")
                 ) : (
-                  <span>{fmt(data.titulo)}</span>
+                  <Copiable label="Título" value={data.titulo} enabled={!readOnly}>
+                    {fmt(data.titulo)}
+                  </Copiable>
                 )}
               </div>
               <div>
@@ -70,7 +74,9 @@ export default function SeccionProfesionales({ data, readOnly, isEditing, campos
                 {isEditing ? (
                   RText("fecha_recibido")
                 ) : (
-                  <span>{fmt(data.fecha_recibido)}</span>
+                  <Copiable label="Fecha recibido" value={data.fecha_recibido} enabled={!readOnly}>
+                    {fmt(data.fecha_recibido)}
+                  </Copiable>
                 )}
               </div>
               <div>
@@ -78,7 +84,9 @@ export default function SeccionProfesionales({ data, readOnly, isEditing, campos
                 {isEditing ? (
                   RText("fecha_matricula")
                 ) : (
-                  <span>{fmt(data.fecha_matricula)}</span>
+                  <Copiable label="Fecha matrícula" value={data.fecha_matricula} enabled={!readOnly}>
+                    {fmt(data.fecha_matricula)}
+                  </Copiable>
                 )}
               </div>
               <div>

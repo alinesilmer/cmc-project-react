@@ -6,6 +6,7 @@ import type { EstadoPrestacion, Prestacion } from "../validaciones.types";
 import s from "./Tablas.module.scss";
 import Tabla from "@/app/components/ui/Tabla/Tabla";
 import BotonPlano from "@/app/components/ui/BotonPlano/BotonPlano";
+import { useVeImportes } from "../useVeImportes";
 
 interface Props {
   prestaciones: Prestacion[];
@@ -72,6 +73,8 @@ export default function PrestacionesTable({
   onDocumentos,
   soloLectura = false,
 }: Props) {
+  const conImportes = useVeImportes();
+
   if (cargando)
     return (
       <div className={s.skeletonWrap}>
@@ -105,10 +108,14 @@ export default function PrestacionesTable({
               <th>Afiliado</th>
               <th>Validación</th>
               <th>Estado</th>
-              <th className={s.right}>Honorarios</th>
-              <th className={s.right}>Gastos</th>
-              {mostrarCoseguro && <th className={s.right}>Coseguro</th>}
-              <th className={s.right}>Total</th>
+              {conImportes && (
+                <>
+                  <th className={s.right}>Honorarios</th>
+                  <th className={s.right}>Gastos</th>
+                  {mostrarCoseguro && <th className={s.right}>Coseguro</th>}
+                  <th className={s.right}>Total</th>
+                </>
+              )}
               <th className={s.center}>Acciones</th>
             </tr>
           </thead>
@@ -128,14 +135,18 @@ export default function PrestacionesTable({
                 <td>
                   <EstadoChip estado={p.estado} detalle={p.estadoDetalle} />
                 </td>
-                <td className={`${s.right} ${s.mono}`}>{formatMoneda(p.honorarios)}</td>
-                <td className={`${s.right} ${s.mono}`}>{formatMoneda(p.gastos)}</td>
-                {mostrarCoseguro && (
-                  <td className={`${s.right} ${s.mono}`}>{p.coseguro > 0 ? formatMoneda(p.coseguro) : "—"}</td>
+                {conImportes && (
+                  <>
+                    <td className={`${s.right} ${s.mono}`}>{formatMoneda(p.honorarios)}</td>
+                    <td className={`${s.right} ${s.mono}`}>{formatMoneda(p.gastos)}</td>
+                    {mostrarCoseguro && (
+                      <td className={`${s.right} ${s.mono}`}>{p.coseguro > 0 ? formatMoneda(p.coseguro) : "—"}</td>
+                    )}
+                    <td className={`${s.right} ${s.mono} ${s.total}`}>
+                      {formatMoneda(p.total)}
+                    </td>
+                  </>
                 )}
-                <td className={`${s.right} ${s.mono} ${s.total}`}>
-                  {formatMoneda(p.total)}
-                </td>
                 <td className={s.center}>
                   <div className={s.rowActions}>
                     {onDocumentos && conDocumentos(p, permiteAdjuntarOrden) && (!soloLectura || p.documentos.length > 0) && (
@@ -164,17 +175,19 @@ export default function PrestacionesTable({
               </tr>
             ))}
           </tbody>
-          <tfoot>
-            <tr>
-              <td colSpan={mostrarCoseguro ? 8 : 7} className={s.right}>
-                Total autorizado del período
-              </td>
-              <td className={`${s.right} ${s.mono} ${s.total}`}>
-                {formatMoneda(totalPeriodo)}
-              </td>
-              <td />
-            </tr>
-          </tfoot>
+          {conImportes && (
+            <tfoot>
+              <tr>
+                <td colSpan={mostrarCoseguro ? 8 : 7} className={s.right}>
+                  Total autorizado del período
+                </td>
+                <td className={`${s.right} ${s.mono} ${s.total}`}>
+                  {formatMoneda(totalPeriodo)}
+                </td>
+                <td />
+              </tr>
+            </tfoot>
+          )}
         </Tabla>
       </div>
 
@@ -205,16 +218,18 @@ export default function PrestacionesTable({
                 <dt>Validación</dt>
                 <dd className={s.mono}>{nroValidacionVisible(p)}</dd>
               </div>
-              {mostrarCoseguro && p.coseguro > 0 && (
+              {conImportes && mostrarCoseguro && p.coseguro > 0 && (
                 <div>
                   <dt>Coseguro</dt>
                   <dd className={s.mono}>{formatMoneda(p.coseguro)}</dd>
                 </div>
               )}
-              <div>
-                <dt>Total</dt>
-                <dd className={`${s.mono} ${s.total}`}>{formatMoneda(p.total)}</dd>
-              </div>
+              {conImportes && (
+                <div>
+                  <dt>Total</dt>
+                  <dd className={`${s.mono} ${s.total}`}>{formatMoneda(p.total)}</dd>
+                </div>
+              )}
             </dl>
 
             <div className={s.cardActions}>
@@ -241,10 +256,12 @@ export default function PrestacionesTable({
           </li>
         ))}
 
-        <li className={s.cardTotal}>
-          <span>Total autorizado del período</span>
-          <strong>{formatMoneda(totalPeriodo)}</strong>
-        </li>
+        {conImportes && (
+          <li className={s.cardTotal}>
+            <span>Total autorizado del período</span>
+            <strong>{formatMoneda(totalPeriodo)}</strong>
+          </li>
+        )}
       </ul>
     </>
   );

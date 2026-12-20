@@ -30,9 +30,9 @@ export default function SeccionImpositivos({ data, readOnly, isEditing, campos, 
                 {isEditing ? (
                   RCondicion_impositiva("condicion_impositiva")
                 ) : (
-                  <span>
+                  <Copiable label="Condición impositiva" value={data.condicion_impositiva} enabled={!readOnly}>
                     {fmt(data.condicion_impositiva)}
-                  </span>
+                  </Copiable>
                 )}
               </div>
               <div>
@@ -40,7 +40,9 @@ export default function SeccionImpositivos({ data, readOnly, isEditing, campos, 
                 {isEditing ? (
                   RNumber("anssal")
                 ) : (
-                  <span>{fmt(data.anssal)}</span>
+                  <Copiable label="ANSSAL" value={data.anssal} enabled={!readOnly}>
+                    {fmt(data.anssal)}
+                  </Copiable>
                 )}
               </div>
               <div>
@@ -48,7 +50,9 @@ export default function SeccionImpositivos({ data, readOnly, isEditing, campos, 
                 {isEditing ? (
                   RDate("vencimiento_anssal")
                 ) : (
-                  <span>{fmt(data.vencimiento_anssal)}</span>
+                  <Copiable label="Vencimiento ANSSAL" value={data.vencimiento_anssal} enabled={!readOnly}>
+                    {fmt(data.vencimiento_anssal)}
+                  </Copiable>
                 )}
               </div>
               <div>
@@ -56,7 +60,9 @@ export default function SeccionImpositivos({ data, readOnly, isEditing, campos, 
                 {isEditing ? (
                   RText("malapraxis")
                 ) : (
-                  <span>{fmt(data.malapraxis)}</span>
+                  <Copiable label="Malapraxis" value={data.malapraxis} enabled={!readOnly}>
+                    {fmt(data.malapraxis)}
+                  </Copiable>
                 )}
               </div>
               <div>
@@ -66,9 +72,9 @@ export default function SeccionImpositivos({ data, readOnly, isEditing, campos, 
                 {isEditing ? (
                   RDate("vencimiento_malapraxis")
                 ) : (
-                  <span>
+                  <Copiable label="Vencimiento malapraxis" value={data.vencimiento_malapraxis} enabled={!readOnly}>
                     {fmt(data.vencimiento_malapraxis)}
-                  </span>
+                  </Copiable>
                 )}
               </div>
               <div>
@@ -76,7 +82,9 @@ export default function SeccionImpositivos({ data, readOnly, isEditing, campos, 
                 {isEditing ? (
                   RNumber("cobertura")
                 ) : (
-                  <span>{fmt(data.cobertura)}</span>
+                  <Copiable label="Cobertura" value={data.cobertura} enabled={!readOnly}>
+                    {fmt(data.cobertura)}
+                  </Copiable>
                 )}
               </div>
               <div>
@@ -84,15 +92,21 @@ export default function SeccionImpositivos({ data, readOnly, isEditing, campos, 
                 {isEditing ? (
                   RDate("vencimiento_cobertura")
                 ) : (
-                  <span>
+                  <Copiable label="Vencimiento cobertura" value={data.vencimiento_cobertura} enabled={!readOnly}>
                     {fmt(data.vencimiento_cobertura)}
-                  </span>
+                  </Copiable>
                 )}
               </div>
               {/* Cobro: es lo contra lo que se pagan las liquidaciones. Gate propio, independiente de medico:editar. */}
               <div>
                 <span className={styles.label}>Cobra por</span>
-                {editaCobro ? RMedioCobro() : <span>{etiquetaMedioCobro(data.medio_cobro)}</span>}
+                {editaCobro ? (
+                  RMedioCobro()
+                ) : (
+                  <Copiable label="Medio de cobro" value={data.medio_cobro && etiquetaMedioCobro(data.medio_cobro)} enabled={!readOnly}>
+                    {etiquetaMedioCobro(data.medio_cobro)}
+                  </Copiable>
+                )}
               </div>
               <div>
                 <span className={styles.label}>CBU Santander</span>
@@ -127,7 +141,9 @@ export default function SeccionImpositivos({ data, readOnly, isEditing, campos, 
                   {isEditing ? (
                     RText("observacion")
                   ) : (
-                    <span>{fmt(data.observacion)}</span>
+                    <Copiable label="Observación" value={data.observacion} enabled={!readOnly}>
+                      {fmt(data.observacion)}
+                    </Copiable>
                   )}
                 </div>
               )}

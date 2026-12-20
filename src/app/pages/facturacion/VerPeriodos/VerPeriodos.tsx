@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { CheckCircle2, Eye, EyeOff, FileText, ListFilter, LockKeyhole, Receipt } from "lucide-react";
 
 import { useAppSnackbar } from "@/app/hooks/useAppSnackbar";
+import { usePermisos } from "@/app/auth/usePermisos";
 import { conProceso } from "@/app/hooks/proceso";
 import { abrirAdjunto } from "@/app/shared/lib/archivos";
 import { listarFacturas, publicarPeriodo } from "../api";
@@ -26,6 +27,7 @@ import Cargando from "@/app/components/ui/Cargando/Cargando";
 import Paginador from "@/app/components/ui/Paginador/Paginador";
 import { comoErrorApi } from "@/app/shared/lib/httpErrors";
 import BotonPlano from "@/app/components/ui/BotonPlano/BotonPlano";
+import TipoFactura from "./TipoFactura";
 
 // Mismos estados que `FACTURA_ESTADOS_CERRADOS` en el backend (service.py): 'C' es el estado actual.
 const ESTADOS_CERRADOS = new Set(["C", "L", "LC"]);
@@ -44,6 +46,8 @@ const estadoClase = (estado: string | null): string => (estado === "A" ? lq.abie
 const VerPeriodos: React.FC = () => {
   const navigate = useNavigate();
   const notify = useAppSnackbar();
+  const { can } = usePermisos();
+  const puedeVerLotes = can("lote:leer");
 
   // Los complementos (v2+) viven en su propia sección — acá solo las facturas originales.
   const [filtros, setFiltros] = useState<ListarFacturasParams>({
@@ -52,6 +56,7 @@ const VerPeriodos: React.FC = () => {
     solo_complementos: false,
   });
   const [obraSocial, setObraSocial] = useState<ObraSocialOption | null>(null);
+  const [textoExpediente, setTextoExpediente] = useState("");
   const [rows, setRows] = useState<FacturaRead[]>([]);
   const [totalCount, setTotalCount] = useState<number | undefined>(undefined);
   const [loading, setLoading] = useState(false);
@@ -83,6 +88,18 @@ const VerPeriodos: React.FC = () => {
   const set = (patch: Partial<ListarFacturasParams>) =>
     setFiltros((f) => ({ ...f, ...patch, offset: 0 }));
 
+  // Con un expediente la búsqueda es exacta y no filtra por versión: puede ser original o complemento.
+  const setExpediente = (texto: string) => {
+    const nro = Number(texto);
+    setFiltros((f) => ({
+      ...f,
+      expediente: texto && Number.isSafeInteger(nro) && nro > 0 ? nro : undefined,
+      solo_complementos: texto ? undefined : false,
+      offset: 0,
+    }));
+    setTextoExpediente(texto);
+  };
+
   const handleObraSocialChange = (nro: number | null, os: ObraSocialOption | null) => {
     setObraSocial(os);
     set({ cod_obra: nro ? String(nro) : undefined });
@@ -91,6 +108,7 @@ const VerPeriodos: React.FC = () => {
   // La solapa (estado) no se limpia: es la vista elegida, no un filtro.
   const handleLimpiar = () => {
     setObraSocial(null);
+    setTextoExpediente("");
     setFiltros({
       limit: filtros.limit ?? DEFAULT_LIMIT,
       offset: 0,
@@ -99,7 +117,7 @@ const VerPeriodos: React.FC = () => {
     });
   };
 
-  const hayFiltros = Boolean(obraSocial || filtros.periodo || filtros.usuario || filtros.q);
+  const hayFiltros = Boolean(obraSocial || filtros.periodo || filtros.usuario || filtros.q || textoExpediente);
 
   const handleVer = (row: FacturaRead) => {
     navigate(`/panel/facturacion/periodos/${row.id_prestaciones}`);
@@ -178,6 +196,18 @@ const VerPeriodos: React.FC = () => {
           />
         </div>
         <div className={lq.campo}>
+          <span className={lq.rotulo}>Nº expediente</span>
+          <input
+            className={lq.input}
+            type="text"
+            inputMode="numeric"
+            maxLength={10}
+            placeholder="Ej. 4821"
+            value={textoExpediente}
+            onChange={(e) => setExpediente(e.target.value.replace(/\D/g, ""))}
+          />
+        </div>
+        <div className={lq.campo}>
           <span className={lq.rotulo}>Operador</span>
           <input
             className={lq.input}
@@ -206,6 +236,7 @@ const VerPeriodos: React.FC = () => {
                 <th>Nº Exp.</th>
                 <th>Obra social</th>
                 <th>Período</th>
+                <th>Tipo</th>
                 <th>Estado</th>
                 <th>Factura</th>
                 <th>Total</th>
@@ -224,6 +255,7 @@ const VerPeriodos: React.FC = () => {
                     {row.periodo_label || row.periodo}
                     {row.periodo_label && <span className={styles.codigo}>{row.periodo}</span>}
                   </td>
+                  <td><TipoFactura factura={row} conLotes={puedeVerLotes && filtros.expediente === row.id_prestaciones} /></td>
                   <td><span className={`${lq.estado} ${estadoClase(row.estado)}`}>{estadoLabel(row.estado)}</span></td>
                   <td>
                     {row.nro_factura ? (

@@ -20,6 +20,13 @@
 
 // ─── Formulario ───────────────────────────────────────────────────────────────
 
+// Va pegada al campo de usuario: compensa el espacio entre campos del formulario.
+.aclaracion {
+  margin: -0.5rem 0 0;
+  font-size: 0.85rem;
+  color: $gray-600;
+}
+
 .form {
   display: flex;
   flex-direction: column;

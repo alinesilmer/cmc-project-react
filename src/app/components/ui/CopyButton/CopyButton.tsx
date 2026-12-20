@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, Copy } from "lucide-react";
 import s from "./CopyButton.module.scss";
 import BotonPlano from "@/app/components/ui/BotonPlano/BotonPlano";
@@ -9,9 +9,11 @@ type Props = {
   /** Para el tooltip: "Copiar {label}". */
   label: string;
   className?: string;
+  /** Texto visible: con él, un clic sobre el valor también copia. */
+  children?: ReactNode;
 };
 
-export default function CopyButton({ value, label, className }: Props) {
+export default function CopyButton({ value, label, className, children }: Props) {
   const [copiado, setCopiado] = useState(false);
   const timer = useRef<number | undefined>(undefined);
 
@@ -33,11 +35,12 @@ export default function CopyButton({ value, label, className }: Props) {
   return (
     <BotonPlano
       type="button"
-      className={`${s.btn} ${copiado ? s.done : ""} ${className ?? ""}`}
+      className={`${s.btn} ${children ? s.conTexto : ""} ${copiado ? s.done : ""} ${className ?? ""}`}
       onClick={copiar}
       title={texto}
       aria-label={texto}
     >
+      {children}
       {copiado ? <Check size={13} /> : <Copy size={13} />}
     </BotonPlano>
   );

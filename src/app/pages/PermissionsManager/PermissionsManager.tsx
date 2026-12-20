@@ -49,6 +49,7 @@ const ROLE_LABELS: Record<string, string> = {
   facturador: "Facturador/a",
   liquidador: "Liquidador/a",
   contador: "Contador/a",
+  organizacion_que_valida: "Organización que valida",
 };
 
 const roleDisplay = (name: string) => ROLE_LABELS[name] ?? name;

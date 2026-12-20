@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Navigate, useParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import {
   AlertTriangle,
   CircleAlert,
@@ -33,6 +34,7 @@ import {
   eliminarDocumento,
   eliminarPrestacion,
   esTimeoutDeRed,
+  getOrganizacionesHabilitadas,
   getPeriodoActual,
   getPeriodos,
   getPrestaciones,
@@ -310,11 +312,18 @@ export default function ValidacionOS() {
     }
   };
 
+  const { data: organizacionesHabilitadas } = useQuery({
+    queryKey: ["organizaciones-habilitadas"],
+    queryFn: getOrganizacionesHabilitadas,
+    enabled: !esMedico,
+  });
+
   // El personal del Colegio elige a nombre de quién trabaja: es el primer bloque de la carga y también encabeza el listado.
   const selectorMedico = (
     <MedicoAutocomplete
       value={socio?.cod ?? null}
       presetLabel={socio?.nombre}
+      organizacionesHabilitadas={organizacionesHabilitadas}
       onChange={(_cod, medico) => {
         setSocio(medico);
         limpiarContexto();

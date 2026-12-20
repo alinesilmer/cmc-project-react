@@ -17,9 +17,10 @@ import {
 
 import { useAuth } from "../../auth/useAuth";
 import { saludoSegunHora } from "@/app/shared/lib/fechas";
-import { esOrganizacion } from "../../auth/roles";
+import { esOrganizacion, isSecretaria } from "../../auth/roles";
 import FranjaSaludo from "@/app/components/layout/FranjaSaludo/FranjaSaludo";
-import FotosEvento from "@/app/components/layout/FotosEvento/FotosEvento";
+// Temporal: «Entrega de Medallas 2026» oculta para médicos hasta nuevo aviso.
+// import FotosEvento from "@/app/components/layout/FotosEvento/FotosEvento";
 import Carrusel from "./components/Carrusel/Carrusel";
 import { getBeneficiosVigentes } from "../Beneficios/beneficios.api";
 import type { Beneficio } from "../Beneficios/beneficios.types";
@@ -127,7 +128,7 @@ const InicioMedico: React.FC = () => {
       <div className={styles.cuerpo}>
         {/* ── Accesos ── */}
         <section className={styles.seccion}>
-          <FotosEvento />
+          {/* <FotosEvento /> */}
           <h2 className={styles.titulo}>Accesos rápidos</h2>
 
           <div className={styles.accesos}>
@@ -220,11 +221,17 @@ const InicioMedico: React.FC = () => {
           <div>
             <h2 className={styles.soporteTitulo}>¿Necesitás una mano?</h2>
             <p className={styles.soporteTexto}>
-              Escribinos por WhatsApp si algo no funciona. Si un dato de tu legajo está mal, reportalo desde{" "}
-              <Link to="/panel/mi-perfil" className={styles.enlace}>
-                Mi perfil
-              </Link>
-              .
+              Escribinos por WhatsApp si algo no funciona.
+              {!isSecretaria(user) && (
+                <>
+                  {" "}
+                  Si un dato de tu legajo está mal, reportalo desde{" "}
+                  <Link to="/panel/mi-perfil" className={styles.enlace}>
+                    Mi perfil
+                  </Link>
+                  .
+                </>
+              )}
             </p>
           </div>
 

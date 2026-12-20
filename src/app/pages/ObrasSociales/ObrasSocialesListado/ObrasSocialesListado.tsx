@@ -8,7 +8,8 @@ import Franja from "@/app/components/layout/Franja/Franja";
 import BotonVer from "@/app/components/ui/BotonVer/BotonVer";
 import { listObrasSociales, deleteObraSocial } from "../obrasSociales.api";
 import { OBRAS_SOCIALES_KEY } from "../useObrasSociales";
-import type { ObraSocialListItem } from "../obrasSociales.types";
+import { displayCuit, type ObraSocialListItem } from "../obrasSociales.types";
+import CopyButton from "@/app/components/ui/CopyButton/CopyButton";
 import ExportPanel from "../export/ExportPanel";
 // `new Date("2025-05-30")` se parsea como UTC y mostraba el día anterior en Argentina.
 import { formatFecha } from "@/app/shared/lib/fechas";
@@ -168,6 +169,7 @@ export default function ObrasSocialesListado() {
               <tr>
                 <th scope="col">Nº</th>
                 <th scope="col">Obra social</th>
+                <th scope="col" className={s.hideXs}>CUIT</th>
                 <th scope="col" className={s.hideXs}>Factura</th>
                 <th scope="col" className={s.hideSm}>Contacto</th>
                 <th scope="col" className={s.hideMd}>Alta convenio</th>
@@ -180,6 +182,16 @@ export default function ObrasSocialesListado() {
                   <td className={s.nroCell}>{os.nro_obra_social}</td>
                   <td>
                     <span className={s.nameCell}>{os.nombre}</span>
+                  </td>
+                  <td className={s.hideXs}>
+                    {displayCuit(os.cuit) ? (
+                      // Se ve con guiones y se copia sólo con los dígitos, como en el detalle.
+                      <CopyButton label="CUIT" value={(os.cuit ?? "").replace(/\D/g, "")}>
+                        {displayCuit(os.cuit)}
+                      </CopyButton>
+                    ) : (
+                      <span className={s.sinDato}>—</span>
+                    )}
                   </td>
                   <td className={s.hideXs}>
                     {os.condicion_iva == null ? (

@@ -28,7 +28,9 @@ export default function SeccionPersonales({ data, readOnly, isEditing, campos, r
                 {isEditing ? (
                   RText("name")
                 ) : (
-                  <span>{fmt(data.name)}</span>
+                  <Copiable label="Nombre (registro)" value={data.name} enabled={!readOnly}>
+                    {fmt(data.name)}
+                  </Copiable>
                 )}
               </div>
               <div>
@@ -36,7 +38,9 @@ export default function SeccionPersonales({ data, readOnly, isEditing, campos, r
                 {isEditing ? (
                   RText("nombre_")
                 ) : (
-                  <span>{fmt(data.nombre_)}</span>
+                  <Copiable label="Nombre" value={data.nombre_} enabled={!readOnly}>
+                    {fmt(data.nombre_)}
+                  </Copiable>
                 )}
               </div>
               <div>
@@ -44,7 +48,9 @@ export default function SeccionPersonales({ data, readOnly, isEditing, campos, r
                 {isEditing ? (
                   RText("apellido")
                 ) : (
-                  <span>{fmt(data.apellido)}</span>
+                  <Copiable label="Apellido" value={data.apellido} enabled={!readOnly}>
+                    {fmt(data.apellido)}
+                  </Copiable>
                 )}
               </div>
               <div>
@@ -52,7 +58,9 @@ export default function SeccionPersonales({ data, readOnly, isEditing, campos, r
                 {isEditing ? (
                   RSexo("sexo")
                 ) : (
-                  <span>{fmt(data.sexo)}</span>
+                  <Copiable label="Sexo" value={data.sexo} enabled={!readOnly}>
+                    {fmt(data.sexo)}
+                  </Copiable>
                 )}
               </div>
               <div>
@@ -82,16 +90,16 @@ export default function SeccionPersonales({ data, readOnly, isEditing, campos, r
                 {isEditing ? (
                   RDate("fecha_nac")
                 ) : (
-                  <span>{fmtDate(data.fecha_nac)}</span>
+                  <Copiable label="Fecha de nacimiento" value={data.fecha_nac && fmtDate(data.fecha_nac)} enabled={!readOnly}>
+                    {fmtDate(data.fecha_nac)}
+                  </Copiable>
                 )}
               </div>
               <div>
                 <span className={styles.label}>Estado</span>
-                <span>
-                  {data.estado_cuenta
-                    ? ETIQUETA_ESTADO_CUENTA[data.estado_cuenta]
-                    : "—"}
-                </span>
+                <Copiable label="Estado" value={data.estado_cuenta && ETIQUETA_ESTADO_CUENTA[data.estado_cuenta]} enabled={!readOnly}>
+                  {data.estado_cuenta ? ETIQUETA_ESTADO_CUENTA[data.estado_cuenta] : "—"}
+                </Copiable>
               </div>
               {verBaja && (
               <>
@@ -100,21 +108,27 @@ export default function SeccionPersonales({ data, readOnly, isEditing, campos, r
                 {isEditing ? (
                   RCheck("fallecido", "Sí")
                 ) : (
-                  <span>{data.fallecido ? "Sí" : "No"}</span>
+                  <Copiable label="Fallecido" value={data.fallecido ? "Sí" : "No"} enabled={!readOnly}>
+                    {data.fallecido ? "Sí" : "No"}
+                  </Copiable>
                 )}
               </div>
               {data.estado_cuenta === "baja" && (
                 <>
                   <div>
                     <span className={styles.label}>Fecha de baja</span>
-                    <span>{fmtDate(fechaDeBaja(data.estado_cuenta_at))}</span>
+                    <Copiable label="Fecha de baja" value={data.estado_cuenta_at && fmtDate(fechaDeBaja(data.estado_cuenta_at))} enabled={!readOnly}>
+                      {fmtDate(fechaDeBaja(data.estado_cuenta_at))}
+                    </Copiable>
                   </div>
                   <div>
                     <span className={styles.label}>Motivo de Baja</span>
                     {isEditing ? (
                       RMotivoBaja()
                     ) : (
-                      <span>{fmt(data.motivo_baja)}</span>
+                      <Copiable label="Motivo de baja" value={data.motivo_baja} enabled={!readOnly}>
+                        {fmt(data.motivo_baja)}
+                      </Copiable>
                     )}
                   </div>
                 </>
@@ -127,7 +141,9 @@ export default function SeccionPersonales({ data, readOnly, isEditing, campos, r
                 {isEditing ? (
                   RText("provincia")
                 ) : (
-                  <span>{fmt(data.provincia)}</span>
+                  <Copiable label="Provincia" value={data.provincia} enabled={!readOnly}>
+                    {fmt(data.provincia)}
+                  </Copiable>
                 )}
               </div>
               <div>
@@ -135,7 +151,9 @@ export default function SeccionPersonales({ data, readOnly, isEditing, campos, r
                 {isEditing ? (
                   RText("localidad")
                 ) : (
-                  <span>{fmt(data.localidad)}</span>
+                  <Copiable label="Localidad" value={data.localidad} enabled={!readOnly}>
+                    {fmt(data.localidad)}
+                  </Copiable>
                 )}
               </div>
               <div>
@@ -143,7 +161,9 @@ export default function SeccionPersonales({ data, readOnly, isEditing, campos, r
                 {isEditing ? (
                   RText("codigo_postal")
                 ) : (
-                  <span>{fmt(data.codigo_postal)}</span>
+                  <Copiable label="Código postal" value={data.codigo_postal} enabled={!readOnly}>
+                    {fmt(data.codigo_postal)}
+                  </Copiable>
                 )}
               </div>
 
@@ -217,7 +237,9 @@ export default function SeccionPersonales({ data, readOnly, isEditing, campos, r
                 {isEditing ? (
                   RDate("fecha_ingreso")
                 ) : (
-                  <span>{fmtDate(getFechaIngreso(data))}</span>
+                  <Copiable label="Fecha de ingreso" value={getFechaIngreso(data) && fmtDate(getFechaIngreso(data))} enabled={!readOnly}>
+                    {fmtDate(getFechaIngreso(data))}
+                  </Copiable>
                 )}
               </div>
             </div>

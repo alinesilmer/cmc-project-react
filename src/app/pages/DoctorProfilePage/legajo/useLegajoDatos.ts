@@ -24,7 +24,7 @@ export function useLegajoDatos(medicoId: string, readOnly: boolean) {
   // Cada bloque de datos es un desplegable.
   const [seccionesAbiertas, setSeccionesAbiertas] = useState<
     Record<SeccionDatos, boolean>
-  >({ personales: !readOnly, profesionales: true, impositivos: !readOnly });
+  >({ personales: !readOnly, profesionales: true, impositivos: !readOnly, secretarias: true });
   const seccionAbierta = (s: SeccionDatos) => isEditing || seccionesAbiertas[s];
   const alternarSeccion = (s: SeccionDatos) =>
     setSeccionesAbiertas((p) => ({ ...p, [s]: !p[s] }));

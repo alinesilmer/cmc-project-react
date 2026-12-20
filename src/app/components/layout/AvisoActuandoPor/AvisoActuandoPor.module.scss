@@ -1,0 +1,17 @@
+@use "@/app/styles/all.scss" as *;
+
+// Ver AvisoActuandoPor.tsx: una franja crema bajo la barra superior.
+.aviso {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-2;
+  margin: 0;
+  padding: $spacing-2 $spacing-4;
+  font-size: $font-size-sm;
+  color: $primary-yellow-dark;
+  background: $primary-yellow;
+  border-bottom: 1px solid rgba($primary-yellow-dark, 0.2);
+
+  strong { font-weight: $font-weight-semibold; }
+}

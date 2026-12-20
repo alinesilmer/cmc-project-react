@@ -1,0 +1,127 @@
+@use "@/app/styles/all.scss" as *;
+
+// `color-scheme: light`: los colores de la decoración no cambian con el tema oscuro.
+
+.logoConGorro.logoConGorro {
+  border-radius: 0;
+  object-fit: contain;
+}
+
+// ── Guirnalda ─────────────────────────────────────────────────────────────────
+.guirnalda {
+  position: relative;
+  height: 0;
+  color-scheme: light;
+
+  // El cable: una onda cada 6rem.
+  span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1.25rem;
+    pointer-events: none;
+    background: radial-gradient(3rem 0.5rem at 50% 0, transparent 90%, rgba($gray-500, 0.6) 94% 100%, transparent 103%) 0 0 / 6rem 100% repeat-x;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-repeat: repeat-x;
+      background-size: 6rem 100%;
+      animation: titilar 2.4s ease-in-out infinite alternate;
+    }
+
+    &::before {
+      background-image:
+        radial-gradient(circle at 0.75rem 0.57rem, $danger-red 0 0.19rem, rgba($danger-red, 0.3) 0.23rem, transparent 0.42rem),
+        radial-gradient(circle at 3.75rem 0.72rem, $success-green 0 0.19rem, rgba($success-green, 0.3) 0.23rem, transparent 0.42rem);
+    }
+
+    &::after {
+      animation-delay: -2.4s;
+      background-image:
+        radial-gradient(circle at 2.25rem 0.72rem, $tono-amarillo-150 0 0.19rem, rgba($tono-amarillo-150, 0.3) 0.23rem, transparent 0.42rem),
+        radial-gradient(circle at 5.25rem 0.57rem, $tono-amarillo-150 0 0.19rem, rgba($tono-amarillo-150, 0.3) 0.23rem, transparent 0.42rem);
+    }
+  }
+}
+
+// ── Nieve ─────────────────────────────────────────────────────────────────────
+.nieve {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  color-scheme: light;
+
+  // Dos capas de distinto paso y velocidad: cada una se corre justo una baldosa, sin salto.
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    animation: nevar linear infinite;
+  }
+
+  &::before {
+    --baldosa: 23rem;
+    inset: -23rem 0 0;
+    background-image:
+      radial-gradient(circle at 12% 18%, rgba($white, 0.65) 0 2px, transparent 3px),
+      radial-gradient(circle at 63% 47%, rgba($white, 0.45) 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 34% 81%, rgba($white, 0.35) 0 2px, transparent 3px);
+    background-size: 23rem 23rem;
+    animation-duration: 24s;
+  }
+
+  &::after {
+    --baldosa: 31rem;
+    inset: -31rem 0 0;
+    background-image:
+      radial-gradient(circle at 81% 12%, rgba($white, 0.4) 0 2.5px, transparent 3.5px),
+      radial-gradient(circle at 46% 69%, rgba($white, 0.55) 0 1.5px, transparent 2.5px);
+    background-size: 31rem 31rem;
+    animation-duration: 41s;
+  }
+}
+
+// ── Saludo ────────────────────────────────────────────────────────────────────
+.saludo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: $tono-amarillo-100;
+  color-scheme: light;
+
+  svg {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+}
+
+@keyframes titilar {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.45;
+  }
+}
+
+@keyframes nevar {
+  to {
+    transform: translateY(var(--baldosa));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guirnalda span::before,
+  .guirnalda span::after,
+  .nieve::before,
+  .nieve::after {
+    animation: none;
+  }
+}

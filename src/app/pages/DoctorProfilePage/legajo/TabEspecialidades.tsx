@@ -4,6 +4,7 @@ import Tabla from "@/app/components/ui/Tabla/Tabla";
 import { abrirAdjunto } from "@/app/shared/lib/archivos";
 import { useNotify } from "@/app/hooks/useNotify";
 import styles from "../DoctorProfilePage.module.scss";
+import Copiable from "./Copiable";
 import type { LegajoEspecialidades } from "./useLegajoEspecialidades";
 
 type Props = { readOnly: boolean; especialidades: LegajoEspecialidades };
@@ -66,17 +67,31 @@ export default function TabEspecialidades({ readOnly, especialidades }: Props) {
                   </tr>
                 ) : (
                   especs.map((r) => {
+                    const nombre = r.nombre ?? `ID ${r.id}`;
+                    const fecha = r.fecha_resolucion
+                      ? new Date(r.fecha_resolucion).toLocaleDateString("es-AR")
+                      : null;
                     return (
                       <tr key={r.id}>
-                        <td>{r.id}</td>
-                        <td>{r.nombre ?? `ID ${r.id}`}</td>
-                        <td>{r.n_resolucion ?? "—"}</td>
                         <td>
-                          {r.fecha_resolucion
-                            ? new Date(
-                                r.fecha_resolucion
-                              ).toLocaleDateString("es-AR")
-                            : "—"}
+                          <Copiable label="ID colegio" value={r.id} enabled={!readOnly}>
+                            {r.id}
+                          </Copiable>
+                        </td>
+                        <td>
+                          <Copiable label="Especialidad" value={nombre} enabled={!readOnly}>
+                            {nombre}
+                          </Copiable>
+                        </td>
+                        <td>
+                          <Copiable label="N° resolución" value={r.n_resolucion} enabled={!readOnly}>
+                            {r.n_resolucion ?? "—"}
+                          </Copiable>
+                        </td>
+                        <td>
+                          <Copiable label="Fecha resolución" value={fecha} enabled={!readOnly}>
+                            {fecha ?? "—"}
+                          </Copiable>
                         </td>
                         <td>
                           {r.adjunto_url ? (
