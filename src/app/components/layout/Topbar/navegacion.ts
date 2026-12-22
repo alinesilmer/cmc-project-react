@@ -146,6 +146,7 @@ export const TOP_NAV: TopEntry[] = [
         heading: "Pagos",
         items: [
           { path: `${base}/liquidation`, icon: DollarSign, label: "Pagos", perms: ["pago:leer"] },
+          { path: `${base}/buscar-recibos`, icon: ReceiptText, label: "Buscar recibos", perms: ["recibo:leer"] },
           { path: `${base}/debitos-creditos`, icon: ArrowLeftRight, label: "Débitos y créditos", perms: ["lote:leer"] },
           { path: `${base}/refacturaciones`, icon: RotateCcw, label: "Refacturaciones", perms: ["lote:leer"] },
           { path: `${base}/adelantos`, icon: ArrowRightToLine, label: "Adelantos", perms: ["lote:leer"] },

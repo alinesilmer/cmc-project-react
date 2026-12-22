@@ -17,6 +17,7 @@ import BotonDescarga from "@/app/components/ui/BotonDescarga/BotonDescarga";
 import {
   deleteDeduccion,
   fetchCobrosDeduccion,
+  fetchCondicionIvaMedico,
   fetchDeduccionesHistorial,
   fetchDeduccionesHistorialExport,
   fetchDescuentos,
@@ -28,14 +29,26 @@ import {
   updateDeduccionMonto,
 } from "./api";
 import type {
+  CondicionIva,
   DeduccionCobro,
   DeduccionHistorialItem,
   DescuentoOption,
   MedicoOption,
+  MedioPago,
   Pago,
   ResumenPagoAbierto,
+  TipoFactura,
 } from "./types";
-import { formatMoney, monthLabel } from "./types";
+import {
+  CONDICIONES_IVA,
+  MEDIOS_PAGO,
+  facturaSugerida,
+  formatMoney,
+  hoyISO,
+  monthLabel,
+  rotuloCondicionIva,
+  rotuloMedioPago,
+} from "./types";
 import { Filtros } from "@/app/components/ui/Caja/Caja";
 import { filtroAncho } from "@/app/components/ui/Caja/filtroAncho";
 import lq from "@/app/pages/Pagos/Liquidacion.module.scss";
@@ -71,7 +84,7 @@ const PESTANAS: Array<{ key: Pestana; rotulo: string; estados: string[]; param: 
   { key: "aplicadas", rotulo: "Pagadas", estados: ["con_cobros"], param: "con_cobros" },
 ];
 
-type AccionLote = "agregar" | "quitar" | "caja" | "eliminar";
+type AccionLote = "agregar" | "quitar" | "eliminar";
 
 const esPendiente = (r: DeduccionHistorialItem) => r.estado === "pendiente" || r.estado === "vencida";
 
@@ -282,6 +295,73 @@ const DeduccionesList: React.FC = () => {
   const puedeQuitar = marcadas.length > 0 && marcadas.every((r) => r.estado === "en_pago");
   const puedeCaja = marcadas.length > 0 && marcadas.every(esPendiente);
 
+  // ── Pagar en caja: medio de pago, tipo de IVA, tipo de factura y fecha (los 4 obligatorios) ──
+  const [medioPago, setMedioPago] = useState<MedioPago | "">("");
+  const [condicionIva, setCondicionIva] = useState<CondicionIva | "">("");
+  const [ivaDelPadron, setIvaDelPadron] = useState<CondicionIva | null>(null);
+  const [tipoFactura, setTipoFactura] = useState<TipoFactura | "">("");
+  const [fechaCobro, setFechaCobro] = useState(hoyISO);
+  const [cobrandoCaja, setCobrandoCaja] = useState(false);
+  const bloqueCajaRef = useRef<HTMLElement>(null);
+
+  // Un cobro en caja es de un solo médico: con cuotas de varios no se puede registrar.
+  const medicoCaja = marcadas.length > 0 && new Set(marcadas.map((r) => r.medico_id)).size === 1 ? marcadas[0].medico_id : null;
+
+  // Al elegir las cuotas de un médico, el tipo de IVA y la factura vienen completados con lo del padrón (se pueden cambiar).
+  useEffect(() => {
+    setCondicionIva("");
+    setIvaDelPadron(null);
+    setTipoFactura("");
+    if (medicoCaja == null) return;
+    let cancelado = false;
+    fetchCondicionIvaMedico(medicoCaja)
+      .then((r) => {
+        if (cancelado || !r.condicion_iva) return;
+        setCondicionIva(r.condicion_iva);
+        setIvaDelPadron(r.condicion_iva);
+        setTipoFactura(facturaSugerida(r.condicion_iva));
+      })
+      .catch(() => { /* sin sugerencia: se elige a mano */ });
+    return () => { cancelado = true; };
+  }, [medicoCaja]);
+
+  const cambiarIva = (valor: string) => {
+    const iva = valor as CondicionIva | "";
+    setCondicionIva(iva);
+    setTipoFactura(iva ? facturaSugerida(iva) : "");
+  };
+
+  const fechaCajaValida = Boolean(fechaCobro) && fechaCobro <= hoyISO();
+  const cajaCompleta = medicoCaja != null && Boolean(medioPago && condicionIva && tipoFactura) && fechaCajaValida;
+
+  const registrarCaja = async () => {
+    if (!cajaCompleta || !medioPago || !condicionIva || !tipoFactura) return;
+    setCobrandoCaja(true);
+    try {
+      await pagarEnCaja(marcadas.map((r) => r.id), {
+        medio_pago: medioPago,
+        condicion_iva: condicionIva,
+        tipo_factura: tipoFactura,
+        fecha_cobro: fechaCobro,
+      });
+      notify(`${plural(marcadas.length, "deducción", "deducciones")} ${marcadas.length === 1 ? "cobrada" : "cobradas"} en caja.`);
+      setSeleccion(new Map());
+      setMedioPago("");
+      setFechaCobro(hoyISO());
+      await refreshAll();
+    } catch (e) {
+      notify(getErrorMessage(e, "No se pudo registrar el pago en caja."), "error");
+    } finally {
+      setCobrandoCaja(false);
+    }
+  };
+
+  // «Pagar en caja» desde el menú de una fila: la deja sola en la selección y lleva al bloque de datos.
+  const irAlCobroEnCaja = (r: DeduccionHistorialItem) => {
+    setSeleccion(new Map([[r.id, r]]));
+    window.setTimeout(() => bloqueCajaRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 0);
+  };
+
   // ── Acciones sobre una fila ─────────────────────────────────────────
   const conRefresco = async (id: number, accion: () => Promise<unknown>, ok: string, fallo: string) => {
     setWorkingId(id);
@@ -298,9 +378,6 @@ const DeduccionesList: React.FC = () => {
 
   const onChangeEstado = (r: DeduccionHistorialItem, next: "en_pago" | "pendiente") =>
     conRefresco(r.id, () => updateDeduccionEstado(r.id, next), "Estado actualizado correctamente.", "No se pudo actualizar el estado.");
-
-  const onPagarEnCaja = (r: DeduccionHistorialItem) =>
-    conRefresco(r.id, () => pagarEnCaja(r.id), "Pago en caja registrado correctamente.", "No se pudo registrar el pago en caja.");
 
   const onDelete = (row: DeduccionHistorialItem) => {
     setCancelError(null);
@@ -357,7 +434,6 @@ const DeduccionesList: React.FC = () => {
     const hacer: Record<AccionLote, (r: DeduccionHistorialItem) => Promise<unknown>> = {
       agregar: (r) => updateDeduccionEstado(r.id, "en_pago"),
       quitar: (r) => updateDeduccionEstado(r.id, "pendiente"),
-      caja: (r) => pagarEnCaja(r.id),
       eliminar: (r) => deleteDeduccion(r.id),
     };
     const resultados = await Promise.allSettled(filas.map((r) => hacer[accion](r)));
@@ -366,7 +442,6 @@ const DeduccionesList: React.FC = () => {
     const verbo: Record<AccionLote, string> = {
       agregar: "agregadas al pago",
       quitar: "quitadas del pago",
-      caja: "cobradas en caja",
       eliminar: "eliminadas",
     };
     notify(
@@ -383,7 +458,6 @@ const DeduccionesList: React.FC = () => {
     switch (accion) {
       case "agregar": return `¿Agregar ${d} al pago de ${pago ? monthLabel(pago.mes, pago.anio) : "este mes"}?`;
       case "quitar": return `¿Quitar ${d} del pago? Vuelven a estado pendiente.`;
-      case "caja": return `¿Registrar ${d} como cobradas en caja?`;
       case "eliminar": return `¿Eliminar ${d}? Esta acción no se puede deshacer.`;
     }
   };
@@ -478,7 +552,7 @@ const DeduccionesList: React.FC = () => {
       return [
         ...verCobros,
         opcion("Agregar al pago", () => onChangeEstado(r, "en_pago"), { disabled: !hasOpenPago }),
-        opcion("Pagar en caja", () => onPagarEnCaja(r)),
+        opcion("Pagar en caja", () => irAlCobroEnCaja(r)),
         opcion("Editar monto", () => openEdit(r)),
         opcion("Eliminar", () => onDelete(r), { peligro: true }),
       ];
@@ -541,7 +615,7 @@ const DeduccionesList: React.FC = () => {
             options={medicoOptions}
             value={medicoId}
             onChange={(id) => cambiarFiltro(setMedicoId)(id as number | null)}
-            onQueryChange={searchMedicos}
+            onQueryChange={(q) => void searchMedicos(q)}
             loading={medicosLoading}
           />
         </div>
@@ -788,13 +862,91 @@ const DeduccionesList: React.FC = () => {
                     : "Para agregar o quitar del pago, elegí deducciones que estén todas en el mismo estado (pendientes o en el pago)."}
                 </p>
               )}
+              {puedeCaja && (
+                <section ref={bloqueCajaRef} className={s.cajaBloque} aria-label="Pagar en caja">
+                  <h3 className={s.cajaTitulo}>Pagar en caja</h3>
+                  {medicoCaja == null ? (
+                    <div className={lq.alerta}>
+                      Elegí cuotas de un solo médico: un cobro en caja es de un médico.
+                    </div>
+                  ) : (
+                    <>
+                      <p className={s.nota}>
+                        {marcadas[0].medico_nombre} · {plural(marcadas.length, "cuota", "cuotas")}
+                      </p>
+                      <label className={lq.campo}>
+                        <span className={lq.rotulo}>Medio de pago</span>
+                        <select
+                          className={lq.select}
+                          value={medioPago}
+                          onChange={(e) => setMedioPago(e.target.value as MedioPago | "")}
+                          disabled={cobrandoCaja}
+                        >
+                          <option value="">Elegí un medio</option>
+                          {MEDIOS_PAGO.map((m) => (
+                            <option key={m.valor} value={m.valor}>{m.rotulo}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className={lq.campo}>
+                        <span className={lq.rotulo}>Tipo de IVA</span>
+                        <select
+                          className={lq.select}
+                          value={condicionIva}
+                          onChange={(e) => cambiarIva(e.target.value)}
+                          disabled={cobrandoCaja}
+                        >
+                          <option value="">Elegí un tipo</option>
+                          {CONDICIONES_IVA.map((c) => (
+                            <option key={c.valor} value={c.valor}>{c.rotulo}</option>
+                          ))}
+                        </select>
+                        {condicionIva && condicionIva === ivaDelPadron && (
+                          <small className={s.cajaAyuda}>Completado con lo del médico. Se puede cambiar.</small>
+                        )}
+                      </label>
+                      <div className={s.cajaDos}>
+                        <label className={lq.campo}>
+                          <span className={lq.rotulo}>Fecha</span>
+                          <input
+                            className={lq.input}
+                            type="date"
+                            value={fechaCobro}
+                            max={hoyISO()}
+                            onChange={(e) => setFechaCobro(e.target.value)}
+                            disabled={cobrandoCaja}
+                          />
+                        </label>
+                        <div className={lq.campo} role="group" aria-label="Tipo de factura">
+                          <span className={lq.rotulo}>Factura</span>
+                          <div className={s.cajaFactura}>
+                            {(["A", "B"] as const).map((t) => (
+                              <Button
+                                key={t}
+                                variant={tipoFactura === t ? "primary" : "ghost"}
+                                size="md"
+                                aria-pressed={tipoFactura === t}
+                                disabled={cobrandoCaja}
+                                onClick={() => setTipoFactura(t)}
+                              >
+                                {t}
+                              </Button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                      {!fechaCajaValida && fechaCobro && (
+                        <small className={s.cajaError}>La fecha no puede ser futura.</small>
+                      )}
+                      <Button variant="primary" size="md" disabled={!cajaCompleta || cobrandoCaja || loteOcupado} onClick={registrarCaja}>
+                        {cobrandoCaja ? "Registrando…" : `Registrar pago en caja · ${formatMoney(sumaMarcadas)}`}
+                      </Button>
+                    </>
+                  )}
+                </section>
+              )}
               <div className={s.seleccionBotones}>
-                {puedeCaja && (
-                  <Button variant="ghost" size="md" disabled={loteOcupado} onClick={() => setConfirmarLote("caja")}>
-                    Pagar en caja
-                  </Button>
-                )}
-                <Button variant="danger" size="md" disabled={loteOcupado} onClick={() => setConfirmarLote("eliminar")}>
+                <Button variant="danger" size="md" disabled={loteOcupado || cobrandoCaja} onClick={() => setConfirmarLote("eliminar")}>
                   Eliminar
                 </Button>
               </div>
@@ -941,10 +1093,28 @@ const DeduccionesList: React.FC = () => {
               <tbody>
                 {cobros.map((c) => {
                   const f = partesFecha(c.fecha);
+                  const conDatos = c.tipo === "caja" && Boolean(c.medio_pago);
                   return (
                     <tr key={c.id} style={{ cursor: "default" }}>
-                      <td>{c.descripcion}</td>
-                      <td>{f ? `${f.fecha} ${f.hora}` : <span className={lq.tenue}>—</span>}</td>
+                      <td>
+                        {c.tipo === "caja" ? (
+                          <span className={s.celdaDoble}>
+                            {c.descripcion}
+                            <small>
+                              {conDatos
+                                ? `${rotuloMedioPago(c.medio_pago)} · ${rotuloCondicionIva(c.condicion_iva)} · Factura ${c.tipo_factura}`
+                                : "Sin datos del cobro"}
+                            </small>
+                          </span>
+                        ) : (
+                          c.descripcion
+                        )}
+                      </td>
+                      <td>
+                        {c.tipo === "caja" && c.fecha_cobro
+                          ? c.fecha_cobro.split("-").reverse().join("/")
+                          : f ? `${f.fecha} ${f.hora}` : <span className={lq.tenue}>—</span>}
+                      </td>
                       <td className={s.celdaMonto}>{formatMoney(c.aplicado)}</td>
                     </tr>
                   );

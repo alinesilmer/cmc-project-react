@@ -27,6 +27,23 @@
   gap: $spacing-3;
 }
 
+// Buscador de la solapa Recibos: ocupa lo que sobra entre el filtro y los botones; si no entra, baja de renglón.
+.buscadorRecibos {
+  flex: 1 1 16rem;
+  min-width: 0;
+  max-width: 34rem;
+  margin-right: auto;
+}
+
+.conteoRecibos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-3;
+  font-size: $font-size-sm;
+  color: $gray-500;
+}
+
 // «Imprimir»: la lista aparece al pasar el mouse. El contenedor de la lista toca al botón (sin hueco), así que el mouse
 // puede bajar sin que se cierre; el espacio visual lo da el relleno de arriba de la caja.
 .menuImprimir {

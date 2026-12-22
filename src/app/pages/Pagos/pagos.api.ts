@@ -142,7 +142,7 @@ export const buscarAtenciones = (qs: URLSearchParams | string) =>
 // El mismo buscador de socios que usan Deducciones, Adelantos y Compensaciones: sólo números = N° de socio, nombre y
 // matrícula; con letras = nombre y matrícula; primero lo exacto (ver /api/medicos/selector).
 export const buscarMedicos = (q: string) =>
-  getJSON<MedicoResult[]>("/api/medicos/selector", { q, limit: 20 });
+  getJSON<MedicoResult[]>("/api/medicos/selector", { q, limit: 20, activos: true });
 // Los dos devuelven el ajuste ya guardado, con sus datos enriquecidos: la pantalla lo inserta o reemplaza sin recargar el lote.
 export const agregarItem = (loteId: Id, body: ItemLote) => postJSON<Ajuste>(ITEMS_URL(loteId), body);
 export const editarItem = (loteId: Id, ajusteId: number, body: ItemLoteEditado) =>
@@ -186,11 +186,7 @@ export const cancelarDeduccion = (id: number) => patchJSON(`/api/deducciones/${i
 export const getInforme = <T>(pagoId: number, tipo: string) => getJSON<T>(`/api/pagos/${pagoId}/informe/${tipo}`);
 export const getVistaPrevia = <T>(pagoId: number) => getJSON<T>(`/api/pagos/${pagoId}/vista_previa`);
 
-export const listarRecibos = <T>(pagoId: number, estado: string) => {
-  const p = new URLSearchParams({ skip: "0", limit: "1000" });
-  if (estado) p.set("estado", estado);
-  return getJSON<T[]>(`/api/pagos/${pagoId}/recibos?${p}`);
-};
+export const listarRecibos = <T>(pagoId: number) => getJSON<T[]>(`/api/pagos/${pagoId}/recibos`);
 export const generarRecibos = <T>(pagoId: number) =>
   postJSON<T>(`/api/pagos/${pagoId}/recibos/generar`, undefined, ACCION_LARGA);
 export const borrarRecibos = (pagoId: number, body: { recibo_ids: number[] }) =>

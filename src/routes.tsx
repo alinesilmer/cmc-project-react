@@ -74,6 +74,7 @@ const DetallePorMedico = lazy(() => import("./app/pages/facturacion/DetallePorMe
 const RegistroFacturacion = lazy(() => import("./app/pages/facturacion/RegistroFacturacion/RegistroFacturacion"));
 const MiRecepcion = lazy(() => import("./app/pages/facturacion/MiRecepcion/MiRecepcion"));
 const MisRecibos = lazy(() => import("./app/pages/Pagos/MisRecibos/MisRecibos"));
+const BuscarRecibos = lazy(() => import("./app/pages/Pagos/BuscarRecibos/BuscarRecibos"));
 
 // WEBSITE
 const WebRoutes = lazy(() => import("./website/router"));
@@ -221,6 +222,9 @@ export default function RootRoutes() {
               </Route>
 
               {/* Liquidación */}
+              <Route element={<RequireScope scope="recibo:leer" />}>
+                <Route path="buscar-recibos" element={<BuscarRecibos />} />
+              </Route>
               <Route element={<RequireScope scope="pago:leer" />}>
                 <Route path="liquidation" element={<PagosList />} />
                 <Route path="liquidation/:pagoId" element={<PagoDetalle />} />

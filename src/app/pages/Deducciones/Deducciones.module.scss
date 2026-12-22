@@ -367,3 +367,45 @@ $aire: 1rem;
   border: 1px dashed $gray-300;
   border-radius: $radio-lg;
 }
+
+// Pagar en caja: los 4 datos del cobro dentro del panel de la selección.
+.cajaBloque {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+  padding: $spacing-4;
+  background: $white;
+  border: 1px solid $gray-300;
+  border-radius: $radio-lg;
+}
+
+.cajaTitulo {
+  margin: 0;
+  font-family: $fuente-titulos;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $franja-azul;
+}
+
+.cajaDos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $spacing-3;
+}
+
+.cajaFactura {
+  display: flex;
+  gap: $spacing-2;
+
+  > * { flex: 1; }
+}
+
+.cajaAyuda {
+  font-size: $font-size-sm;
+  color: $gray-500;
+}
+
+.cajaError {
+  font-size: $font-size-sm;
+  color: $danger-red;
+}

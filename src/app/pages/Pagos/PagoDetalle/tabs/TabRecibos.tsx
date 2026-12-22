@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { borrarRecibos, generarRecibos, listarRecibos } from "@/app/pages/Pagos/pagos.api";
 import { useAppSnackbar } from "@/app/hooks/useAppSnackbar";
 import Button from "@/app/components/ui/Button/Button";
@@ -10,8 +10,10 @@ import styles from "./tabs.module.scss";
 import { type Pago, fechaDMA, fmt } from "../../types";
 import BotonDescarga from "@/app/components/ui/BotonDescarga/BotonDescarga";
 import Dialogo from "@/app/components/ui/Dialogo/Dialogo";
+import SearchField from "@/app/components/ui/SearchField/SearchField";
 import paleta from "@/app/styles/paleta.module.scss";
 import { comoErrorApi, detalleDeError } from "@/app/shared/lib/httpErrors";
+import { normalizar } from "@/app/shared/lib/utiles";
 import { CMC_LOGO_SRC, fetchAsDataUrl } from "@/app/shared/lib/documentos/institucion";
 import { generarReciboPdf, type DetalleJson } from "../../pdf/reciboPdf";
 import { generarTotalesRecibosPdf, type TipoTotales } from "../../pdf/totalesRecibosPdf";
@@ -30,6 +32,8 @@ type ReciboRow = {
   detalle_json?: DetalleJson;
   /** Pago abierto: el borrador ya no coincide con el pago de hoy (entró o salió una factura, un lote, una deducción…). */
   desactualizado?: boolean;
+  /** DNI del socio (lo agrega el listado; no está en `detalle_json`). */
+  documento?: string | null;
 };
 
 // ── Helpers ───────────────────────────────────────────────────────
@@ -42,6 +46,19 @@ const ESTADO_LABEL: Record<string, string> = {
 
 // El recibo no lleva número (lo pidió el Colegio): se lo nombra por el socio.
 const nombreSocio = (r: ReciboRow) => r.detalle_json?.info_medico?.nombre ?? `Médico #${r.medico_id}`;
+
+// Cada palabra buscada tiene que estar en el nombre, el N° de socio o el DNI, en cualquier orden («juan perez»
+// encuentra «PEREZ JUAN»). El DNI se puede escribir con puntos.
+const palabrasDe = (busqueda: string) =>
+  normalizar(busqueda)
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((p) => (/^\d[\d.]*$/.test(p) ? p.replace(/\./g, "") : p));
+
+const coincide = (r: ReciboRow, palabras: string[]) => {
+  const texto = normalizar(`${nombreSocio(r)} ${r.detalle_json?.info_medico?.nro_socio ?? ""} ${r.documento ?? ""}`);
+  return palabras.every((p) => texto.includes(p));
+};
 
 const estadoClass = (e: string) => {
   if (e === "emitido")    return styles.reciboEmitido;
@@ -69,6 +86,7 @@ const TabRecibos: React.FC<Props> = ({ pago, pagoId }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [estadoFiltro, setEstadoFiltro] = useState("");
+  const [busqueda, setBusqueda] = useState("");
 
   // El logo se baja una sola vez: la segunda impresión ya lo tiene.
   const logoRef = useRef<ReturnType<typeof fetchAsDataUrl> | null>(null);
@@ -87,17 +105,17 @@ const TabRecibos: React.FC<Props> = ({ pago, pagoId }) => {
 
   // ── Carga ──
 
-  const loadData = useCallback(async (estado: string) => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      let data = (await listarRecibos<ReciboRow>(pagoId, estado)) ?? [];
+      let data = (await listarRecibos<ReciboRow>(pagoId)) ?? [];
       // Con el pago abierto los recibos son borradores: si el pago cambió desde que se generaron, se actualizan solos
       // al entrar a la solapa, así nadie mira o imprime un recibo con montos viejos (H-006). Una vez por carga.
       const viejos = data.filter((r) => r.desactualizado).length;
       if (pagoEstado === "A" && viejos > 0) {
         await generarRecibos(pagoId);
-        data = (await listarRecibos<ReciboRow>(pagoId, estado)) ?? [];
+        data = (await listarRecibos<ReciboRow>(pagoId)) ?? [];
         notify(
           viejos === 1
             ? "Se actualizó 1 recibo: el pago cambió desde que se generó."
@@ -115,7 +133,29 @@ const TabRecibos: React.FC<Props> = ({ pago, pagoId }) => {
 
   // También al cambiar el estado del pago (cerrar, reabrir, emitir): la lista muestra el estado y la fecha de emisión
   // de cada recibo, que cambian en ese momento (H-018).
-  useEffect(() => { loadData(estadoFiltro); }, [loadData, estadoFiltro]);
+  useEffect(() => { loadData(); }, [loadData]);
+
+  // ── Filtros ──
+
+  // Estado y búsqueda se aplican acá, sobre lo ya cargado. La tabla y «Imprimir» trabajan sólo con lo que se ve.
+  const palabras = useMemo(() => palabrasDe(busqueda), [busqueda]);
+  const visibles = useMemo(
+    () => rows.filter((r) => (!estadoFiltro || r.estado === estadoFiltro) && coincide(r, palabras)),
+    [rows, estadoFiltro, palabras],
+  );
+  const hayFiltro = !!estadoFiltro || palabras.length > 0;
+
+  const mensajeVacio = () => {
+    if (rows.length === 0) {
+      return pagoEstado === "A"
+        ? "No hay recibos. Usá 'Generar / Actualizar' para crear los recibos del pago."
+        : "Este pago no tiene recibos.";
+    }
+    const estado = estadoFiltro ? ` en estado «${ESTADO_LABEL[estadoFiltro] ?? estadoFiltro}»` : "";
+    return palabras.length > 0
+      ? `Ningún recibo${estado} coincide con «${busqueda.trim()}».`
+      : `No hay recibos${estado}.`;
+  };
 
   // ── Acciones ──
 
@@ -125,12 +165,12 @@ const TabRecibos: React.FC<Props> = ({ pago, pagoId }) => {
     try {
       const result = await generarRecibos<ReciboRow[]>(pagoId);
       setGenerarResult(Array.isArray(result) ? result.length : 0);
-      await loadData(estadoFiltro);
+      await loadData();
     } catch (e) {
       if (comoErrorApi(e).response == null) {
         // Sin respuesta: el servidor puede haber terminado igual. Se recarga la lista para mostrar lo que quedó.
         setGenerarError("No se recibió respuesta del servidor. Se actualizó la lista: revisá que estén todos los recibos antes de volver a generar.");
-        await loadData(estadoFiltro);
+        await loadData();
       } else {
         setGenerarError(detalleDeError(e, "Error al generar."));
       }
@@ -146,7 +186,7 @@ const TabRecibos: React.FC<Props> = ({ pago, pagoId }) => {
       await borrarRecibos(pagoId, { recibo_ids: [deleteTarget.id] });
       notify(`Recibo de ${nombreSocio(deleteTarget)} eliminado.`);
       setDeleteTarget(null);
-      await loadData(estadoFiltro);
+      await loadData();
     } catch (e) {
       const err = comoErrorApi(e);
       const datos = err.response?.data;
@@ -169,7 +209,6 @@ const TabRecibos: React.FC<Props> = ({ pago, pagoId }) => {
     doc.save(`recibo_pago${pagoId}_socio${recibo.detalle_json?.info_medico?.nro_socio ?? recibo.medico_id}.pdf`);
   };
 
-  // Totales de los recibos que se ven en la lista (respeta el filtro de estado).
   // La librería de PDF y el logo se adelantan cuando el navegador está ocioso, al abrir la pestaña: así elegir una
   // opción no espera nada y, al pasar el mouse, el menú no compite con la carga (esa carga es pesada).
   useEffect(() => {
@@ -186,13 +225,17 @@ const TabRecibos: React.FC<Props> = ({ pago, pagoId }) => {
     return () => window.clearTimeout(id);
   }, []);
 
+  // Totales de los recibos que se ven en la lista (respeta el filtro de estado y la búsqueda).
   const imprimirTotales = async (tipo: TipoTotales) => {
     try {
       // Se cede el turno para que «Generando…» se pinte antes de armar un PDF largo.
       await new Promise((r) => setTimeout(r, 30));
       const logo = await obtenerLogo();
-      const filtro = estadoFiltro ? ESTADO_LABEL[estadoFiltro] ?? estadoFiltro : undefined;
-      const doc = await generarTotalesRecibosPdf(rows, tipo, pago, logo, filtro);
+      const filtro = [
+        estadoFiltro && (ESTADO_LABEL[estadoFiltro] ?? estadoFiltro),
+        palabras.length > 0 && `Búsqueda «${busqueda.trim()}»`,
+      ].filter(Boolean).join(" · ");
+      const doc = await generarTotalesRecibosPdf(visibles, tipo, pago, logo, filtro || undefined);
       doc.save(`totales_${tipo}_pago${pagoId}.pdf`);
     } catch (e) {
       notify(detalleDeError(e, "No se pudo generar el PDF."), "error");
@@ -275,6 +318,19 @@ const TabRecibos: React.FC<Props> = ({ pago, pagoId }) => {
             ))}
           </select>
         </label>
+        <div
+          className={styles.buscadorRecibos}
+          onKeyDown={(e) => { if (e.key === "Escape") setBusqueda(""); }}
+        >
+          <SearchField
+            placeholder="Buscar por nombre, N° de socio o DNI…"
+            ariaLabel="Buscar recibos por nombre, número de socio o DNI"
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+            onClear={() => setBusqueda("")}
+            fullWidth
+          />
+        </div>
         <div className={styles.toolbarLeft}>
           {/* Sólo con el pago abierto: al cerrarlo los recibos ya quedan generados y un pago cerrado no se recalcula. */}
           {pago.estado === "A" && (
@@ -285,17 +341,28 @@ const TabRecibos: React.FC<Props> = ({ pago, pagoId }) => {
               Generar / Actualizar
             </Button>
           )}
-          <MenuImprimir deshabilitado={loading || rows.length === 0} onElegir={imprimirTotales} />
+          <MenuImprimir deshabilitado={loading || visibles.length === 0} onElegir={imprimirTotales} />
         </div>
       </div>
 
       {error && <div className={styles.errorBanner}>{error}</div>}
 
+      {hayFiltro && !loading && rows.length > 0 && (
+        <div className={styles.conteoRecibos}>
+          <span role="status">{visibles.length} de {rows.length} recibos</span>
+          {busqueda && (
+            <Button size="sm" variant="secondary" onClick={() => setBusqueda("")}>
+              Limpiar búsqueda
+            </Button>
+          )}
+        </div>
+      )}
+
       <SelectableTable
-        rows={rows}
+        rows={visibles}
         columns={columns}
         actions={[]}
-        emptyMessage={pago.estado === "A" ? "No hay recibos. Usá 'Generar / Actualizar' para crear los recibos del pago." : "Este pago no tiene recibos."}
+        emptyMessage={mensajeVacio()}
         loading={loading}
       />
 

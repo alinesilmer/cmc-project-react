@@ -42,6 +42,60 @@ export type DeduccionCobro = {
   descripcion: string;
   aplicado: number;
   fecha: string | null;
+  /** Sólo en los cobros en caja hechos con los datos; los anteriores vienen en null. */
+  fecha_cobro?: string | null;
+  medio_pago?: MedioPago | null;
+  condicion_iva?: CondicionIva | null;
+  tipo_factura?: TipoFactura | null;
+};
+
+export type MedioPago = "efectivo" | "transferencia" | "cheque" | "debito" | "credito";
+export type CondicionIva =
+  | "responsable_inscripto"
+  | "responsable_monotributo"
+  | "no_responsable"
+  | "exento"
+  | "responsable_no_inscripto"
+  | "consumidor_final";
+export type TipoFactura = "A" | "B";
+
+/** Los 4 datos que se piden al pagar en caja. `fecha_cobro` va como «AAAA-MM-DD». */
+export type DatosCobroCaja = {
+  medio_pago: MedioPago;
+  condicion_iva: CondicionIva;
+  tipo_factura: TipoFactura;
+  fecha_cobro: string;
+};
+
+export const MEDIOS_PAGO: Array<{ valor: MedioPago; rotulo: string }> = [
+  { valor: "efectivo", rotulo: "Efectivo" },
+  { valor: "transferencia", rotulo: "Transferencia" },
+  { valor: "cheque", rotulo: "Cheque" },
+  { valor: "debito", rotulo: "Tarjeta de débito" },
+  { valor: "credito", rotulo: "Tarjeta de crédito" },
+];
+
+export const CONDICIONES_IVA: Array<{ valor: CondicionIva; rotulo: string }> = [
+  { valor: "responsable_inscripto", rotulo: "Responsable inscripto" },
+  { valor: "responsable_monotributo", rotulo: "Responsable monotributo" },
+  { valor: "no_responsable", rotulo: "No responsable" },
+  { valor: "exento", rotulo: "Exento" },
+  { valor: "responsable_no_inscripto", rotulo: "Responsable no inscripto" },
+  { valor: "consumidor_final", rotulo: "Consumidor final" },
+];
+
+export const rotuloMedioPago = (v: MedioPago | null | undefined) => MEDIOS_PAGO.find((m) => m.valor === v)?.rotulo ?? "";
+export const rotuloCondicionIva = (v: CondicionIva | null | undefined) =>
+  CONDICIONES_IVA.find((c) => c.valor === v)?.rotulo ?? "";
+
+/** La factura que corresponde según el tipo de IVA: A para Responsable inscripto, B para el resto. */
+export const facturaSugerida = (iva: CondicionIva): TipoFactura => (iva === "responsable_inscripto" ? "A" : "B");
+
+/** Hoy como «AAAA-MM-DD» en hora local (no la UTC de `toISOString`, que de noche ya es mañana). */
+export const hoyISO = () => {
+  const d = new Date();
+  const dos = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
 };
 
 export type DeduccionHistorialResponse = {

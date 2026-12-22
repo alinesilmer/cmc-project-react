@@ -1,6 +1,8 @@
 import { delJSON, getJSON, patchJSON, postJSON } from "@/app/shared/lib/http";
 import { compararPorNroConcepto } from "@/app/shared/lib/conceptos";
 import type {
+  CondicionIva,
+  DatosCobroCaja,
   DeduccionCobro,
   DeduccionCreatePayload,
   DeduccionRead,
@@ -61,8 +63,15 @@ export const deleteDeduccion = (id: number) =>
 export const createDeduccion = (payload: DeduccionCreatePayload) =>
   postJSON<DeduccionRead[]>(DEDUCCIONES_RAIZ, payload);
 
-export const pagarEnCaja = (id: number) =>
-  postJSON<DeduccionHistorialItem>(`${DEDUCCIONES_URL}/${id}/pagar`, {});
+/** Cobra en caja varias deducciones de un mismo médico con los mismos datos. Todo o nada. */
+export const pagarEnCaja = (ids: number[], datos: DatosCobroCaja) =>
+  postJSON<DeduccionHistorialItem[]>(`${DEDUCCIONES_URL}/pagar-caja`, { ids, ...datos });
+
+/** La condición de IVA que el padrón tiene del médico, traducida a las opciones del cobro (null si no se reconoce). */
+export const fetchCondicionIvaMedico = (medicoId: number) =>
+  getJSON<{ medico_id: number; condicion_iva: CondicionIva | null; texto: string | null }>(
+    `${DEDUCCIONES_URL}/medico/${medicoId}/condicion-iva`,
+  );
 
 type ConceptoCrudo = { id?: number | string; desc_id?: number | string; nombre?: string; concepto?: string; name?: string; nro_colegio?: string | number | null };
 type MedicoCrudo = { id?: number | string; ID?: number | string; nro_socio?: number | string | null; NRO_SOCIO?: number | string | null; nombre?: string; NOMBRE?: string };
@@ -85,7 +94,8 @@ export const fetchDescuentos = async (): Promise<DescuentoOption[]> => {
 
 export const fetchMedicos = async (query: string): Promise<MedicoOption[]> => {
   // El servidor ya los trae de la A a la Z y, al buscar, con lo que coincide completo primero (ver /api/medicos/selector).
-  const params: Record<string, unknown> = { limit: 50 };
+  // En Liquidación sólo se ofrecen los socios activos.
+  const params: Record<string, unknown> = { limit: 50, activos: true };
   const q = query.trim();
   if (q) params.q = q;
 
