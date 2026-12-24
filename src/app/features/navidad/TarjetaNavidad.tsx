@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import Button from "@/website/components/UI/Button/Button";
@@ -18,11 +18,23 @@ export default function TarjetaNavidad() {
     setAbierta(false);
   }, []);
 
-  if (!abierta) return null;
-  return <Ventana onCerrar={cerrar} />;
+  // El servidor prohíbe enmarcar páginas: se baja el HTML y se muestra con srcDoc.
+  const [html, setHtml] = useState("");
+  useEffect(() => {
+    if (!abierta) return;
+    const control = new AbortController();
+    fetch(RUTA, { signal: control.signal })
+      .then((r) => (r.ok ? r.text() : ""))
+      .then(setHtml)
+      .catch(() => {});
+    return () => control.abort();
+  }, [abierta]);
+
+  if (!abierta || !html) return null;
+  return <Ventana html={html} onCerrar={cerrar} />;
 }
 
-function Ventana({ onCerrar }: { onCerrar: () => void }) {
+function Ventana({ html, onCerrar }: { html: string; onCerrar: () => void }) {
   useModal(true, onCerrar);
 
   return createPortal(
@@ -39,7 +51,7 @@ function Ventana({ onCerrar }: { onCerrar: () => void }) {
         </Button>
         <iframe
           className={styles.tarjeta}
-          src={RUTA}
+          srcDoc={html}
           title="Tarjeta de Navidad del Colegio Médico de Corrientes"
           // Con el foco dentro de la tarjeta, Esc no llega a la página.
           onLoad={(e) =>
