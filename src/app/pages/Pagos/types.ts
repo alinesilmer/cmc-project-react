@@ -210,6 +210,8 @@ export type Concepto = {
   nro_colegio: number;
   precio: number;
   porcentaje: number;
+  /** Se genera todos los meses con «Generar»; si no, se carga a mano o lo calcula el pago. */
+  generacion_mensual: boolean;
 };
 
 export type ObraSocial = {

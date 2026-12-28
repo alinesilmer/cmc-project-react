@@ -172,7 +172,7 @@ export const quitarDocumentoRefact = (loteId: Id) => delJSON<LoteAjuste>(`${FACT
 const CONCEPTOS_URL = "/api/conceptos";
 
 export const listarConceptos = <T>() => getJSON<T[]>(CONCEPTOS_URL);
-export const editarConcepto = <T>(id: number, body: { precio: number; porcentaje: number }) =>
+export const editarConcepto = <T>(id: number, body: { precio: number; porcentaje: number; generacion_mensual?: boolean }) =>
   patchJSON<T>(`/api/conceptos/${id}`, body);
 export const getDeduccionesPorPago = <T>(pagoId: number) => getJSON<T>(`/api/deducciones/por_pago/${pagoId}`);
 export const generarDescuento = <T>(pagoId: number, descId: number) =>

@@ -5,6 +5,7 @@ import { useNotify } from "@/app/hooks/useNotify";
 import Button from "@/app/components/ui/Button/Button";
 import Card from "@/app/components/ui/Card/Card";
 import styles from "./tabs.module.scss";
+import lq from "../../Liquidacion.module.scss";
 import { type Pago, type Concepto, fmt } from "../../types";
 import Tabla from "@/app/components/ui/Tabla/Tabla";
 import Dialogo from "@/app/components/ui/Dialogo/Dialogo";
@@ -49,7 +50,11 @@ type ConceptoApi = {
   nro_colegio?: number | null;
   precio?: number | string;
   porcentaje?: number | string;
+  generacion_mensual?: boolean;
 };
+
+/** Contribuciones, Juzgado y retenciones: los calcula el pago solo, no se generan ni se cargan a mano. */
+const LOS_CALCULA_EL_PAGO = new Set([100, 101, 102, 110, 200, 300]);
 type PorPagoResult = {
   existe: boolean;
   pago_id: number;
@@ -84,6 +89,7 @@ const TabDeducciones: React.FC<Props> = ({ pago, pagoId, onRefresh }) => {
   const [editTarget, setEditTarget] = useState<Concepto | null>(null);
   const [editPrecio, setEditPrecio] = useState("");
   const [editPorcentaje, setEditPorcentaje] = useState("");
+  const [editMensual, setEditMensual] = useState(false);
   const [editSaving, setEditSaving] = useState(false);
 
   const loadGeneradoInfo = useCallback(async () => {
@@ -110,6 +116,7 @@ const TabDeducciones: React.FC<Props> = ({ pago, pagoId, onRefresh }) => {
               nro_colegio: d.nro_colegio ?? 0,
               precio: Number(d.precio ?? 0),
               porcentaje: Number(d.porcentaje ?? 0),
+              generacion_mensual: d.generacion_mensual ?? true,
             }))
             // Por número de concepto (el del Colegio), no por el id de la tabla.
             .sort((a, b) => compararPorNroConcepto(a.nro_colegio, b.nro_colegio)),
@@ -187,15 +194,17 @@ const TabDeducciones: React.FC<Props> = ({ pago, pagoId, onRefresh }) => {
     setEditTarget(d);
     setEditPrecio(String(d.precio));
     setEditPorcentaje(String(d.porcentaje));
+    setEditMensual(d.generacion_mensual);
   };
 
   const handleEditSave = async () => {
     if (!editTarget) return;
     setEditSaving(true);
     try {
-      const updated = await editarConcepto<Pick<ConceptoApi, "precio" | "porcentaje">>(editTarget.id, {
+      const updated = await editarConcepto<Pick<ConceptoApi, "precio" | "porcentaje" | "generacion_mensual">>(editTarget.id, {
         precio: Number(editPrecio),
         porcentaje: Number(editPorcentaje),
+        generacion_mensual: editMensual,
       });
       setDescuentos((prev) =>
         prev.map((d) =>
@@ -204,6 +213,7 @@ const TabDeducciones: React.FC<Props> = ({ pago, pagoId, onRefresh }) => {
                 ...d,
                 precio: Number(updated.precio ?? editPrecio),
                 porcentaje: Number(updated.porcentaje ?? editPorcentaje),
+                generacion_mensual: updated.generacion_mensual ?? editMensual,
               }
             : d,
         ),
@@ -268,13 +278,19 @@ const TabDeducciones: React.FC<Props> = ({ pago, pagoId, onRefresh }) => {
                     {pago.estado === "A" && (
                       <td>
                         <div className={styles.rowActions}>
-                          <Button
-                            size="sm"
-                            variant="primary"
-                            onClick={() => setGenTarget(d)}
-                          >
-                            Generar
-                          </Button>
+                          {d.generacion_mensual ? (
+                            <Button
+                              size="sm"
+                              variant="primary"
+                              onClick={() => setGenTarget(d)}
+                            >
+                              Generar
+                            </Button>
+                          ) : (
+                            <span style={{ fontSize: 12, color: paleta.gray500 }}>
+                              {LOS_CALCULA_EL_PAGO.has(d.nro_colegio) ? "Lo calcula el pago" : "Se carga a mano"}
+                            </span>
+                          )}
                           {puedeDeshacerItem(d.id) && (
                             <Button
                               size="sm"
@@ -445,6 +461,17 @@ const TabDeducciones: React.FC<Props> = ({ pago, pagoId, onRefresh }) => {
                   disabled={editSaving}
                 />
               </div>
+              {!LOS_CALCULA_EL_PAGO.has(editTarget.nro_colegio) && (
+                <label className={lq.casilla}>
+                  <input
+                    type="checkbox"
+                    checked={editMensual}
+                    onChange={(e) => setEditMensual(e.target.checked)}
+                    disabled={editSaving}
+                  />
+                  Se genera todos los meses
+                </label>
+              )}
             </Dialogo>
       )}
     </div>
