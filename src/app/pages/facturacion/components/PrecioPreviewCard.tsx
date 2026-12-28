@@ -10,10 +10,11 @@ interface Props {
   precio: PrecioResponse;
   /** Con clínica los gastos no los cobra el médico: se muestran en 0, como se proponen en los montos. */
   gastosEnCero?: boolean;
+  sinCoseguro?: boolean;
   onVolverATradicional?: () => void;
 }
 
-const PrecioPreviewCard: React.FC<Props> = ({ precio, gastosEnCero, onVolverATradicional }) => {
+const PrecioPreviewCard: React.FC<Props> = ({ precio, gastosEnCero, sinCoseguro, onVolverATradicional }) => {
   const etiqueta = etiquetaPrecio(precio);
   return (
   <div
@@ -78,7 +79,7 @@ const PrecioPreviewCard: React.FC<Props> = ({ precio, gastosEnCero, onVolverATra
         <span style={{ fontSize: 11, color: paleta.gray500, display: "block" }}>Ayudantía (total)</span>
         <strong style={{ fontSize: 14 }}>{formatMoney(precio.ayudante)}</strong>
       </div>
-      {parseMoney(precio.coseguro) > 0 && (
+      {!sinCoseguro && parseMoney(precio.coseguro) > 0 && (
         <div>
           <span style={{ fontSize: 11, color: paleta.gray500, display: "block" }}>Coseguro sugerido</span>
           <strong style={{ fontSize: 14 }}>{formatMoney(precio.coseguro)}</strong>

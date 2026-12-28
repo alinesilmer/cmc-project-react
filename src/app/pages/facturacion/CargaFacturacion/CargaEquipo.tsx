@@ -8,11 +8,12 @@ import type { CargaCtx } from "./useCargaFacturacion";
 import BotonPlano from "@/app/components/ui/BotonPlano/BotonPlano";
 
 export default function CargaEquipo({ ctx, medicosPrecargados }: { ctx: CargaCtx; medicosPrecargados: NonNullable<CargaCtx["medicosPrecargados"]> }) {
-  const { isEdit, codMedico, honorarios, gastos, coseguro, tipoPrestador, ayudantes, setAyudantes, pediatra, setPediatra, autorizacionPorIntegrante, guardando, errores, precio, precioPediatra, precioPediatraLoading, totalEstimado, formDisabled, maxAyudantes, admiteAyudante, admitePediatra } = ctx;
+  const { isEdit, codMedico, honorarios, gastos, coseguro, tipoPrestador, ayudantes, setAyudantes, pediatra, setPediatra, autorizacionPorIntegrante, guardando, errores, precio, precioPediatra, precioPediatraLoading, totalEstimado, formDisabled, maxAyudantes, admiteAyudante, admitePediatra, esIoscor } = ctx;
   return (
     <>
       {/* 10. Ayudantes quirúrgicos (equipo). En edición se reconcilia el grupo. */}
-      {admiteAyudante && (
+      {/* En IOSCOR los ayudantes se cargan aparte: sólo se ven los que la prestación ya tenía. */}
+      {admiteAyudante && (!esIoscor || ayudantes.length > 0) && (
         <AyudanteSection
           precio={precio!}
           maxAyudantes={maxAyudantes}
@@ -22,7 +23,8 @@ export default function CargaEquipo({ ctx, medicosPrecargados }: { ctx: CargaCtx
           disabled={isEdit ? formDisabled : guardando}
           errors={errores}
           medicosPrecargados={medicosPrecargados}
-          porIntegrante={autorizacionPorIntegrante}
+          porIntegrante={autorizacionPorIntegrante && !esIoscor}
+          esIoscor={esIoscor}
         />
       )}
 
@@ -40,7 +42,8 @@ export default function CargaEquipo({ ctx, medicosPrecargados }: { ctx: CargaCtx
             disabled={isEdit ? formDisabled : guardando}
             error={errores.pediatra || errores.pediatraCodigo}
             medicosPrecargados={medicosPrecargados}
-            porIntegrante={autorizacionPorIntegrante}
+            porIntegrante={autorizacionPorIntegrante && !esIoscor}
+            esIoscor={esIoscor}
           />
         ) : (
           <div className={comun.section}>

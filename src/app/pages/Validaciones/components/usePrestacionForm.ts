@@ -66,6 +66,8 @@ export function usePrestacionForm(os: ObraSocialConfig, nroSocio?: number) {
   // Documentación digital: si el código elegido la exige y los archivos elegidos para enviar con la prestación.
   const [requiereDocumentacion, setRequiereDocumentacion] = useState(false);
   const [archivos, setArchivos] = useState<File[]>([]);
+  // Obra social que eligió el médico a mano cuando la consulta del afiliado no la resolvió.
+  const [obraElegida, setObraElegida] = useState<number | null>(null);
 
   // Refs porque no necesitan re-render por sí solos: sólo coordinan qué request es la vigente.
   const liveTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
@@ -78,6 +80,21 @@ export function usePrestacionForm(os: ObraSocialConfig, nroSocio?: number) {
     setErrores((prev) => (prev.codigo ? { ...prev, codigo: undefined } : prev));
     setRequiereDocumentacion(false);
   }, [nroSocio]);
+
+  // Con `variantes`, la obra social recién se sabe cuando termina la consulta del afiliado.
+  const campoConsulta = os.campos?.find((c) => c.consultaEnVivo);
+  const consulta = campoConsulta ? liveChecks[campoConsulta.name] : undefined;
+  const obraSocial = os.variantes
+    ? consulta && !consulta.loading
+      ? (consulta.resultado?.obraSocial ?? obraElegida)
+      : null
+    : os.codigo;
+
+  // Cambió la obra social: el código elegido y su precio eran de la otra.
+  useEffect(() => {
+    setValores((prev) => (prev.codigo ? { ...prev, codigo: "" } : prev));
+    setRequiereDocumentacion(false);
+  }, [obraSocial]);
 
   // Al desmontar (o cambiar de obra social), no dejar timers colgados.
   useEffect(() => {
@@ -93,18 +110,19 @@ export function usePrestacionForm(os: ObraSocialConfig, nroSocio?: number) {
 
     clearTimeout(liveTimers.current[campo.name]);
     const limpio = valorCrudo.replace(/\D/g, "");
+    if (limpio && limpio === liveUltimoValor.current[campo.name]) return; // no repetir
 
-    if (limpio.length < config.minLength) {
-      liveUltimoValor.current[campo.name] = "";
-      setLiveChecks((prev) => {
-        if (!(campo.name in prev)) return prev;
-        const resto = { ...prev };
-        delete resto[campo.name];
-        return resto;
-      });
-      return;
-    }
-    if (limpio === liveUltimoValor.current[campo.name]) return; // no repetir
+    // Cambió el número: lo que haya en pantalla o en camino es de otro afiliado.
+    liveSeq.current[campo.name] = (liveSeq.current[campo.name] ?? 0) + 1;
+    liveUltimoValor.current[campo.name] = "";
+    setObraElegida(null);
+    setLiveChecks((prev) => {
+      if (!(campo.name in prev)) return prev;
+      const resto = { ...prev };
+      delete resto[campo.name];
+      return resto;
+    });
+    if (limpio.length < config.minLength) return;
 
     const ejecutar = () => {
       liveUltimoValor.current[campo.name] = limpio;
@@ -150,7 +168,9 @@ export function usePrestacionForm(os: ObraSocialConfig, nroSocio?: number) {
     Object.values(liveTimers.current).forEach(clearTimeout);
     liveTimers.current = {};
     liveUltimoValor.current = {};
+    for (const nombre of Object.keys(liveSeq.current)) liveSeq.current[nombre] += 1;
     setLiveChecks({});
+    setObraElegida(null);
   };
 
   /** Valida esos campos, deja los errores a la vista y los devuelve (vacío = pasaron). */
@@ -163,6 +183,7 @@ export function usePrestacionForm(os: ObraSocialConfig, nroSocio?: number) {
   return {
     valores, errores, liveChecks, setCampo, limpiar, revisar, dispararConsultaEnVivo,
     requiereDocumentacion, setRequiereDocumentacion, archivos, setArchivos,
+    obraSocial, elegirObraSocial: setObraElegida,
   };
 }
 

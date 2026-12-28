@@ -177,6 +177,26 @@ interface AfiliadoNobisApi {
 export const consultarAfiliadoNobis = (nroAfiliado: string): Promise<AfiliadoNobisApi> =>
   getJSON<AfiliadoNobisApi>(`${BASE}/nobis/afiliado`, { nro_afiliado: nroAfiliado });
 
+interface AfiliadoMedicusApi {
+  activo: boolean;
+  nombre: string;
+  plan: string;
+  /** 372 o 373 según el plan; `null` si no se reconoce. */
+  obra_social: number | null;
+  estado: string;
+  /** `false` si no se pudo consultar a Medicus. */
+  consultado: boolean;
+}
+
+/** GET /api/validaciones/medicus/elegibilidad — estado y plan del afiliado (sólo lectura, no genera consumo). */
+export const consultarAfiliadoMedicus = async (nroAfiliado: string): Promise<AfiliadoMedicusApi> => {
+  const { data } = await http.get<AfiliadoMedicusApi>(`${BASE}/medicus/elegibilidad`, {
+    params: { nro_afiliado: nroAfiliado },
+    timeout: TIMEOUT_OS_EN_LINEA,
+  });
+  return data;
+};
+
 // ─── Escrituras ───────────────────────────────────────────────────────────────
 
 export interface CargarPrestacionPayload {

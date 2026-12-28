@@ -3,7 +3,7 @@ import NumericInput from "../components/NumericInput";
 import type { CargaCtx } from "./useCargaFacturacion";
 
 export default function CargaCantidadYCalculo({ ctx }: { ctx: CargaCtx }) {
-  const { cantidad, setCantidad, sesion, setSesion, tipoCalculo, setTipoCalculo, porcentaje, setPorcentaje, setHonorarios, setGastos, setCoseguro, tipoPrestador, setTipoPrestador, setMontoAyudante, setAyudantes, setPediatra, gastosSugeridos, precio, formDisabled } = ctx;
+  const { cantidad, setCantidad, sesion, setSesion, tipoCalculo, setTipoCalculo, porcentaje, setPorcentaje, setHonorarios, setGastos, setCoseguro, tipoPrestador, setTipoPrestador, setMontoAyudante, setAyudantes, setPediatra, gastosSugeridos, coseguroSugerido, precio, formDisabled, esIoscor } = ctx;
   return (
     <>
       {/* 7. Sesión y cantidad */}
@@ -75,7 +75,7 @@ export default function CargaCantidadYCalculo({ ctx }: { ctx: CargaCtx }) {
                   } else if (tipoCalculo === "A" && precio) {
                     setHonorarios(precio.honorarios ?? "0");
                     setGastos(gastosSugeridos(precio.gastos));
-                    setCoseguro(precio.coseguro ?? "0");
+                    setCoseguro(coseguroSugerido(precio.coseguro));
                   }
                 }}
                 disabled={formDisabled}
@@ -86,8 +86,8 @@ export default function CargaCantidadYCalculo({ ctx }: { ctx: CargaCtx }) {
         </div>
       </div>
 
-      {/* 8. Tipo de cálculo */}
-      <div className={comun.section}>
+      {/* 8. Tipo de cálculo. En IOSCOR es siempre Automático. */}
+      {!esIoscor && <div className={comun.section}>
         <span className={comun.sectionTitle}>Tipo de cálculo</span>
         <div className={comun.radioRow}>
           {(
@@ -111,7 +111,7 @@ export default function CargaCantidadYCalculo({ ctx }: { ctx: CargaCtx }) {
                     } else {
                       setHonorarios(precio.honorarios ?? "0");
                       setGastos(gastosSugeridos(precio.gastos));
-                      setCoseguro(precio.coseguro ?? "0");
+                      setCoseguro(coseguroSugerido(precio.coseguro));
                     }
                   }
                 }}
@@ -121,7 +121,7 @@ export default function CargaCantidadYCalculo({ ctx }: { ctx: CargaCtx }) {
             </label>
           ))}
         </div>
-      </div>
+      </div>}
     </>
   );
 }

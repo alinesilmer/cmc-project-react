@@ -15,6 +15,8 @@ interface Props {
   permiteAdjuntarOrden?: boolean;
   /** La obra social descuenta coseguro (hoy Boreal): se muestra la columna. */
   mostrarCoseguro?: boolean;
+  /** Cuando el listado junta varias obras sociales, el nombre de la de cada fila. */
+  nombreObra?: (obraSocial: number) => string | undefined;
   onEliminar: (p: Prestacion) => void;
   /** Abre la gestión de documentos de la prestación (ver, agregar, reemplazar, eliminar). */
   onDocumentos?: (p: Prestacion) => void;
@@ -69,6 +71,7 @@ export default function PrestacionesTable({
   cargando,
   permiteAdjuntarOrden = false,
   mostrarCoseguro = false,
+  nombreObra,
   onEliminar,
   onDocumentos,
   soloLectura = false,
@@ -126,6 +129,7 @@ export default function PrestacionesTable({
                 <td>
                   <span className={s.codigo}>{p.codigo}</span>
                   <span className={s.codigoDesc}>{p.descripcion}</span>
+                  {nombreObra && <span className={s.codigoDesc}>{nombreObra(p.obraSocial)}</span>}
                 </td>
                 {/* Sólo el nombre: el número de afiliado no queda a la vista una vez cargada la prestación. */}
                 <td>
@@ -199,6 +203,7 @@ export default function PrestacionesTable({
               <div>
                 <span className={s.codigo}>{p.codigo}</span>
                 <span className={s.codigoDesc}>{p.descripcion}</span>
+                {nombreObra && <span className={s.codigoDesc}>{nombreObra(p.obraSocial)}</span>}
               </div>
               <EstadoChip estado={p.estado} detalle={p.estadoDetalle} />
             </div>

@@ -34,6 +34,13 @@ export function useCargaEstadoModos({ isReplicando, isComplemento, isEdit, editI
     version: number;
   } | null>(null);
   const [loadingEdit, setLoadingEdit] = useState(isEdit);
+  // Lo que la fila tenía guardado en los campos que IOSCOR no muestra.
+  const [guardado, setGuardado] = useState<{
+    codClinica: number | null;
+    autorizacion: string;
+    coseguro: string;
+    manual: boolean;
+  } | null>(null);
   // Por qué no se pudo abrir la edición (null = se pudo). Un 404 es "no existe"; el resto
   // se muestra tal cual, para no confundir un error de red o de permisos con eso.
   const [errorEdicion, setErrorEdicion] = useState<string | null>(null);
@@ -61,6 +68,8 @@ export function useCargaEstadoModos({ isReplicando, isComplemento, isEdit, editI
     setComplementoError,
     editMeta,
     setEditMeta,
+    guardado,
+    setGuardado,
     loadingEdit,
     setLoadingEdit,
     errorEdicion,

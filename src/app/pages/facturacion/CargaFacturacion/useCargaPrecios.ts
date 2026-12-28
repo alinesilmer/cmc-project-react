@@ -10,7 +10,7 @@ import type { useCargaContextoCtx } from "./useCargaContexto";
 
 /** Parte de la lógica de CargaFacturacion: precios del código y efectos de carga. El texto es el del componente original. */
 export function useCargaPrecios(previo: useCargaContextoCtx) {
-  const { notify, editId, isEdit, isComplemento, complementoId, loadingReplicar, setComplementoMeta, setLoadingComplemento, setComplementoError, setEditMeta, loadingEdit, setLoadingEdit, setErrorEdicion, setEditHidratado, setMedicoPreset, setCodigoPreset, setClinicaPreset, setEjecutorPreset, autorizacion, setAutorizacion, setCodMedico, setMedicoSeleccionado, setPayeeEsOrganizacion, setCodMedicoEjecutor, setMedicoEjecutor, setObraSocial, loadPeriodo, afiliadoId, setAfiliadoId, dni, setDni, setNombrePaciente, setFechaPrescripcion, fechaPractica, setFechaPractica, setCodClinica, codNomenclador, setCodNomenclador, setCantidad, setSesion, tipoCalculo, setTipoCalculo, via, setVia, setPorcentaje, setHonorarios, setGastos, setCoseguro, tipoPrestador, setTipoPrestador, setMontoAyudante, setAyudantes, pediatra, setPediatra, setAutorizacionPorIntegrante, ayudantesOriginalesRef, pediatraOriginalRef, headPrestacionIdRef, setRefreshKey, codMedicoEfectivo, gastosSugeridos, codObraEfectivo } = previo;
+  const { notify, editId, isEdit, isComplemento, complementoId, loadingReplicar, setComplementoMeta, setLoadingComplemento, setComplementoError, setEditMeta, loadingEdit, setLoadingEdit, setErrorEdicion, setEditHidratado, setMedicoPreset, setCodigoPreset, setClinicaPreset, setEjecutorPreset, autorizacion, setAutorizacion, setCodMedico, setMedicoSeleccionado, setPayeeEsOrganizacion, setCodMedicoEjecutor, setMedicoEjecutor, setObraSocial, loadPeriodo, afiliadoId, setAfiliadoId, dni, setDni, setNombrePaciente, setFechaPrescripcion, fechaPractica, setFechaPractica, setCodClinica, codNomenclador, setCodNomenclador, setCantidad, setSesion, tipoCalculo, setTipoCalculo, via, setVia, setPorcentaje, setHonorarios, setGastos, setCoseguro, tipoPrestador, setTipoPrestador, setMontoAyudante, setAyudantes, pediatra, setPediatra, setAutorizacionPorIntegrante, ayudantesOriginalesRef, pediatraOriginalRef, headPrestacionIdRef, setRefreshKey, codMedicoEfectivo, gastosSugeridos, codObraEfectivo, setGuardado, conservaGuardado, coseguroSugerido } = previo;
 
   // Precio del nomenclador (código principal — cirujano/ayudante suelto)
   const {
@@ -71,6 +71,12 @@ export function useCargaPrecios(previo: useCargaContextoCtx) {
         setFechaPrescripcion(p.fecha_prescripcion ?? "");
         setCodClinica(sel.clinica);
         setAutorizacion(p.autorizacion ?? "");
+        setGuardado({
+          codClinica: sel.clinica,
+          autorizacion: p.autorizacion ?? "",
+          coseguro: p.coseguro != null ? String(p.coseguro) : "0",
+          manual: p.tipo_calculo === "M",
+        });
         setCodNomenclador(p.cod_nomenclador ?? null);
         setCantidad(String(p.cantidad ?? 1));
         setSesion(String(p.sesion ?? 1));
@@ -238,7 +244,7 @@ export function useCargaPrecios(previo: useCargaContextoCtx) {
       setTipoCalculo("M");
       // Honorarios/gastos los informa la OS a mano (por eso Manual), pero el coseguro sí tiene un valor propio del código — se precarga al pasar a Manual.
       if (tipoPrestador === "ayudante") setCoseguro("0");
-      else if (!yaManual) setCoseguro(precio.coseguro ?? "0");
+      else if (!yaManual) setCoseguro(coseguroSugerido(precio.coseguro));
       return;
     }
     if (tipoCalculo === "A") {
@@ -249,7 +255,7 @@ export function useCargaPrecios(previo: useCargaContextoCtx) {
       } else {
         setHonorarios(precio.honorarios ?? "0");
         setGastos(gastosSugeridos(precio.gastos));
-        setCoseguro(precio.coseguro ?? "0");
+        setCoseguro(coseguroSugerido(precio.coseguro));
       }
     }
   }, [precio, tipoPrestador]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -257,7 +263,8 @@ export function useCargaPrecios(previo: useCargaContextoCtx) {
   // El máximo de ayudantes depende del código elegido — al cambiar de código las líneas ya cargadas dejan de tener sentido.
   useEffect(() => {
     if (loadingEdit || loadingReplicar) return;
-    setAyudantes([]);
+    // En IOSCOR no se pueden volver a agregar: los que ya estaban guardados quedan hasta que se quiten.
+    if (!conservaGuardado) setAyudantes([]);
     setVia("T");
     setTipoCalculo("A");
     // El pediatra sólo aplica a parto/cesárea: si el código principal cambió, ya no vale (aunque el código nuevo también sea de parto/cesárea.

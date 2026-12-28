@@ -17,7 +17,7 @@ const REGLAS: [RegExp, string][] = [
   [/requiere autorizaci[oó]n/i, "Requiere autorización previa de la obra social"],
   [/inhabilitado para el acceso/i, "Afiliado inhabilitado: debe regularizar su situación en la obra social"],
   [/inactivo|suspendido/i, "Afiliado inactivo en la obra social"],
-  [/afiliado inexistente|asociado inexistente|afiliado no encontrado|asociado no encontrado/i, "Afiliado no encontrado: revisá el número de credencial"],
+  [/(?:afiliado|asociado|socio) (?:inexistente|no encontrado)/i, "Afiliado no encontrado: revisá el número de credencial"],
   [/solicitante.*no existe/i, "El médico solicitante no existe en la obra social"],
   [/sin cobertura para el plan/i, "Sin cobertura para el plan del afiliado"],
   [/ya realizada dentro de los 12 meses/i, "Práctica ya realizada en los últimos 12 meses"],

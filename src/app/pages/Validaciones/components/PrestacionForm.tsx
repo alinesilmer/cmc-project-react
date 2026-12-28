@@ -16,8 +16,10 @@ import BotonPlano from "@/app/components/ui/BotonPlano/BotonPlano";
 interface Props {
   os: ObraSocialConfig;
   enviando: boolean;
-  onSubmit: (valores: PrestacionFormValues, documentos: File[]) => void;
+  onSubmit: (valores: PrestacionFormValues, documentos: File[], obraSocial: number) => void;
   nroSocio?: number;
+  /** Con `variantes`, avisa contra cuál se está cargando (período y panel del costado). */
+  onObraSocial?: (obraSocial: number) => void;
   /** Primer bloque del personal del Colegio: elegir a nombre de quién se carga. */
   medico?: { control: ReactNode; elegido: boolean };
 }
@@ -32,8 +34,13 @@ function enfocarBloque(contenedor: HTMLElement | null, indice: number) {
 const BOTON_GRANDE = { minHeight: "3rem", minWidth: "13rem", px: 4, fontSize: "1.05rem", ml: "auto" };
 
 /** Carga de una prestación: todos los datos a la vista, un bloque debajo del otro (afiliado, token, práctica). */
-export default function PrestacionForm({ os, enviando, onSubmit, nroSocio, medico }: Props) {
+export default function PrestacionForm({ os, enviando, onSubmit, nroSocio, onObraSocial, medico }: Props) {
   const form = usePrestacionForm(os, nroSocio);
+  const sinObra = Boolean(os.variantes) && form.obraSocial == null;
+
+  useEffect(() => {
+    if (form.obraSocial != null) onObraSocial?.(form.obraSocial);
+  }, [form.obraSocial, onObraSocial]);
   const conMedico = Boolean(medico);
   const pasos = useMemo(
     () => [...(conMedico ? [PASO_MEDICO] : []), ...armarPasos(os)],
@@ -47,7 +54,8 @@ export default function PrestacionForm({ os, enviando, onSubmit, nroSocio, medic
   const completo = (paso: PasoCarga) =>
     paso.id === "medico"
       ? Boolean(medico?.elegido)
-      : paso.campos.every(
+      : !(sinObra && paso.id === "afiliado") &&
+        paso.campos.every(
           (c) =>
             c.required === false ||
             ((form.valores[c.name] ?? "").trim() !== "" &&
@@ -76,16 +84,18 @@ export default function PrestacionForm({ os, enviando, onSubmit, nroSocio, medic
     }
     setFaltaMedico(false);
 
-    const errores = form.revisar(os.campos ?? []);
+    // Sin obra social el buscador de códigos está apagado: no se le reclama el código.
+    const errores = form.revisar((os.campos ?? []).filter((c) => !(sinObra && c.tipo === "codigo")));
     const conError = pasos.findIndex((p) =>
       p.campos.some((c) => errores[c.name] || (c.sufijo && errores[c.sufijo.name])),
     );
     if (conError >= 0) return irA(conError);
+    if (form.obraSocial == null) return irA(pasos.findIndex((p) => p.id === "afiliado"));
 
     // Si el código exige documentación, sin al menos un archivo no se valida.
     if (form.requiereDocumentacion && form.archivos.length === 0) return;
 
-    onSubmit(form.valores, form.requiereDocumentacion ? form.archivos : []);
+    onSubmit(form.valores, form.requiereDocumentacion ? form.archivos : [], form.obraSocial);
   };
 
   const itemsDocumentos: DocumentoItem[] = form.archivos.map((f, i) => ({

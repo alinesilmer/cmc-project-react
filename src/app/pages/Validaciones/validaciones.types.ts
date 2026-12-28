@@ -46,6 +46,8 @@ export interface ConsultaEnVivoResultado {
   /** `true` = cartel verde, `false` = cartel rojo. */
   ok: boolean;
   texto: string;
+  /** NRO_OBRASOCIAL que corresponde a ese afiliado, en las obras sociales con `variantes`; `null` = no se sabe. */
+  obraSocial?: number | null;
 }
 
 /** Valores del formulario: cada campo guarda un string (se normaliza al enviar). */
@@ -95,6 +97,12 @@ export interface ObraSocialConfig {
   codigo: number | null;
   /** Otros NRO_OBRA_SOCIAL que son la misma obra social (complementarias, planes); no van a «Otros». */
   otrosCodigos?: number[];
+  /** Una sola tarjeta para varias obras sociales (Medicus 373 y 372): cuál corresponde sale de la consulta del afiliado o la elige el médico. La primera tiene que ser `codigo`. */
+  variantes?: { codigo: number; nombre: string }[];
+  /** Muestra la columna de coseguro aunque no se le pida al médico (lo informa la obra social). */
+  muestraCoseguro?: boolean;
+  /** Los avisos que la API agrega al detalle de una autorizada se muestran en el cartel de resultado. */
+  muestraDetalle?: boolean;
   modo: ModoIntegracion;
   estado: EstadoIntegracion;
   validacion?: TipoValidacion;

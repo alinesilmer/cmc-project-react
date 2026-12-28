@@ -13,6 +13,8 @@ interface Props {
   showFecha?: boolean;
   /** En complementaria la obra social es fija (viene de la factura), así que su checkbox no se muestra. */
   showObraSocial?: boolean;
+  showClinica?: boolean;
+  showAutorizacion?: boolean;
 }
 
 const ETIQUETAS: Record<CampoMantenible, string> = {
@@ -27,12 +29,13 @@ const ETIQUETAS: Record<CampoMantenible, string> = {
 
 /** Qué datos quedan puestos después de guardar, para cargar varias seguidas sin volver a escribirlos. */
 const ResumenLateralCard: React.FC<Props> = ({
-  mantener, onMantenerChange, showFecha = true, showObraSocial = true,
+  mantener, onMantenerChange, showFecha = true, showObraSocial = true, showClinica = true, showAutorizacion = true,
 }) => {
   const campos = (
     ["obraSocial", "medico", "paciente", "fecha", "clinica", "autorizacion", "codigo"] as const
   ).filter(
-    (k) => (k !== "fecha" || showFecha) && (k !== "obraSocial" || showObraSocial),
+    (k) => (k !== "fecha" || showFecha) && (k !== "obraSocial" || showObraSocial)
+      && (k !== "clinica" || showClinica) && (k !== "autorizacion" || showAutorizacion),
   );
 
   return (

@@ -17,6 +17,7 @@ interface Props {
   precioError: string | null;
   /** Hay clínica cargada: la tarjeta de precio muestra los gastos en 0. */
   gastosEnCero?: boolean;
+  sinCoseguro?: boolean;
   via: ViaPractica;
   onViaChange: (via: ViaPractica) => void;
   onVolverATradicional?: () => void;
@@ -29,7 +30,7 @@ interface Props {
 }
 
 const PrestacionSection: React.FC<Props> = ({
-  codNomenclador, onNomencladorChange, codMedico, codObra, precio, precioLoading, precioError, gastosEnCero,
+  codNomenclador, onNomencladorChange, codMedico, codObra, precio, precioLoading, precioError, gastosEnCero, sinCoseguro,
   via, onViaChange, onVolverATradicional, mostrarVia,
   disabled, errors = {}, presetLabel, blockedHint,
 }) => (
@@ -81,7 +82,7 @@ const PrestacionSection: React.FC<Props> = ({
 
     {precioError && <div className={comun.errorText}>{precioError}</div>}
     {precio && !precioLoading && (
-      <PrecioPreviewCard precio={precio} gastosEnCero={gastosEnCero} onVolverATradicional={onVolverATradicional} />
+      <PrecioPreviewCard precio={precio} gastosEnCero={gastosEnCero} sinCoseguro={sinCoseguro} onVolverATradicional={onVolverATradicional} />
     )}
   </div>
 );

@@ -3,11 +3,13 @@ import comun from "./Comun.module.scss";
 import { AlertTriangle, ArrowLeft } from "lucide-react";
 import { versionLabel } from "../types";
 import { periodoLabel } from "../utiles";
+import { avisoIoscor } from "./avisoIoscor";
 import type { CargaCtx } from "./useCargaFacturacion";
 import BotonPlano from "@/app/components/ui/BotonPlano/BotonPlano";
 
 export default function CargaAvisos({ ctx }: { ctx: CargaCtx }) {
   const { navigate, capa, isComplemento, edicionComplemento, editMeta, replicarParam, isReplicando, loadingReplicar, complementoMeta, obraSocial, periodo, volverA } = ctx;
+  const textoIoscor = avisoIoscor(ctx);
   return (
     <>
       {!isComplemento && (periodo || obraSocial) && (
@@ -50,6 +52,13 @@ export default function CargaAvisos({ ctx }: { ctx: CargaCtx }) {
             {" "}de la obra social <strong>{editMeta.cod_obra_social_label ?? editMeta.cod_obra_social}</strong> en el período{" "}
             <strong>{periodoLabel(editMeta.periodo)}</strong>. La obra social y el período no se pueden cambiar.
           </span>
+        </div>
+      )}
+
+      {textoIoscor && (
+        <div className={styles.complementoAlert}>
+          <AlertTriangle size={18} className={styles.complementoAlertIcon} />
+          <span>{textoIoscor}</span>
         </div>
       )}
 

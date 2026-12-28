@@ -6,6 +6,7 @@ import { formatMoneda, parseMonto } from "../validaciones.types";
 import type { CampoConfig, ObraSocialConfig } from "../validaciones.types";
 import s from "./CampoPrestacion.module.scss";
 import Cargando from "@/app/components/ui/Cargando/Cargando";
+import BotonPlano from "@/app/components/ui/BotonPlano/BotonPlano";
 
 interface Props {
   campo: CampoConfig;
@@ -40,9 +41,11 @@ export default function CampoPrestacion({ campo, os, form, enviando, nroSocio, s
   let control: React.ReactNode;
 
   if (campo.tipo === "codigo") {
+    // Los códigos y sus precios son de una obra social: sin saber cuál, no se busca.
+    const sinObra = Boolean(os.variantes) && form.obraSocial == null;
     control = (
       <CodigoSelect
-        obraSocial={os.codigo ?? 0}
+        obraSocial={form.obraSocial ?? 0}
         value={valor}
         onChange={(codigo, opcion) => {
           setCampo(campo.name, codigo);
@@ -58,10 +61,10 @@ export default function CampoPrestacion({ campo, os, form, enviando, nroSocio, s
             setCampo("coseguro", String(opcion.coseguro).replace(".", ","));
           }
         }}
-        placeholder={campo.placeholder}
+        placeholder={sinObra ? "Primero ingresá el número de afiliado" : campo.placeholder}
         invalid={invalido}
         bloqueados={os.codigosBloqueados}
-        disabled={enviando}
+        disabled={enviando || sinObra}
         nroSocio={nroSocio}
       />
     );
@@ -155,6 +158,8 @@ export default function CampoPrestacion({ campo, os, form, enviando, nroSocio, s
 
   const anchoCorto = campo.tipo === "entero" || (campo.maxLength ?? 99) <= 4;
   const liveCheck = campo.consultaEnVivo ? liveChecks[campo.name] : undefined;
+  const variantes = campo.consultaEnVivo && liveCheck && !liveCheck.loading ? os.variantes : undefined;
+  const obraDelPlan = liveCheck?.resultado?.obraSocial;
   const errorVisible = error ?? (campo.sufijo ? errores[campo.sufijo.name] : undefined);
 
   return (
@@ -197,6 +202,28 @@ export default function CampoPrestacion({ campo, os, form, enviando, nroSocio, s
           )}
         </span>
       )}
+      {variantes &&
+        (obraDelPlan != null ? (
+          <p className={s.variante} role="status">
+            Se carga como <strong>{variantes.find((v) => v.codigo === obraDelPlan)?.nombre}</strong>
+          </p>
+        ) : (
+          <div className={s.variantes} role="group" aria-label="A cuál corresponde">
+            <span className={s.variante}>¿A cuál corresponde la credencial?</span>
+            {variantes.map((v) => (
+              <BotonPlano
+                key={v.codigo}
+                type="button"
+                className={`${s.opcionVariante} ${form.obraSocial === v.codigo ? s.opcionElegida : ""}`}
+                aria-pressed={form.obraSocial === v.codigo}
+                disabled={enviando}
+                onClick={() => form.elegirObraSocial(v.codigo)}
+              >
+                {v.nombre}
+              </BotonPlano>
+            ))}
+          </div>
+        ))}
     </div>
   );
 }

@@ -34,11 +34,13 @@ interface Props {
   medicosPrecargados?: MedicoOption[];
   /** true → cada ayudante lleva su propio Nº de autorización (input propio); false → la sección no lo pide. */
   porIntegrante?: boolean;
+  /** Sin alta de ayudantes ni elección de tipo de cálculo. */
+  esIoscor?: boolean;
 }
 
 const AyudanteSection: React.FC<Props> = ({
   precio, maxAyudantes, ayudantes, onChange, codMedicoMain, disabled, errors = {},
-  medicosPrecargados, porIntegrante,
+  medicosPrecargados, porIntegrante, esIoscor,
 }) => {
   const updateLinea = (id: string, patch: Partial<AyudanteLinea>) => {
     onChange(ayudantes.map((l) => (l.id === id ? { ...l, ...patch } : l)));
@@ -148,7 +150,7 @@ const AyudanteSection: React.FC<Props> = ({
               </div>
             )}
 
-            <div className={comun.filterField}>
+            {!esIoscor && <div className={comun.filterField}>
               <label className={comun.filterLabel}>Tipo de cálculo</label>
               <div className={comun.radioRow}>
                 {([["A", "Automático"], ["M", "Manual"]] as const).map(([v, label]) => (
@@ -165,7 +167,7 @@ const AyudanteSection: React.FC<Props> = ({
                   </label>
                 ))}
               </div>
-            </div>
+            </div>}
 
             <div className={comun.fieldsRow}>
               <div className={comun.filterField}>
@@ -199,7 +201,7 @@ const AyudanteSection: React.FC<Props> = ({
         );
       })}
 
-      <BotonPlano
+      {!esIoscor && <BotonPlano
         type="button"
         className={styles.addAyudanteBtn}
         onClick={agregarLinea}
@@ -208,7 +210,7 @@ const AyudanteSection: React.FC<Props> = ({
         <span style={{ fontSize: 16 }}>+</span>
         <span>Agregar ayudante</span>
         <span className={comun.sectionHint}>(ayudantía del código: {formatMoney(precio.ayudante)}, se reparte entre los ayudantes)</span>
-      </BotonPlano>
+      </BotonPlano>}
     </div>
   );
 };

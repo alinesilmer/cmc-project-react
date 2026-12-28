@@ -72,6 +72,15 @@ export const fetchObraSocialPorCodigo = (cod: string) =>
 export const fetchObrasSocialesTodas = () =>
   traced("GET /obras-sociales/todas", {}, getJSON<ObraSocialOption[]>(`${BASE}/obras-sociales/todas`));
 
+/** La principal de cada obra social sólo la informa el catálogo general, no el de la carga. */
+export const fetchCodigosDeFamilia = async (principal: number): Promise<number[]> => {
+  const filas = await getJSON<{ nro_obra_social: number; obra_social_principal?: { nro_obra_social: number } | null }[]>(
+    "/api/obras_social/", { incluir_inactivas: true },
+  );
+  const derivadas = filas.filter((o) => o.obra_social_principal?.nro_obra_social === principal);
+  return [principal, ...derivadas.map((o) => o.nro_obra_social)];
+};
+
 export const fetchClinicas = (q: string, limit = 20) =>
   traced("GET /clinicas", { q, limit }, getJSON<ClinicaOption[]>(`${BASE}/clinicas`, { q, limit }));
 

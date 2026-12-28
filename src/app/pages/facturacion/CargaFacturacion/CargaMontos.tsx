@@ -4,7 +4,7 @@ import NumericInput from "../components/NumericInput";
 import type { CargaCtx } from "./useCargaFacturacion";
 
 export default function CargaMontos({ ctx }: { ctx: CargaCtx }) {
-  const { tipoCalculo, honorarios, setHonorarios, gastos, setGastos, coseguro, setCoseguro, tipoPrestador, montoAyudante, setMontoAyudante, errores, gastosEnCero, formDisabled } = ctx;
+  const { tipoCalculo, honorarios, setHonorarios, gastos, setGastos, coseguro, setCoseguro, tipoPrestador, montoAyudante, setMontoAyudante, errores, gastosEnCero, formDisabled, esIoscor } = ctx;
   return (
     <>
       {/* 9. Montos: Honorarios/Gastos para el cirujano, un único campo para el ayudante. */}
@@ -20,7 +20,7 @@ export default function CargaMontos({ ctx }: { ctx: CargaCtx }) {
             </span>
           ) : (
             <span className={comun.sectionHint}>
-              Automático — pasá a Manual para editar
+              {esIoscor ? "Automático" : "Automático — pasá a Manual para editar"}
             </span>
           )}
         </span>
@@ -67,7 +67,7 @@ export default function CargaMontos({ ctx }: { ctx: CargaCtx }) {
                 </span>
               )}
             </div>
-            <div className={comun.filterField}>
+            {!esIoscor && <div className={comun.filterField}>
               <label className={comun.filterLabel}>Coseguro</label>
               <NumericInput
                 className={comun.input}
@@ -76,7 +76,7 @@ export default function CargaMontos({ ctx }: { ctx: CargaCtx }) {
                 onChange={setCoseguro}
                 disabled={formDisabled || tipoCalculo === "A"}
               />
-            </div>
+            </div>}
           </div>
         )}
       </div>

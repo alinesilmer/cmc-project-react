@@ -13,7 +13,7 @@ import type { useCargaPreciosCtx } from "./useCargaPrecios";
 
 /** Parte de la lógica de CargaFacturacion: qué pasa al cambiar afiliado, obra social o código, y el reseteo. El texto es el del componente original. */
 export function useCargaCambios(previo: useCargaContextoCtx & useCargaPreciosCtx) {
-  const { notify, fromFactura, isEdit, isComplemento, edicionComplemento, replicarParam, isReplicando, setLoadingReplicar, setMedicoPreset, setCodigoPreset, setClinicaPreset, setEjecutorPreset, autorizacion, setAutorizacion, codMedico, setCodMedico, setMedicoSeleccionado, payeeEsOrganizacion, setPayeeEsOrganizacion, codMedicoEjecutor, setCodMedicoEjecutor, setMedicoEjecutor, obraSocial, setObraSocial, periodo, loadPeriodo, resetPeriodo, periodoOverride, setPeriodoOverride, afiliadoId, setAfiliadoId, dni, setDni, nombrePaciente, setNombrePaciente, pideFechaPrescripcion, fechaPrescripcion, setFechaPrescripcion, fechaPractica, setFechaPractica, codClinica, setCodClinica, codNomenclador, setCodNomenclador, cantidad, setCantidad, sesion, setSesion, tipoCalculo, setTipoCalculo, via, setVia, porcentaje, setPorcentaje, honorarios, setHonorarios, gastos, setGastos, coseguro, setCoseguro, tipoPrestador, setTipoPrestador, montoAyudante, setMontoAyudante, ayudantes, setAyudantes, pediatra, setPediatra, setAutorizacionPorIntegrante, mantener, setDocumentosNuevos, setErrores, setMedicoResetKey, setEjecutorResetKey, setPacienteResetKey, setNomencladorResetKey, setClinicaResetKey, setOsResetKey, setResetTick, pendingFocusRef, pediatraOriginalRef, precio, precioPediatra, precioPediatraLoading } = previo;
+  const { notify, fromFactura, isEdit, isComplemento, edicionComplemento, replicarParam, isReplicando, setLoadingReplicar, setMedicoPreset, setCodigoPreset, setClinicaPreset, setEjecutorPreset, autorizacion, setAutorizacion, codMedico, setCodMedico, setMedicoSeleccionado, payeeEsOrganizacion, setPayeeEsOrganizacion, codMedicoEjecutor, setCodMedicoEjecutor, setMedicoEjecutor, obraSocial, setObraSocial, periodo, loadPeriodo, resetPeriodo, periodoOverride, setPeriodoOverride, afiliadoId, setAfiliadoId, dni, setDni, nombrePaciente, setNombrePaciente, pideFechaPrescripcion, fechaPrescripcion, setFechaPrescripcion, fechaPractica, setFechaPractica, codClinica, setCodClinica, codNomenclador, setCodNomenclador, cantidad, setCantidad, sesion, setSesion, tipoCalculo, setTipoCalculo, via, setVia, porcentaje, setPorcentaje, honorarios, setHonorarios, gastos, setGastos, coseguro, setCoseguro, tipoPrestador, setTipoPrestador, montoAyudante, setMontoAyudante, ayudantes, setAyudantes, pediatra, setPediatra, setAutorizacionPorIntegrante, mantener, setDocumentosNuevos, setErrores, setMedicoResetKey, setEjecutorResetKey, setPacienteResetKey, setNomencladorResetKey, setClinicaResetKey, setOsResetKey, setResetTick, pendingFocusRef, pediatraOriginalRef, precio, precioPediatra, precioPediatraLoading, esIoscor } = previo;
 
   // eslint-disable-next-line react-hooks/exhaustive-deps -- los setters y refs vienen de otra parte del hook: son estables
   const volverATradicional = useCallback(() => setVia("T"), []);
@@ -202,7 +202,7 @@ export function useCargaCambios(previo: useCargaContextoCtx & useCargaPreciosCtx
     ayudante: tipoPrestador === "ayudante" ? parseMoney(montoAyudante) : 0,
     porcentaje: toInt(porcentaje, 100),
     // Solo la fila principal lleva coseguro — nunca la de ayudante (el acto es uno solo).
-    coseguro: tipoPrestador === "ayudante" ? 0 : parseMoney(coseguro),
+    coseguro: tipoPrestador === "ayudante" || esIoscor ? 0 : parseMoney(coseguro),
     grupo_equipo_id: null,
     // Código dado de alta sin precio: qué conceptos cotizar cuando se revalorice.
     concepto_sin_precio: precio?.sin_precio ? (tipoPrestador === "ayudante" ? "A" : "HG") : null,
@@ -232,8 +232,9 @@ export function useCargaCambios(previo: useCargaContextoCtx & useCargaPreciosCtx
       tipoCalculo === "A" &&
       parseMoney(montoAyudante) <= 0
     ) {
-      errs.montoAyudante =
-        "Este código no tiene valor de ayudante — pasá a cálculo Manual y cargá el importe";
+      errs.montoAyudante = esIoscor
+        ? "Este código no tiene valor de ayudante en esta obra social — hay que cargarle el precio antes"
+        : "Este código no tiene valor de ayudante — pasá a cálculo Manual y cargá el importe";
     }
     if (ayudantes.length > 0) {
       const vistos = new Set<string>();
@@ -264,8 +265,9 @@ export function useCargaCambios(previo: useCargaContextoCtx & useCargaPreciosCtx
         !precioPediatraLoading &&
         parseMoney(precioPediatra?.honorarios) <= 0
       ) {
-        errs.pediatraCodigo =
-          "Este código no tiene valor de honorarios — pasá a Manual y cargá el importe";
+        errs.pediatraCodigo = esIoscor
+          ? "Este código no tiene valor de honorarios en esta obra social — hay que cargarle el precio antes"
+          : "Este código no tiene valor de honorarios — pasá a Manual y cargá el importe";
       }
     }
     setErrores(errs);

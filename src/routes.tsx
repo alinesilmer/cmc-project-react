@@ -75,6 +75,7 @@ const RegistroFacturacion = lazy(() => import("./app/pages/facturacion/RegistroF
 const MiRecepcion = lazy(() => import("./app/pages/facturacion/MiRecepcion/MiRecepcion"));
 const MisRecibos = lazy(() => import("./app/pages/Pagos/MisRecibos/MisRecibos"));
 const BuscarRecibos = lazy(() => import("./app/pages/Pagos/BuscarRecibos/BuscarRecibos"));
+const PagoDeFactura = lazy(() => import("./app/pages/Pagos/PagoDeFactura/PagoDeFactura"));
 
 // WEBSITE
 const WebRoutes = lazy(() => import("./website/router"));
@@ -224,6 +225,7 @@ export default function RootRoutes() {
               {/* Liquidación */}
               <Route element={<RequireScope scope="recibo:leer" />}>
                 <Route path="buscar-recibos" element={<BuscarRecibos />} />
+                <Route path="pago-de-factura" element={<PagoDeFactura />} />
               </Route>
               <Route element={<RequireScope scope="pago:leer" />}>
                 <Route path="liquidation" element={<PagosList />} />

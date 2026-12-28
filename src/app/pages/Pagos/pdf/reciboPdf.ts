@@ -27,6 +27,9 @@ const subAjuste = (aj: AjusteItem): string | undefined => {
   return [aj.observacion || null, pct].filter(Boolean).join(" · ") || undefined;
 };
 
+/** Prestación de honorarios individuales o de sanatorio: el recibo la lista debajo de su obra social. */
+export type PrestacionRecibo = { paciente: string | null; codigo: string | null; fecha: string | null; importe: number };
+
 export type LiquidacionDetalle = {
   obra_social: string;
   periodo: string;
@@ -35,6 +38,7 @@ export type LiquidacionDetalle = {
   total_bruto: number;
   debitos: { total: number; detalle: AjusteItem[] };
   creditos: { total: number; detalle: AjusteItem[] };
+  hi_sanatorio?: PrestacionRecibo[]; // recibos anteriores no lo traen
 };
 
 export type DeduccionItem = {
@@ -60,6 +64,7 @@ export type AdelantoRecibo = {
   total_honorarios: number;
   total_gastos: number;
   total: number;
+  hi_sanatorio?: PrestacionRecibo[];
 };
 
 export type CompensacionRecibo = { compensacion_id: number; leyenda: string; importe: number };
@@ -112,13 +117,27 @@ const periodoLargo = (p: string | null | undefined) => {
   return m ? `${mesLabel(Number(m[1]))} ${m[2]}` : (p ?? "—");
 };
 
-type TotalesOS = { nombre: string; periodo: string | null; h: number; g: number; b: number; d: number; c: number };
+type TotalesOS = { nombre: string; periodo: string | null; h: number; g: number; b: number; d: number; c: number; prest: PrestacionRecibo[] };
 
 /** «11/2026» → 202611, para ordenar los períodos de una misma obra social; sin período va al final. */
 const claveFecha = (p: string | null) => {
   const m = /^(\d{1,2})\/(\d{4})$/.exec(p ?? "");
   return m ? Number(m[2]) * 100 + Number(m[1]) : 999999;
 };
+
+/** Las prestaciones de una obra social, por paciente y fecha; el importe va en la columna «Bruto», que ya lo suma. */
+function filasDePrestaciones(t: TotalesOS): Fila[] {
+  const orden = [...t.prest].sort((a, b) =>
+    (a.paciente ?? "").localeCompare(b.paciente ?? "", "es") || (a.fecha ?? "").localeCompare(b.fecha ?? ""));
+  return orden.map((p, i) => ({
+    texto: p.paciente?.trim() || "—",
+    nota: [p.codigo ? `Cód. ${p.codigo}` : null, p.fecha ? fechaDMA(p.fecha) : null].filter(Boolean).join(" · "),
+    importe: importe(p.importe),
+    colImporte: 4,
+    de: `${t.nombre} · ${t.periodo ?? "—"}`,
+    ultima: i === orden.length - 1,
+  }));
+}
 
 export async function generarReciboPdf(
   recibo: ReciboParaPdf,
@@ -153,17 +172,19 @@ export async function generarReciboPdf(
     const porOS = new Map<string, TotalesOS>();
     const os = (nombre: string, periodo: string | null | undefined) => {
       const k = `${nombre || "—"}|${periodo ?? ""}`;
-      if (!porOS.has(k)) porOS.set(k, { nombre: nombre || "—", periodo: periodo || null, h: 0, g: 0, b: 0, d: 0, c: 0 });
+      if (!porOS.has(k)) porOS.set(k, { nombre: nombre || "—", periodo: periodo || null, h: 0, g: 0, b: 0, d: 0, c: 0, prest: [] });
       return porOS.get(k)!;
     };
     for (const liq of Object.values(detalle.liquidaciones)) {
       const t = os(liq.obra_social, liq.periodo);
       t.h += liq.total_honorarios; t.g += liq.total_gastos; t.b += liq.total_bruto;
       t.d += liq.debitos.total; t.c += liq.creditos.total;
+      t.prest.push(...(liq.hi_sanatorio ?? []));
     }
     for (const a of detalle.adelantos?.detalle ?? []) {
       const t = os(a.obra_social, a.periodo);
       t.h += a.total_honorarios; t.g += a.total_gastos; t.b += a.total;
+      t.prest.push(...(a.hi_sanatorio ?? []));
     }
     for (const aj of detalle.otros_ajustes?.detalle ?? []) {
       const t = os(aj.obra_social, aj.periodo);
@@ -172,7 +193,11 @@ export async function generarReciboPdf(
     if (porOS.size > 0) {
       const filas: Fila[] = [...porOS.values()]
         .sort((a, b) => a.nombre.localeCompare(b.nombre, "es") || claveFecha(a.periodo) - claveFecha(b.periodo))
-        .map((t) => [t.nombre, t.periodo ?? "—", importe(t.h), importe(t.g), importe(t.b), t.d ? conSigno(-t.d) : "", t.c ? conSigno(t.c) : ""]);
+        .flatMap((t): Fila[] => [
+          [t.nombre, t.periodo ?? "—", importe(t.h), importe(t.g), importe(t.b), t.d ? conSigno(-t.d) : "", t.c ? conSigno(t.c) : ""],
+          ...filasDePrestaciones(t),
+        ]);
+      const hayPrestaciones = [...porOS.values()].some((t) => t.prest.length > 0);
       const suma = [...porOS.values()].reduce(
         (s, t) => ({ h: s.h + t.h, g: s.g + t.g, b: s.b + t.b, d: s.d + t.d, c: s.c + t.c }),
         { h: 0, g: 0, b: 0, d: 0, c: 0 },
@@ -181,7 +206,10 @@ export async function generarReciboPdf(
         total: true,
         celdas: [{ t: "Total", cols: 2 }, importe(suma.h), importe(suma.g), importe(suma.b), suma.d ? conSigno(-suma.d) : "", suma.c ? conSigno(suma.c) : ""],
       });
-      pdf.seccion("Detalle por obra social");
+      pdf.seccion(
+        "Detalle por obra social",
+        hayPrestaciones ? "Honorarios individuales y sanatorio, ya incluidos en el bruto. Consultas y prácticas no se detallan." : undefined,
+      );
       pdf.tabla(
         [
           { titulo: "Obra social", ancho: 31 },

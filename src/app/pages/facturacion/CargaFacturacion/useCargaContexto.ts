@@ -77,6 +77,19 @@ export function useCargaContexto() {
     codObraEfectivo ?? (isEdit ? modos.editMeta?.cod_obra_social : null),
   );
 
+  // IOSCOR: igual que arriba, en edición vale la O.S. guardada si la del formulario está vacía.
+  const esCodigoIoscor = (cod: string | null | undefined) =>
+    !!cod && !!catalogos?.codigosIoscor.includes(Number(cod));
+  const esIoscor = esCodigoIoscor(
+    codObraEfectivo ?? (isEdit ? modos.editMeta?.cod_obra_social : null),
+  );
+  // Editando una prestación que ya era de IOSCOR, lo guardado en los campos ocultos no se toca.
+  const conservaGuardado = isEdit && esIoscor && esCodigoIoscor(modos.editMeta?.cod_obra_social);
+  const coseguroSugerido = (valor: string | null | undefined) => {
+    if (!esIoscor) return valor ?? "0";
+    return conservaGuardado ? (modos.guardado?.coseguro ?? "0") : "0";
+  };
+
   // Editar una prestación que ya está en una complementaria: mismo criterio que cargar en una (OS y período fijos, sin el campo período).
   const edicionComplemento = isEdit && (modos.editMeta?.version ?? 1) > 1;
 
@@ -113,6 +126,9 @@ export function useCargaContexto() {
     gastosSugeridos,
     codObraEfectivo,
     pideFechaPrescripcion,
+    esIoscor,
+    conservaGuardado,
+    coseguroSugerido,
   };
 }
 

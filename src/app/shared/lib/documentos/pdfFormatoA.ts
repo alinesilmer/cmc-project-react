@@ -29,6 +29,11 @@ const interlineado = (pt: number) => pt * PT * 1.15;
 const PAD_X = 1.6;
 const PAD_Y = 1.1;
 const PAD_TOTAL = 1.8;
+/** Renglones de desglose (ver `Desglose`): letra, padding, sangría y lugar reservado para la nota, en mm. */
+const FS_DESGLOSE = 7;
+const PAD_DESGLOSE = 0.7;
+const SANGRIA = 4.5;
+const ANCHO_NOTA = 36;
 
 export const importe = (n: number | string | null | undefined) => formatoImporte.format(Number(n ?? 0));
 /** «+1.234,00» o «-1.234,00». */
@@ -51,7 +56,14 @@ export type Columna = {
 
 /** Una celda: texto, o texto con una segunda línea gris (`sub`), o que ocupa varias columnas. */
 export type Celda = string | { t: string; sub?: string; cols?: number };
-export type Fila = Celda[] | { celdas: Celda[]; total?: boolean };
+/**
+ * Renglón chico que abre en partes la fila de arriba: `texto` con sangría, `nota` en gris y un importe en la columna
+ * `colImporte`. `de` dice de qué fila es (se repite si el desglose se corta entre hojas) y `ultima` lo cierra.
+ */
+export type Desglose = { texto: string; nota: string; importe: string; colImporte: number; de: string; ultima?: boolean };
+export type Fila = Celda[] | { celdas: Celda[]; total?: boolean } | Desglose;
+
+const esDesglose = (f: Fila | undefined): f is Desglose => !!f && !Array.isArray(f) && "colImporte" in f;
 
 type Extra = { principal?: string[]; secundaria?: string[]; fs?: number; fsSub?: number; padX?: number };
 
@@ -300,7 +312,10 @@ export class PdfFormatoA {
     const anchos = this.anchos(cols);
     const totales = new Set<number>();
 
+    let ultimaFila = -1;
+    let hojaEncabezado = doc.getCurrentPageInfo().pageNumber;
     const body: CellDef[][] = filas.map((f, idx) => {
+      if (esDesglose(f)) return this.celdasDesglose(f, anchos, padX);
       const celdas = Array.isArray(f) ? f : f.celdas;
       const esTotal = !Array.isArray(f) && !!f.total;
       if (esTotal) totales.add(idx);
@@ -362,9 +377,60 @@ export class PdfFormatoA {
       ),
       showHead: "everyPage",
       rowPageBreak: "avoid",
-      didDrawCell: (h: CellHookData) => this.dibujarCelda(h, totales),
+      didDrawCell: (h: CellHookData) => {
+        if (h.section === "head" && h.column.index === 0) {
+          // Desglose cortado entre hojas: arriba del encabezado repetido se aclara de qué fila es lo que sigue.
+          const hoja = doc.getCurrentPageInfo().pageNumber;
+          const sigue = filas[ultimaFila + 1];
+          if (hoja !== hojaEncabezado && esDesglose(sigue)) {
+            doc.setFont("helvetica", "normal"); doc.setFontSize(FS_DESGLOSE); doc.setTextColor(...GRIS);
+            doc.text(`Sigue el detalle de ${sigue.de}`, h.cell.x + padX, h.cell.y - 1);
+          }
+          hojaEncabezado = hoja;
+        }
+        if (h.section === "body") {
+          ultimaFila = h.row.index;
+          const f = filas[h.row.index];
+          if (esDesglose(f)) { this.dibujarDesglose(h, f); return; }
+        }
+        this.dibujarCelda(h, totales);
+      },
     });
     this.y = finDeTabla(doc) + 1;
+  }
+
+  private celdasDesglose(f: Desglose, anchos: number[], padX: number): CellDef[] {
+    const { doc } = this;
+    const ancho = anchos.slice(0, f.colImporte).reduce((s, a) => s + a, 0);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(FS_DESGLOSE);
+    const lineas = doc.splitTextToSize(f.texto, ancho - SANGRIA - ANCHO_NOTA - 2) as string[];
+    const styles = { fontSize: FS_DESGLOSE, cellPadding: { top: PAD_DESGLOSE, bottom: PAD_DESGLOSE, left: padX, right: padX } };
+    // El texto y la nota se dibujan después de la tabla: la celda sólo les reserva el alto.
+    const izquierda: CellDef & { lineas: string[] } = {
+      content: "",
+      colSpan: f.colImporte,
+      lineas,
+      styles: { ...styles, minCellHeight: PAD_DESGLOSE * 2 + lineas.length * interlineado(FS_DESGLOSE) },
+    };
+    return [
+      izquierda,
+      { content: f.importe, styles: { ...styles, halign: "right", textColor: GRIS_OSCURO } },
+      ...anchos.slice(f.colImporte + 1).map((): CellDef => ({ content: "", styles })),
+    ];
+  }
+
+  private dibujarDesglose(h: CellHookData, f: Desglose) {
+    const { doc } = h;
+    const { x, y, width, height } = h.cell;
+    if (f.ultima) {
+      doc.setDrawColor(...REGLA); doc.setLineWidth(0.15);
+      doc.line(x, y + height, x + width, y + height);
+    }
+    if (h.column.index !== 0) return;
+    doc.setFont("helvetica", "normal"); doc.setFontSize(FS_DESGLOSE); doc.setTextColor(...GRIS_OSCURO);
+    doc.text((h.cell.raw as unknown as { lineas: string[] }).lineas, x + SANGRIA, y + PAD_DESGLOSE, { baseline: "top" });
+    doc.setTextColor(...GRIS);
+    doc.text(f.nota, x + width - ANCHO_NOTA, y + PAD_DESGLOSE, { baseline: "top" });
   }
 
   private dibujarCelda(h: CellHookData, totales: Set<number>) {

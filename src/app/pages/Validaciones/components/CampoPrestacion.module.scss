@@ -183,6 +183,38 @@
   background: rgba($danger-red, 0.08);
 }
 
+.variantes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-2;
+}
+
+.variante {
+  margin: 0;
+  font-size: $font-size-base;
+  color: $gray-500;
+}
+
+// La pregunta en su renglón y los botones juntos debajo.
+.variantes > .variante {
+  flex-basis: 100%;
+}
+
+.opcionVariante {
+  min-height: 2.75rem;
+  padding: $spacing-2 $spacing-4;
+  font-weight: $font-weight-semibold;
+  border: 2px solid $gray-100;
+  border-radius: 8px;
+  background: $gray-50;
+}
+
+.opcionElegida {
+  border-color: var(--os-color, currentColor);
+  color: var(--os-color, currentColor);
+}
+
 
 @keyframes campo-gira {
   to {

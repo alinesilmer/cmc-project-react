@@ -38,5 +38,9 @@ const OBRAS_CON_FECHA_PRESCRIPCION = new Set([426, 271]);
 export const usaFechaPrescripcion = (codObra: string | number | null | undefined): boolean =>
   OBRAS_CON_FECHA_PRESCRIPCION.has(Number(codObra));
 
+/** IOSCOR: esta O.S. y las que la tienen como principal. En ellas la carga no pide clínica, autorización,
+ *  coseguro ni tipo de cálculo, y los ayudantes se cargan aparte. */
+export const OBRA_SOCIAL_IOSCOR = 304;
+
 export const FACTURACION_ULTIMA_OS_KEY = "facturacion:ultimaOS";
 export const FACTURACION_AUTORIZACION_POR_INTEGRANTE_KEY = "facturacion:autorizacionPorIntegrante";

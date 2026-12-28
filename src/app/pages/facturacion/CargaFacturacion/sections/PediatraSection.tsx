@@ -41,11 +41,13 @@ interface Props {
   error?: string;
   medicosPrecargados?: MedicoOption[];
   porIntegrante?: boolean;
+  /** Sin elección de tipo de cálculo ni mención del coseguro. */
+  esIoscor?: boolean;
 }
 
 const PediatraSection: React.FC<Props> = ({
   linea, onChange, onQuitar, precioPediatra, precioPediatraLoading, codMedicoMain,
-  codsEquipo, disabled, error, medicosPrecargados, porIntegrante,
+  codsEquipo, disabled, error, medicosPrecargados, porIntegrante, esIoscor,
 }) => {
   const update = (patch: Partial<PediatraLinea>) => onChange({ ...linea, ...patch });
 
@@ -127,7 +129,7 @@ const PediatraSection: React.FC<Props> = ({
           </div>
         )}
 
-        <div className={comun.filterField}>
+        {!esIoscor && <div className={comun.filterField}>
           <label className={comun.filterLabel}>Tipo de cálculo</label>
           <div className={comun.radioRow}>
             {([["A", "Automático"], ["M", "Manual"]] as const).map(([v, label]) => (
@@ -144,7 +146,7 @@ const PediatraSection: React.FC<Props> = ({
               </label>
             ))}
           </div>
-        </div>
+        </div>}
 
         <div className={comun.fieldsRow}>
           <div className={comun.filterField}>
@@ -175,9 +177,9 @@ const PediatraSection: React.FC<Props> = ({
           <strong>{formatMoney(precioPediatraLoading ? 0 : monto)}</strong>
         </div>
 
-        <p className={comun.mutedText} style={{ fontSize: "0.72rem" }}>
+        {!esIoscor && <p className={comun.mutedText} style={{ fontSize: "0.72rem" }}>
           Coseguro de esta fila: {formatMoney(0)} — siempre lo cubre el cirujano.
-        </p>
+        </p>}
       </div>
     </div>
   );

@@ -21,7 +21,7 @@ import BotonPlano from "@/app/components/ui/BotonPlano/BotonPlano";
 
 const CargaFacturacion: React.FC = () => {
   const ctx = useCargaFacturacion();
-  const { navigate, capa, isEdit, isComplemento, edicionComplemento, isReplicando, loadingReplicar, errorPrecarga, medicosPrecargados, obrasSocialesPrecargadas, clinicasPrecargadas, loadingComplemento, complementoError, loadingEdit, errorEdicion, editHidratado, codMedico, mantener, setMantener, guardando, duplicado, setDuplicado, formRef, refreshKey, volverA, doGuardar, centrarCampoEnfocado, marcarPuntero, handleFormKeyDown, medicoTabla, codObraTabla, periodoTabla } = ctx;
+  const { navigate, capa, isEdit, isComplemento, edicionComplemento, isReplicando, loadingReplicar, errorPrecarga, medicosPrecargados, obrasSocialesPrecargadas, clinicasPrecargadas, loadingComplemento, complementoError, loadingEdit, errorEdicion, editHidratado, codMedico, mantener, setMantener, guardando, duplicado, setDuplicado, formRef, refreshKey, volverA, doGuardar, centrarCampoEnfocado, marcarPuntero, handleFormKeyDown, medicoTabla, codObraTabla, periodoTabla, esIoscor, payeeEsOrganizacion } = ctx;
 
 
   // Antes que cualquier otro gate: sin médicos y obras sociales precargados no hay formulario que mostrar.
@@ -193,6 +193,9 @@ const CargaFacturacion: React.FC = () => {
               }
               showFecha={!isComplemento}
               showObraSocial={!isComplemento}
+              // Con una clínica como Nº de socio, «Mantener clínica» también mantiene ese Nº.
+              showClinica={!esIoscor || payeeEsOrganizacion}
+              showAutorizacion={!esIoscor}
             />
           </div>
         )}

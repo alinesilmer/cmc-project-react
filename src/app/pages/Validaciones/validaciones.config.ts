@@ -1,6 +1,6 @@
 // Catálogo de obras sociales del validador.
 
-import { consultarAfiliadoNobis } from "./validaciones.api";
+import { consultarAfiliadoMedicus, consultarAfiliadoNobis } from "./validaciones.api";
 import type {
   CampoConfig,
   ConsultaEnVivoResultado,
@@ -11,7 +11,7 @@ import logoBoreal from "../../assets/obras-sociales/boreal.png";
 import logoIoscor from "../../assets/obras-sociales/ioscor.jpg";
 import logoIosfa from "../../assets/obras-sociales/iosfa.jpg";
 import logoIssunne from "../../assets/obras-sociales/issunne.png";
-// import logoMedicus from "../../assets/obras-sociales/medicus.png";
+import logoMedicus from "../../assets/obras-sociales/medicus.png";
 import logoMedife from "../../assets/obras-sociales/medife.jpg";
 import logoNobis from "../../assets/obras-sociales/nobis.png";
 import logoOmint from "../../assets/obras-sociales/omint.png";
@@ -53,6 +53,19 @@ async function consultarAfiliadoNobisEnVivo(
   if (r.nombre) partes.push(r.nombre);
   if (r.estado) partes.push(`(${r.estado})`);
   return { ok: r.activo, texto: partes.join(" ") };
+}
+
+/** Elegibilidad de Medicus: además de avisar si está activo, dice a cuál de las dos Medicus se carga. No bloquea nada. */
+async function consultarAfiliadoMedicusEnVivo(
+  valor: string
+): Promise<ConsultaEnVivoResultado> {
+  const r = await consultarAfiliadoMedicus(valor);
+  if (!r.consultado) return { ok: false, texto: r.estado || "No se pudo consultar a Medicus." };
+  const partes = [r.activo ? "Afiliado ACTIVO." : "Afiliado NO activo."];
+  if (r.nombre) partes.push(r.nombre);
+  if (r.plan) partes.push(`· Plan ${r.plan}`);
+  if (!r.activo && r.estado) partes.push(`(${r.estado})`);
+  return { ok: r.activo, texto: partes.join(" "), obraSocial: r.obra_social };
 }
 
 // ─── Catálogo ─────────────────────────────────────────────────────────────────
@@ -270,7 +283,41 @@ export const OBRAS_SOCIALES: ObraSocialConfig[] = [
     ],
   },
 
-  // Medicus oculta hasta que la carga esté conectada en el backend (la 373 todavía responde 422).
+  {
+    slug: "medicus",
+    nombre: "Medicus",
+    // Dos obras sociales en una tarjeta: 373 (Medicus) y 372 (Medicus Fuerzas de Seguridad).
+    codigo: 373,
+    otrosCodigos: [372],
+    variantes: [
+      { codigo: 373, nombre: "Medicus" },
+      { codigo: 372, nombre: "Medicus Fuerzas de Seguridad" },
+    ],
+    muestraCoseguro: true,
+    muestraDetalle: true,
+    modo: "integrada",
+    estado: "operativa",
+    validacion: "online",
+    protocolo: "REST · HL7 v2.4 (Traditum)",
+    color: "#004b8d",
+    logo: logoMedicus,
+    cargaImplementada: true,
+    descripcion:
+      "Autorización en línea contra Medicus a través de Traditum, para Medicus y Medicus Fuerzas de Seguridad.",
+    campos: [
+      {
+        name: "nroAfiliado",
+        label: "Número de afiliado",
+        tipo: "numerico",
+        required: true,
+        maxLength: 13,
+        placeholder: "Número de credencial",
+        hint: "La credencial completa, sin guiones ni espacios",
+        consultaEnVivo: { minLength: 6, consultar: consultarAfiliadoMedicusEnVivo },
+      },
+      campoCodigo,
+    ],
+  },
 
   // ── Portales externos ──────────────────────────────────────────────────────
   // Estas obras sociales no se validan desde el panel: en `menu.php` el enlace sale del sitio del Colegio hacia el portal de la obra social.

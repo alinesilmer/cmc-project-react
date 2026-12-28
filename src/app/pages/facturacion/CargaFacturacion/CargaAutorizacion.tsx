@@ -6,7 +6,16 @@ import { versionLabel } from "../types";
 import type { CargaCtx } from "./useCargaFacturacion";
 
 export default function CargaAutorizacion({ ctx }: { ctx: CargaCtx }) {
-  const { autorizacion, setAutorizacion, autorizacionPorIntegrante, setAutorizacionPorIntegrante, precio, autorizacionesExistentes, formDisabled, admiteAyudante } = ctx;
+  const { autorizacion, setAutorizacion, autorizacionPorIntegrante, setAutorizacionPorIntegrante, precio, autorizacionesExistentes, formDisabled, admiteAyudante, esIoscor } = ctx;
+  const avisoSinPrecio = precio?.sin_precio && (
+    <div className={comun.warningBox} style={{ textAlign: "left", display: "flex", alignItems: "center", gap: 8 }}>
+      <AlertTriangle size={14} style={{ flexShrink: 0 }} />
+      Este código está dado de alta en la obra social pero todavía no tiene precio: se
+      carga en $0 y queda «sin valorizar» hasta que se cargue el precio.
+    </div>
+  );
+  // IOSCOR no lleva autorización; el aviso de código sin precio se mantiene.
+  if (esIoscor) return avisoSinPrecio ? <div className={comun.section}>{avisoSinPrecio}</div> : null;
   return (
     <>
       {/* 6b. Autorización */}
@@ -45,13 +54,7 @@ export default function CargaAutorizacion({ ctx }: { ctx: CargaCtx }) {
             </div>
           )}
         </div>
-        {precio?.sin_precio && (
-          <div className={comun.warningBox} style={{ textAlign: "left", display: "flex", alignItems: "center", gap: 8 }}>
-            <AlertTriangle size={14} style={{ flexShrink: 0 }} />
-            Este código está dado de alta en la obra social pero todavía no tiene precio: se
-            carga en $0 y queda «sin valorizar» hasta que se cargue el precio.
-          </div>
-        )}
+        {avisoSinPrecio}
         {precio?.requiere_autorizacion && (
           <div className={comun.warningBox} style={{ textAlign: "left", display: "flex", alignItems: "center", gap: 8 }}>
             <AlertTriangle size={14} style={{ flexShrink: 0 }} />

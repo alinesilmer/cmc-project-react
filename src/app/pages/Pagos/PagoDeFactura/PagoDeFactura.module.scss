@@ -1,0 +1,68 @@
+@use "@/app/styles/all.scss" as *;
+
+// Lo propio de la pantalla; la página, los estados, los montos y las cajas salen de Liquidacion.module.scss.
+
+.periodo {
+  flex: 0 1 12rem;
+}
+
+.respuesta {
+  flex: 1 1 20rem;
+
+  h2 {
+    margin: $spacing-2 0 $spacing-1;
+    font-family: $fuente-titulos;
+    font-size: $font-size-xl;
+    color: $franja-azul;
+  }
+
+  p {
+    margin: 0;
+    color: $gray-600;
+  }
+}
+
+.notas {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// La cabecera y las celdas de `Tabla` van a la izquierda: los importes piden `!important`.
+.der {
+  text-align: right !important;
+}
+
+.sub {
+  display: block;
+  font-size: $font-size-sm;
+  color: $gray-500;
+}
+
+.acciones {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+}
+
+.total th,
+.total td {
+  padding: $spacing-4 $spacing-5;
+  border-top: 2px solid $gray-300;
+  font-weight: $font-weight-bold;
+  text-align: left;
+}
+
+.vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $spacing-3;
+
+  p {
+    margin: 0;
+  }
+}

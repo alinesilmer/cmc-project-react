@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
-import { fetchClinicasTodas, fetchMedicosTodos, fetchObrasSocialesTodas } from "../api";
+import { fetchClinicasTodas, fetchCodigosDeFamilia, fetchMedicosTodos, fetchObrasSocialesTodas } from "../api";
+import { OBRA_SOCIAL_IOSCOR } from "../constants";
 import { dedupePorId } from "../components/localSearch";
 import type { ClinicaOption, MedicoOption, ObraSocialOption } from "../types";
 
@@ -13,6 +14,8 @@ export interface CatalogosCarga {
   medicos: MedicoOption[];
   obrasSociales: ObraSocialOption[];
   clinicas: ClinicaOption[];
+  /** La O.S. de IOSCOR y sus derivadas. */
+  codigosIoscor: number[];
 }
 
 interface Estado {
@@ -86,10 +89,11 @@ function refrescarCatalogos(): Promise<void> {
   if (enCurso) return enCurso;
   enCurso = (async () => {
     try {
-      const [medicos, obrasSociales, clinicas] = await Promise.all([
+      const [medicos, obrasSociales, clinicas, codigosIoscor] = await Promise.all([
         fetchMedicosTodos(),
         fetchObrasSocialesTodas(),
         fetchClinicasTodas(),
+        fetchCodigosDeFamilia(OBRA_SOCIAL_IOSCOR),
       ]);
       // `listado_medico` tiene NRO_SOCIO duplicado en algunas filas (mismo médico
       // cargado dos veces — dato legacy, no un caso de negocio real). Sin dedupar,
@@ -99,6 +103,7 @@ function refrescarCatalogos(): Promise<void> {
         medicos: dedupePorId(medicos, (m) => m.cod),
         obrasSociales: dedupePorId(obrasSociales, (o) => o.nro_obra_social),
         clinicas: dedupePorId(clinicas, (c) => c.cod),
+        codigosIoscor,
       };
       actualizadoEn = Date.now();
       emitir({ catalogos, error: false });
@@ -122,7 +127,8 @@ export function cargarCatalogos(): void {
     leidoDeDisco = true;
     void leerDisco().then((guardados) => {
       // Si la red ganó la carrera, la copia del disco ya está vieja.
-      if (guardados && !estado.catalogos) emitir({ catalogos: guardados, error: false });
+      // Una copia de antes de que se guardaran los códigos de IOSCOR no sirve.
+      if (guardados?.codigosIoscor && !estado.catalogos) emitir({ catalogos: guardados, error: false });
     });
   }
   if (estado.error) emitir({ ...estado, error: false });

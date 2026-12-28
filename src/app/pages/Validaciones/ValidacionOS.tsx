@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -12,7 +12,7 @@ import {
 
 import { useAuth } from "../../auth/useAuth";
 import { isMedico } from "../../auth/roles";
-import { mensajeDeError } from "@/app/shared/lib/httpErrors";
+import { comoErrorApi, mensajeDeError } from "@/app/shared/lib/httpErrors";
 import ActionModal from "@/app/components/ui/ActionModal/ActionModal";
 import DocumentosModal from "@/app/components/ui/DocumentosModal/DocumentosModal";
 import type { DocumentoItem } from "@/app/components/ui/DocumentosUploader/DocumentosUploader";
@@ -28,6 +28,7 @@ import PrestacionForm from "./components/PrestacionForm";
 import ResultadoCarga from "./components/ResultadoCarga";
 import { getObraSocial } from "./validaciones.config";
 import { motivoResumido } from "./motivoValidacion";
+import { unirPeriodos } from "./utiles";
 import {
   agregarDocumentos,
   cargarPrestacion,
@@ -67,9 +68,12 @@ export default function ValidacionOS() {
   const faltaElegirSocio = !esMedico && nroSocioElegido == null;
 
   const [tab, setTab] = useState<TabId>("carga");
-  const [mes, setMes] = useState(() => new Date().getMonth() + 1);
-  const [anio, setAnio] = useState(() => new Date().getFullYear());
-  // `mes`/`anio` arrancan en el mes calendario solo porque hace falta un valor inicial sincrónico .
+  // Período abierto de cada obra social de la tarjeta (una, salvo que tenga `variantes`).
+  const [punteros, setPunteros] = useState<Record<number, { mes: number; anio: number }>>({});
+  // Contra cuál de las `variantes` se está cargando.
+  const [obraForm, setObraForm] = useState<number | null>(null);
+  // Sin puntero se usa el mes calendario: hace falta un valor inicial sincrónico.
+  const hoy = useMemo(() => ({ mes: new Date().getMonth() + 1, anio: new Date().getFullYear() }), []);
   const [periodoListo, setPeriodoListo] = useState(false);
 
   const [prestaciones, setPrestaciones] = useState<Prestacion[]>([]);
@@ -97,7 +101,23 @@ export default function ValidacionOS() {
   const refrescoSeq = useRef(0);
   const detalleSeq = useRef(0);
 
-  const codigoOS = os?.codigo ?? null;
+  // Los NRO_OBRASOCIAL de la tarjeta: los listados juntan lo de todos.
+  const codigos = useMemo(
+    () => os?.variantes?.map((v) => v.codigo) ?? (os?.codigo != null ? [os.codigo] : []),
+    [os],
+  );
+  const codigoActivo = obraForm ?? os?.codigo ?? null;
+  const { mes, anio } = (codigoActivo != null && punteros[codigoActivo]) || hoy;
+
+  const traerPrestaciones = useCallback(
+    async (periodoDe: (codigo: number) => { mes: number; anio: number }, socio?: number) => {
+      const listas = await Promise.all(
+        codigos.map((c) => getPrestaciones(c, periodoDe(c).mes, periodoDe(c).anio, socio)),
+      );
+      return listas.flat().sort((a, b) => Number(b.id) - Number(a.id));
+    },
+    [codigos],
+  );
 
   // Lo que se ve en pantalla pertenece a un socio y a una obra social: al cambiar cualquiera de los dos.
   const limpiarContexto = useCallback(() => {
@@ -110,7 +130,7 @@ export default function ValidacionOS() {
 
   // ─── Carga de datos ────────────────────────────────────────────────────────
   const refrescar = useCallback(async () => {
-    if (codigoOS == null) return;
+    if (codigos.length === 0) return;
     const seq = ++refrescoSeq.current;
     // Personal del Colegio sin socio elegido todavía: no hay de quién traer nada (ver faltaElegirSocio).
     if (faltaElegirSocio) {
@@ -125,12 +145,12 @@ export default function ValidacionOS() {
     setErrorCarga(null);
     try {
       const [lista, periodosOS] = await Promise.all([
-        getPrestaciones(codigoOS, mes, anio, nroSocioElegido),
-        getPeriodos(codigoOS, nroSocioElegido),
+        traerPrestaciones((c) => punteros[c] ?? hoy, nroSocioElegido),
+        Promise.all(codigos.map((c) => getPeriodos(c, nroSocioElegido))),
       ]);
       if (seq !== refrescoSeq.current) return;
       setPrestaciones(lista);
-      setPeriodos(periodosOS);
+      setPeriodos(unirPeriodos(periodosOS));
     } catch {
       if (seq === refrescoSeq.current) {
         setErrorCarga("No pudimos traer las prestaciones. Reintentá en unos segundos.");
@@ -138,7 +158,7 @@ export default function ValidacionOS() {
     } finally {
       if (seq === refrescoSeq.current) setCargandoPeriodos(false);
     }
-  }, [codigoOS, mes, anio, faltaElegirSocio, nroSocioElegido, periodoListo]);
+  }, [codigos, punteros, hoy, traerPrestaciones, faltaElegirSocio, nroSocioElegido, periodoListo]);
 
   useEffect(() => {
     void refrescar();
@@ -147,14 +167,14 @@ export default function ValidacionOS() {
   // Trae las prestaciones de un período puntual del listado (no ata al período abierto): así "Ver detalle" no mueve la barra de arriba.
   const abrirDetalle = useCallback(
     async (p: Periodo) => {
-      if (codigoOS == null) return;
+      if (codigos.length === 0) return;
       const seq = ++detalleSeq.current;
       setVerDetalle(p);
       // Fuera la lista del detalle anterior: si esta consulta falla, quedaba bajo el título de este período.
       setPrestacionesDetalle([]);
       setCargandoDetalle(true);
       try {
-        const lista = await getPrestaciones(codigoOS, p.mes, p.anio, nroSocioElegido);
+        const lista = await traerPrestaciones(() => p, nroSocioElegido);
         if (seq !== detalleSeq.current) return;
         setPrestacionesDetalle(lista);
       } catch {
@@ -166,48 +186,48 @@ export default function ValidacionOS() {
         if (seq === detalleSeq.current) setCargandoDetalle(false);
       }
     },
-    [codigoOS, nroSocioElegido],
+    [codigos, traerPrestaciones, nroSocioElegido],
   );
 
   // Después de eliminar/adjuntar sobre el detalle abierto, refresca esa misma lista — `refrescar()` sólo trae la del período abierto, que puede ser otro.
   const refrescarDetalle = useCallback(async () => {
-    if (!verDetalle || codigoOS == null) return;
+    if (!verDetalle || codigos.length === 0) return;
     const seq = ++detalleSeq.current;
     try {
-      const lista = await getPrestaciones(codigoOS, verDetalle.mes, verDetalle.anio, nroSocioElegido);
+      const lista = await traerPrestaciones(() => verDetalle, nroSocioElegido);
       if (seq !== detalleSeq.current) return;
       setPrestacionesDetalle(lista);
     } catch {
       if (seq !== detalleSeq.current) return;
       setErrorCarga("No pudimos actualizar el listado. Reintentá en unos segundos.");
     }
-  }, [verDetalle, codigoOS, nroSocioElegido]);
+  }, [verDetalle, codigos, traerPrestaciones, nroSocioElegido]);
 
   // El período abierto lo define el Colegio (puntero `periodo_medico_actual`), no el calendario: arrancamos parados ahí y no en el mes de hoy.
   useEffect(() => {
-    if (codigoOS == null) return;
+    if (codigos.length === 0) return;
     let cancelado = false;
     // Al cambiar de obra social (sin remount: mismo componente, otro `slug` de ruta) hay que volver a mostrar "Cargando…" — si no.
     setPeriodoListo(false);
     setPrestaciones([]);
     setPeriodos([]);
+    setPunteros({});
+    setObraForm(null);
     limpiarContexto();
-    getPeriodoActual(codigoOS)
-      .then(({ mes: m, anio: a }) => {
-        if (cancelado) return;
-        setMes(m);
-        setAnio(a);
-      })
-      .catch(() => {
-        /* sin puntero configurado seguimos con el mes calendario */
-      })
-      .finally(() => {
-        if (!cancelado) setPeriodoListo(true);
+    void Promise.allSettled(codigos.map((c) => getPeriodoActual(c))).then((respuestas) => {
+      if (cancelado) return;
+      // La que falle queda sin puntero y se sigue con el mes calendario.
+      const nuevos: Record<number, { mes: number; anio: number }> = {};
+      respuestas.forEach((r, i) => {
+        if (r.status === "fulfilled") nuevos[codigos[i]] = { mes: r.value.mes, anio: r.value.anio };
       });
+      setPunteros(nuevos);
+      setPeriodoListo(true);
+    });
     return () => {
       cancelado = true;
     };
-  }, [codigoOS, limpiarContexto]);
+  }, [codigos, limpiarContexto]);
 
   // Rutas inválidas o portales externos no tienen pantalla de carga propia.
   if (!os) return <Navigate to="/panel/validaciones" replace />;
@@ -215,8 +235,11 @@ export default function ValidacionOS() {
 
   // ─── Acciones ──────────────────────────────────────────────────────────────
 
-  const handleValidar = async (valores: PrestacionFormValues, documentos: File[]) => {
-    if (os.codigo == null) return;
+  const handleValidar = async (
+    valores: PrestacionFormValues,
+    documentos: File[],
+    obraSocial: number,
+  ) => {
     if (faltaElegirSocio) return; // el formulario ni se muestra en este caso
     setEnviando(true);
     setResultado(null);
@@ -226,7 +249,7 @@ export default function ValidacionOS() {
       const base = valores.nroAfiliado ?? valores.dni ?? "";
       const prestacion = await cargarPrestacion(
         {
-        obra_social: os.codigo,
+        obra_social: obraSocial,
         codigo: valores.codigo?.trim() ?? "",
         nombre_afiliado: valores.nombreAfiliado ?? "",
         // Las O.S. en línea reciben el número y el dígito por separado; las de carga manual lo guardan ya unido.
@@ -244,7 +267,11 @@ export default function ValidacionOS() {
       const rechazada = prestacion.estado === "rechazada" || prestacion.estado === "pendiente";
       setResultado({
         estado: rechazada ? "rechazada" : prestacion.estado,
-        mensaje: rechazada ? motivoResumido(prestacion.estadoDetalle) : "La prestación quedó cargada en el período.",
+        mensaje: rechazada
+          ? motivoResumido(prestacion.estadoDetalle)
+          : os.muestraDetalle && prestacion.estadoDetalle.includes(" · ")
+            ? `La prestación quedó cargada en el período. ${prestacion.estadoDetalle}`
+            : "La prestación quedó cargada en el período.",
         prestacion,
       });
       // Sólo se limpia cuando la prestación quedó cargada.
@@ -256,13 +283,18 @@ export default function ValidacionOS() {
     } catch (err) {
       // Regla única para el prestador: si no salió el cartel de autorizada, la prestación no se cargó.
       const porTimeout = esTimeoutDeRed(err);
+      // En Medicus un corte puede dejar la autorización hecha allá: no se invita a reintentar.
+      const dudosa = porTimeout && Boolean(os.variantes);
       if (porTimeout) await Promise.all([refrescar(), refrescarDetalle()]);
       setResultado({
         estado: "rechazada",
-        mensaje: porTimeout
+        mensaje: dudosa
+          ? `${os.nombre} no respondió a tiempo y no sabemos si la autorizó. Revisá el listado y consultá en el Colegio antes de reintentar.`
+          : porTimeout
           ? `${os.nombre} no respondió a tiempo, así que la prestación no se cargó. Reintentá en unos minutos.`
           : mensajeDeError(err, "No pudimos guardar la prestación. Intentá de nuevo."),
-        mostrarAyuda: !porTimeout,
+        // Los 502 de Medicus ya dicen qué hacer: no son un dato mal tipeado.
+        mostrarAyuda: !porTimeout && !(os.variantes && comoErrorApi(err).response?.status === 502),
       });
       resultadoRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     } finally {
@@ -392,6 +424,7 @@ export default function ValidacionOS() {
               enviando={enviando}
               onSubmit={handleValidar}
               nroSocio={nroSocioElegido}
+              onObraSocial={setObraForm}
               medico={
                 esMedico
                   ? undefined
@@ -403,11 +436,18 @@ export default function ValidacionOS() {
                 mes={mes}
                 anio={anio}
                 listo={periodoListo}
-                cantidad={faltaElegirSocio ? undefined : prestaciones.length}
+                cantidad={
+                  faltaElegirSocio
+                    ? undefined
+                    : prestaciones.filter((p) => {
+                        const abierto = punteros[p.obraSocial] ?? hoy;
+                        return abierto.mes === mes && abierto.anio === anio;
+                      }).length
+                }
               />
             </div>
             <div className={s.cargaPanel}>
-              <PanelObraSocial codigo={os.codigo} />
+              <PanelObraSocial codigo={codigoActivo} />
             </div>
           </div>
         </section>
@@ -433,7 +473,10 @@ export default function ValidacionOS() {
                 prestaciones={prestacionesDetalle}
                 cargando={cargandoDetalle}
                 permiteAdjuntarOrden={os.permiteAdjuntarOrden}
-                mostrarCoseguro={Boolean(os.campos?.some((c) => c.name === "coseguro"))}
+                mostrarCoseguro={Boolean(os.muestraCoseguro || os.campos?.some((c) => c.name === "coseguro"))}
+                nombreObra={
+                  os.variantes && ((n) => os.variantes?.find((v) => v.codigo === n)?.nombre)
+                }
                 onEliminar={setAEliminar}
                 onDocumentos={(p) => setDocsDe(p.id)}
                 soloLectura={Boolean(verDetalle.cerrado)}
