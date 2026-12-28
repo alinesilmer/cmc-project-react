@@ -1,0 +1,62 @@
+@use "@/website/styles/all.scss" as *;
+
+.fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  background: rgba($primary-blue-dark, 0.7);
+  backdrop-filter: blur(4px);
+}
+
+.ventana {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+// En escritorio la ✕ va al costado, así la tarjeta usa todo el alto.
+@media (min-width: 1024px) {
+  .ventana {
+    flex-direction: row-reverse;
+    align-items: flex-start;
+  }
+}
+
+// Proporción de la tarjeta (432×768); el interior se escala solo.
+.tarjeta {
+  width: min(432px, calc(100vw - 16px), calc((100dvh - 72px) * 0.5625));
+  aspect-ratio: 9 / 16;
+  border: 0;
+  border-radius: 10px;
+  box-shadow: 0 30px 80px rgba($tono-azul-900, 0.45);
+
+  // El sitio va al 90 % en escritorio (escala.css): se compensa para aprovechar el alto.
+  @media (min-width: 1024px) {
+    width: min(580px, calc(100dvh * 0.625 - 10px));
+  }
+}
+
+.cerrar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba($white, 0.2);
+  color: $white;
+  cursor: pointer;
+
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  &:hover {
+    background: rgba($white, 0.32);
+  }
+}
