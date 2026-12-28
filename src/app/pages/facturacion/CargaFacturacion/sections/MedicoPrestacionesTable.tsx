@@ -542,7 +542,7 @@ const MedicoPrestacionesTable: React.FC<Props> = ({ codMedico, medicoNombre, med
                       ) : <span className={styles.mutedText}>—</span>}
                     </td>
                     <td>{row.dni_paciente || <span className={styles.mutedText}>—</span>}</td>
-                    <td>{row.nombre_paciente || <span className={styles.mutedText}>—</span>}</td>
+                    <td>{row.nombre_paciente || row.dni_paciente || <span className={styles.mutedText}>—</span>}</td>
                     <td>
                       <div className={styles.cantidadCell}>
                         <span className={styles.cantidadMain}>Cant. {row.cantidad ?? "—"}</span>

@@ -4,8 +4,7 @@ import { User, Menu, X } from "lucide-react";
 import NavEscritorio from "./NavEscritorio";
 import NavMovil from "./NavMovil";
 import { useIrAlSistema } from "@/website/hooks/useIrAlSistema";
-import { CLASE_LOGO, LOGO_COLEGIO } from "@/app/features/navidad/temporada";
-import { Guirnalda } from "@/app/features/navidad/Decoraciones";
+import logo from "@/website/assets/images/logoCMC-web.png";
 import Button from "../Button/Button";
 import styles from "./Header.module.scss";
 
@@ -37,7 +36,7 @@ export default function Header() {
     <header className={`${styles.header} ${scrolleado ? styles.scrolleado : ""}`}>
       <div className={styles.contenedor}>
         <Link to="/" className={styles.marca} aria-label="Colegio Médico de Corrientes, inicio">
-          <img src={LOGO_COLEGIO} alt="" width={52} height={52} className={CLASE_LOGO} />
+          <img src={logo} alt="" width={52} height={52} />
           <span className={styles.nombre}>
             Colegio Médico
             <small>de Corrientes</small>
@@ -72,7 +71,6 @@ export default function Header() {
       </div>
 
       {menuAbierto && <NavMovil onCerrar={() => setMenuAbierto(false)} onIngresar={ingresar} />}
-      <Guirnalda />
     </header>
   );
 }

@@ -31,9 +31,8 @@ import {
   passesPerms,
   type TopEntry,
 } from "./navegacion";
-// El logo cambia solo según la época del año.
-import { LOGO_COLEGIO } from "@/app/features/navidad/temporada";
-import { Guirnalda } from "@/app/features/navidad/Decoraciones";
+// La versión de 26 KB (160×240): acá el logo se ve chico y la barra baja en todas las pantallas.
+import Logo from "@/website/assets/images/logoCMC-web.png";
 import BotonPlano from "@/app/components/ui/BotonPlano/BotonPlano";
 
 const MENU_CUENTA = "cuenta";
@@ -246,7 +245,7 @@ export default function Topbar() {
     >
       <div className={styles.inner}>
         <Link to={`${base}/dashboard`} className={styles.brand} aria-label="Inicio">
-          <img src={LOGO_COLEGIO} alt="" className={styles.logo} />
+          <img src={Logo} alt="" className={styles.logo} />
           <span className={styles.brandText}>
             Colegio Médico
             <br />
@@ -301,8 +300,6 @@ export default function Topbar() {
       <nav className={styles.menubar} aria-label="Navegación principal">
         {nav.map(renderTopEntry)}
       </nav>
-
-      <Guirnalda />
 
       {buscando && createPortal(<BuscadorPantallas destinos={destinos} onClose={() => setBuscando(false)} />, document.body)}
 

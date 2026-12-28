@@ -55,8 +55,6 @@ import lq from "@/app/pages/Pagos/Liquidacion.module.scss";
 import s from "./Deducciones.module.scss";
 import { getErrorMessage } from "@/app/shared/lib/utiles";
 import Cargando from "@/app/components/ui/Cargando/Cargando";
-import Paginador from "@/app/components/ui/Paginador/Paginador";
-import { comoErrorApi } from "@/app/shared/lib/httpErrors";
 import paleta from "@/app/styles/paleta.module.scss";
 import BotonPlano from "@/app/components/ui/BotonPlano/BotonPlano";
 import { etiquetaConcepto, opcionDeConcepto } from "@/app/shared/lib/conceptos";
@@ -363,21 +361,21 @@ const DeduccionesList: React.FC = () => {
   };
 
   // ── Acciones sobre una fila ─────────────────────────────────────────
-  const conRefresco = async (id: number, accion: () => Promise<unknown>, ok: string, fallo: string) => {
-    setWorkingId(id);
+  // La API devuelve a pendiente, en el acto, la de un médico que no participa del pago: hay que mirar cómo quedó.
+  const onChangeEstado = async (r: DeduccionHistorialItem, next: "en_pago" | "pendiente") => {
+    setWorkingId(r.id);
     try {
-      await accion();
-      notify(ok);
+      const quedo = await updateDeduccionEstado(r.id, next);
+      if (next === "pendiente") notify("Deducción quitada del pago.");
+      else if (quedo.estado === "en_pago") notify("Deducción agregada al pago.");
+      else notify("No se agregó: el médico no participa de este pago. La deducción sigue pendiente.", "warning");
       await refreshAll();
-    } catch (e: any) {
-      notify(getErrorMessage(e, fallo), "error");
+    } catch (e) {
+      notify(getErrorMessage(e, "No se pudo actualizar el estado."), "error");
     } finally {
       setWorkingId(null);
     }
   };
-
-  const onChangeEstado = (r: DeduccionHistorialItem, next: "en_pago" | "pendiente") =>
-    conRefresco(r.id, () => updateDeduccionEstado(r.id, next), "Estado actualizado correctamente.", "No se pudo actualizar el estado.");
 
   const onDelete = (row: DeduccionHistorialItem) => {
     setCancelError(null);
@@ -438,15 +436,21 @@ const DeduccionesList: React.FC = () => {
     };
     const resultados = await Promise.allSettled(filas.map((r) => hacer[accion](r)));
     const fallaron = resultados.filter((x) => x.status === "rejected");
-    const ok = resultados.length - fallaron.length;
+    // Agregadas que la API devolvió a pendiente porque el médico no participa del pago.
+    const afuera = accion === "agregar"
+      ? resultados.filter((x) => x.status === "fulfilled" && (x.value as DeduccionHistorialItem).estado !== "en_pago").length
+      : 0;
+    const ok = resultados.length - fallaron.length - afuera;
     const verbo: Record<AccionLote, string> = {
       agregar: "agregadas al pago",
       quitar: "quitadas del pago",
       eliminar: "eliminadas",
     };
     notify(
-      `${plural(ok, "deducción", "deducciones")} ${verbo[accion]}${fallaron.length ? `, ${fallaron.length} fallaron` : ""}.`,
-      fallaron.length ? "error" : undefined,
+      `${plural(ok, "deducción", "deducciones")} ${verbo[accion]}${
+        afuera ? `, ${afuera} ${afuera === 1 ? "sigue pendiente" : "siguen pendientes"} porque el médico no participa` : ""
+      }${fallaron.length ? `, ${fallaron.length} fallaron` : ""}.`,
+      fallaron.length ? "error" : afuera ? "warning" : undefined,
     );
     setSeleccion(new Map());
     setLoteOcupado(false);

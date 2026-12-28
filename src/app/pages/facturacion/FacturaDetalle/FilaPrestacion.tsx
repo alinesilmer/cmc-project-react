@@ -80,7 +80,8 @@ const renderCelda = (p: PrestacionConSocio, col: ColumnaVista) => {
     case "nro_afiliado":
       return <td key={col}>{p.nro_afiliado || muted}</td>;
     case "paciente":
-      return <td key={col}>{p.nombre_paciente || muted}</td>;
+      // Hay afiliados cargados sólo con el número: sin nombre, se muestra el número.
+      return <td key={col}>{p.nombre_paciente || p.nro_afiliado || muted}</td>;
     case "cantidad":
       return (
         <td key={col}>

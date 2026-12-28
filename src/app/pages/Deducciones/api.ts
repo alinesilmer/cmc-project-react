@@ -74,7 +74,6 @@ export const fetchCondicionIvaMedico = (medicoId: number) =>
   );
 
 type ConceptoCrudo = { id?: number | string; desc_id?: number | string; nombre?: string; concepto?: string; name?: string; nro_colegio?: string | number | null };
-type MedicoCrudo = { id?: number | string; ID?: number | string; nro_socio?: number | string | null; NRO_SOCIO?: number | string | null; nombre?: string; NOMBRE?: string };
 
 export const fetchDescuentos = async (): Promise<DescuentoOption[]> => {
   const raw = await getJSON<ConceptoCrudo[]>("/api/conceptos");

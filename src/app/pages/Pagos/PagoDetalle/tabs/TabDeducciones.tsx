@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { deshacerDescuento, editarConcepto, generarDescuento, getDeduccionesPorPago, listarConceptos } from "@/app/pages/Pagos/pagos.api";
 import { useAppSnackbar } from "@/app/hooks/useAppSnackbar";
+import { useNotify } from "@/app/hooks/useNotify";
 import Button from "@/app/components/ui/Button/Button";
 import Card from "@/app/components/ui/Card/Card";
 import styles from "./tabs.module.scss";
@@ -11,10 +12,30 @@ import paleta from "@/app/styles/paleta.module.scss";
 import { comoErrorApi } from "@/app/shared/lib/httpErrors";
 import { compararPorNroConcepto, etiquetaConcepto } from "@/app/shared/lib/conceptos";
 
+type GrupoGenerado = { cantidad: number; importe: number };
 type GenResult = {
+  /** Deudas anteriores de este concepto que entraron al pago. */
+  enrolados: number;
   generados: number;
-  actualizados: number;
+  /** Médicos que ya tenían este concepto en el período. */
+  omitidos: number;
   cargado_total: number;
+  /** A dónde fue lo generado. */
+  en_pago: GrupoGenerado;
+  pendientes: GrupoGenerado;
+  caja: GrupoGenerado;
+};
+
+/** Una línea por destino de lo generado; las vacías no se muestran. */
+const lineasGenerado = (r: GenResult): string[] => {
+  const linea = (g: GrupoGenerado, texto: string) => (g.cantidad > 0 ? [`${g.cantidad} ${texto}: $${fmt(g.importe)}`] : []);
+  return [
+    ...linea(r.en_pago, "en el pago"),
+    ...linea(r.pendientes, "pendientes, de médicos que no participan"),
+    ...linea(r.caja, "a cobrar por caja"),
+    ...(r.enrolados > 0 ? [`${r.enrolados} de períodos anteriores entraron al pago`] : []),
+    ...(r.omitidos > 0 ? [`${r.omitidos} médicos ya lo tenían`] : []),
+  ];
 };
 type DeshacerResult = {
   pago_id: number;
@@ -35,12 +56,15 @@ type PorPagoResult = {
   total: number;
   monto_total: string;
   items: { descuento_id: number; generado_en_pago_id: number | null }[];
+  /** Conceptos con algo generado por este pago, haya entrado o haya quedado pendiente. */
+  descuentos_generados?: number[];
 };
 
 type Props = { pago: Pago; pagoId: number; onRefresh?: () => void };
 
 const TabDeducciones: React.FC<Props> = ({ pago, pagoId, onRefresh }) => {
   const notify = useAppSnackbar();
+  const aviso = useNotify();
   const [descuentos, setDescuentos] = useState<Concepto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -102,18 +126,20 @@ const TabDeducciones: React.FC<Props> = ({ pago, pagoId, onRefresh }) => {
 
   // Verifica si debe mostrarse el botón deshacer para este descuento
   const puedeDeshacerItem = (descId: number) =>
-    generadoInfo?.items.some(
-      (item) =>
-        item.descuento_id === descId && item.generado_en_pago_id !== null,
-    ) ?? false;
+    generadoInfo?.descuentos_generados?.includes(descId) ?? false;
 
   const handleGenerar = async () => {
     if (!genTarget) return;
     setGenerating(true);
     try {
       const result = await generarDescuento<GenResult>(pagoId, genTarget.id);
-      notify(
-        `${result.generados} médicos procesados, ${result.actualizados} actualizados. Total: $${fmt(result.cargado_total)}`,
+      const lineas = lineasGenerado(result);
+      aviso.success(
+        result.generados > 0
+          ? `${result.generados} ${result.generados === 1 ? "deducción generada" : "deducciones generadas"}`
+          : "No hubo deducciones nuevas para generar",
+        lineas.length > 0 ? lineas.map((l) => <div key={l}>{l}</div>) : undefined,
+        { duration: 12000 },
       );
       setGenTarget(null);
       await loadGeneradoInfo();
@@ -350,8 +376,9 @@ const TabDeducciones: React.FC<Props> = ({ pago, pagoId, onRefresh }) => {
                       color: paleta.gray500,
                     }}
                   >
-                    Solo se eliminan deducciones con origen automático y estado
-                    "en pago". Las deducciones manuales no se modifican.
+                    Se eliminan todas las que se generaron en este pago, también las
+                    que quedaron pendientes o por caja. No se tocan las deudas de
+                    antes, las manuales ni lo ya cobrado.
                   </p>
                 </>
               )}

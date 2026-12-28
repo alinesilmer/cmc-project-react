@@ -5,7 +5,6 @@ import HeroColegio from "../../components/Inicio/HeroColegio/HeroColegio";
 import FranjaPulso from "../../components/Inicio/FranjaPulso/FranjaPulso";
 import UltimasNoticias from "../../components/Inicio/UltimasNoticias/UltimasNoticias";
 import { useTituloPagina } from "../../hooks/useTituloPagina";
-import TarjetaNavidad from "@/app/features/navidad/TarjetaNavidad";
 import styles from "./inicio.module.scss";
 
 export default function Home() {
@@ -13,7 +12,6 @@ export default function Home() {
 
   return (
     <>
-      <TarjetaNavidad />
       <HeroColegio />
       <FranjaPulso />
       <div className={styles.fondo}>
