@@ -19,6 +19,8 @@ export function useLegajoEspecialidades(medicoId: string, tab: TabKey) {
     null
   );
 
+  const [espToEdit, setEspToEdit] = useState<DoctorEspecialidad | null>(null);
+
   const [espOptions, setEspOptions] = useState<Option[]>([]);
 
   useEffect(() => {
@@ -78,6 +80,8 @@ export function useLegajoEspecialidades(medicoId: string, tab: TabKey) {
     setDelEspOpen,
     espToDelete,
     setEspToDelete,
+    espToEdit,
+    setEspToEdit,
     espOptions,
   };
 }

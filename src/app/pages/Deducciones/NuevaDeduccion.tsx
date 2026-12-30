@@ -6,6 +6,7 @@ import Button from "@/app/components/ui/Button/Button";
 import Franja from "@/app/components/layout/Franja/Franja";
 import BackButton from "@/app/components/ui/BackButton/BackButton";
 import AppSearchSelect, { type AppSearchSelectOption } from "@/app/components/ui/AppSearchSelect/AppSearchSelect";
+import CuitSocio from "./CuitSocio";
 import { createDeduccion, fetchDescuentos, fetchMedicos, fetchOpenPago } from "./api";
 import { useAppSnackbar } from "../../hooks/useAppSnackbar";
 import { MESES, formatMoney } from "./types";
@@ -212,6 +213,7 @@ const NuevaDeduccion: React.FC = () => {
                 loading={loadingMedicos}
                 disabled={loadingData || creating}
               />
+              <CuitSocio medicoId={medicoId} />
             </div>
             <div className={`${lq.campo} ${s.entera}`}>
               <span className={lq.rotulo}>Concepto</span>

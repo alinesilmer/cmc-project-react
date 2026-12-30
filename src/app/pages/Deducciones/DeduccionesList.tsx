@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import { useAppSnackbar } from "../../hooks/useAppSnackbar";
-import { Loader2, MoreVertical, Pencil, Plus, Trash2, Wallet } from "lucide-react";
+import { CheckCircle2, Loader2, MoreVertical, Pencil, Plus, Trash2, Wallet } from "lucide-react";
 
 import SelectorMes from "@/app/components/ui/SelectorMes/SelectorMes";
 import Button from "@/app/components/ui/Button/Button";
@@ -14,6 +14,7 @@ import AppSearchSelect, {
 } from "@/app/components/ui/AppSearchSelect/AppSearchSelect";
 import Tabla from "@/app/components/ui/Tabla/Tabla";
 import BotonDescarga from "@/app/components/ui/BotonDescarga/BotonDescarga";
+import CuitSocio from "./CuitSocio";
 import {
   deleteDeduccion,
   fetchCobrosDeduccion,
@@ -29,6 +30,7 @@ import {
   updateDeduccionMonto,
 } from "./api";
 import type {
+  ComprobanteCajaRef,
   CondicionIva,
   DeduccionCobro,
   DeduccionHistorialItem,
@@ -61,6 +63,8 @@ import { etiquetaConcepto, opcionDeConcepto } from "@/app/shared/lib/conceptos";
 import { CMC_LOGO_SRC, fetchAsDataUrl } from "@/app/shared/lib/documentos/institucion";
 import { periodoLargo } from "@/app/shared/lib/documentos/pdfFormatoA";
 import { generarDeduccionesPdf, type FilaDeduccionPdf } from "./deduccionesPdf";
+import { nroComprobante } from "@/app/pages/CobrosCaja/cobrosCaja.types";
+import { abrirComprobante } from "@/app/pages/CobrosCaja/comprobantePdf";
 
 const CONCEPTO_SALDO_DEUDOR = "Saldo deudor de débitos";
 
@@ -300,6 +304,8 @@ const DeduccionesList: React.FC = () => {
   const [tipoFactura, setTipoFactura] = useState<TipoFactura | "">("");
   const [fechaCobro, setFechaCobro] = useState(hoyISO);
   const [cobrandoCaja, setCobrandoCaja] = useState(false);
+  // El comprobante del último cobro, para ofrecer abrirlo.
+  const [cobroHecho, setCobroHecho] = useState<{ comprobante: ComprobanteCajaRef; detalle: string } | null>(null);
   const bloqueCajaRef = useRef<HTMLElement>(null);
 
   // Un cobro en caja es de un solo médico: con cuotas de varios no se puede registrar.
@@ -336,13 +342,16 @@ const DeduccionesList: React.FC = () => {
     if (!cajaCompleta || !medioPago || !condicionIva || !tipoFactura) return;
     setCobrandoCaja(true);
     try {
-      await pagarEnCaja(marcadas.map((r) => r.id), {
+      const cobradas = await pagarEnCaja(marcadas.map((r) => r.id), {
         medio_pago: medioPago,
         condicion_iva: condicionIva,
         tipo_factura: tipoFactura,
         fecha_cobro: fechaCobro,
       });
-      notify(`${plural(marcadas.length, "deducción", "deducciones")} ${marcadas.length === 1 ? "cobrada" : "cobradas"} en caja.`);
+      const resultado = `${plural(marcadas.length, "deducción", "deducciones")} ${marcadas.length === 1 ? "cobrada" : "cobradas"} en caja`;
+      const comprobante = cobradas[0]?.comprobante_caja;
+      if (comprobante) setCobroHecho({ comprobante, detalle: `${resultado} · ${marcadas[0].medico_nombre} · ${formatMoney(sumaMarcadas)}` });
+      else notify(`${resultado}.`);
       setSeleccion(new Map());
       setMedioPago("");
       setFechaCobro(hoyISO());
@@ -351,6 +360,15 @@ const DeduccionesList: React.FC = () => {
       notify(getErrorMessage(e, "No se pudo registrar el pago en caja."), "error");
     } finally {
       setCobrandoCaja(false);
+    }
+  };
+
+  const verComprobante = async (id: number) => {
+    try {
+      await abrirComprobante(id);
+      setCobroHecho(null);
+    } catch (e) {
+      notify(getErrorMessage(e, "No se pudo armar el comprobante. Lo podés abrir desde Cobros en caja."), "error");
     }
   };
 
@@ -622,6 +640,7 @@ const DeduccionesList: React.FC = () => {
             onQueryChange={(q) => void searchMedicos(q)}
             loading={medicosLoading}
           />
+          <CuitSocio medicoId={medicoId} />
         </div>
         <div className={`${lq.campo} ${filtroAncho}`}>
           <span className={lq.rotulo}>Concepto</span>
@@ -642,7 +661,11 @@ const DeduccionesList: React.FC = () => {
           <SelectorMes value={hasta} onChange={cambiarFiltro(setHasta)} />
         </div>
         {hayFiltros && (
-          <BotonPlano type="button" className={s.limpiar} onClick={limpiarFiltros}>Limpiar</BotonPlano>
+          <div className={`${lq.campo} ${s.campoLimpiar}`}>
+            {/* Un rótulo vacío, para que el botón quede a la altura de los campos. */}
+            <span className={lq.rotulo} aria-hidden="true">&nbsp;</span>
+            <BotonPlano type="button" className={s.limpiar} onClick={limpiarFiltros}>Limpiar</BotonPlano>
+          </div>
         )}
       </Filtros>
 
@@ -981,6 +1004,23 @@ const DeduccionesList: React.FC = () => {
           }
         >
           <p>{textoConfirmacion(confirmarLote, marcadas.length)}</p>
+        </Dialogo>
+      )}
+
+      {cobroHecho && (
+        <Dialogo
+          titulo="Cobro registrado"
+          icono={CheckCircle2}
+          onClose={() => setCobroHecho(null)}
+          acciones={
+            <>
+              <Button variant="ghost" onClick={() => setCobroHecho(null)}>Cerrar</Button>
+              <BotonDescarga formato="pdf" onClick={() => verComprobante(cobroHecho.comprobante.id)}>Abrir comprobante</BotonDescarga>
+            </>
+          }
+        >
+          <p>Se generó el comprobante <strong>{nroComprobante(cobroHecho.comprobante.numero)}</strong>.</p>
+          <p>{cobroHecho.detalle}</p>
         </Dialogo>
       )}
 

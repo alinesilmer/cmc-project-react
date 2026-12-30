@@ -2,6 +2,7 @@ import { Plus } from "lucide-react";
 import Button from "@/app/components/ui/Button/Button";
 import Tabla from "@/app/components/ui/Tabla/Tabla";
 import { abrirAdjunto } from "@/app/shared/lib/archivos";
+import { formatFecha } from "@/app/shared/lib/fechas";
 import { useNotify } from "@/app/hooks/useNotify";
 import styles from "../DoctorProfilePage.module.scss";
 import Copiable from "./Copiable";
@@ -11,7 +12,7 @@ type Props = { readOnly: boolean; especialidades: LegajoEspecialidades };
 
 export default function TabEspecialidades({ readOnly, especialidades }: Props) {
   const notify = useNotify();
-  const { especs, espLoading, setAssocEspOpen, setAssocEspId, setAssocEspResol, setAssocEspDate, setAssocEspFile, setDelEspOpen, setEspToDelete } = especialidades;
+  const { especs, espLoading, setAssocEspOpen, setAssocEspId, setAssocEspResol, setAssocEspDate, setAssocEspFile, setDelEspOpen, setEspToDelete, setEspToEdit } = especialidades;
 
   return (
     <>
@@ -52,7 +53,7 @@ export default function TabEspecialidades({ readOnly, especialidades }: Props) {
                   <th>N° resolución</th>
                   <th>Fecha resolución</th>
                   <th>Adjunto</th>
-                  {!readOnly && <th style={{ width: 120 }}>Acciones</th>}
+                  {!readOnly && <th style={{ width: 190 }}>Acciones</th>}
                 </tr>
               </thead>
               <tbody>
@@ -69,7 +70,7 @@ export default function TabEspecialidades({ readOnly, especialidades }: Props) {
                   especs.map((r) => {
                     const nombre = r.nombre ?? `ID ${r.id}`;
                     const fecha = r.fecha_resolucion
-                      ? new Date(r.fecha_resolucion).toLocaleDateString("es-AR")
+                      ? formatFecha(r.fecha_resolucion)
                       : null;
                     return (
                       <tr key={r.id}>
@@ -114,7 +115,15 @@ export default function TabEspecialidades({ readOnly, especialidades }: Props) {
                           )}
                         </td>
                         {!readOnly && (
-                        <td>
+                        <td style={{ whiteSpace: "nowrap" }}>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            style={{ marginRight: 8 }}
+                            onClick={() => setEspToEdit(r)}
+                          >
+                            Editar
+                          </Button>
                           <Button
                             size="sm"
                             variant="danger"

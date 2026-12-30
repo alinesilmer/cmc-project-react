@@ -3,6 +3,7 @@ import {
   ArrowRightLeft,
   ArrowLeftRight,
   ArrowRightToLine,
+  Banknote,
   BarChart3,
   BookOpen,
   BookUser,
@@ -160,6 +161,8 @@ export const TOP_NAV: TopEntry[] = [
         items: [
           { path: `${base}/deducciones`, icon: Wallet, label: "Deducciones", perms: ["deduccion:leer"] },
           { path: `${base}/deducciones/nueva`, icon: Plus, label: "Nueva deducción", perms: ["deduccion:crear"] },
+          // Mismo permiso que cobrar en caja.
+          { path: `${base}/cobros-caja`, icon: Banknote, label: "Cobros en caja", perms: ["deduccion:aplicar"] },
           { path: `${base}/cobranzas`, icon: Wallet, label: "Cobranzas", perms: ["cobranza:leer"] },
           { path: `${base}/retenciones-ganancias`, icon: Landmark, label: "Retenciones de Ganancias", perms: ["deduccion:leer"] },
         ],

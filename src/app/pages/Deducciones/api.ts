@@ -1,5 +1,6 @@
 import { delJSON, getJSON, patchJSON, postJSON } from "@/app/shared/lib/http";
 import { compararPorNroConcepto } from "@/app/shared/lib/conceptos";
+import { formatCuit } from "@/app/pages/Pagos/RetencionesGanancias/utiles";
 import type {
   CondicionIva,
   DatosCobroCaja,
@@ -72,6 +73,12 @@ export const fetchCondicionIvaMedico = (medicoId: number) =>
   getJSON<{ medico_id: number; condicion_iva: CondicionIva | null; texto: string | null }>(
     `${DEDUCCIONES_URL}/medico/${medicoId}/condicion-iva`,
   );
+
+/** El CUIT del socio, con guiones; "" si no tiene (vacío o «0»). Sale de la ficha: el selector de médicos no lo trae. */
+export const fetchCuitMedico = async (medicoId: number): Promise<string> => {
+  const ficha = await getJSON<{ cuit?: string | null }>(`/api/medicos/${medicoId}`);
+  return formatCuit(ficha?.cuit?.trim());
+};
 
 type ConceptoCrudo = { id?: number | string; desc_id?: number | string; nombre?: string; concepto?: string; name?: string; nro_colegio?: string | number | null };
 

@@ -32,7 +32,11 @@ export type DeduccionHistorialItem = {
   created_at: string;
   /** Cuándo se aplicó (la última vez que se descontó o se cobró en caja); null si todavía no. */
   fecha_aplicacion: string | null;
+  /** Sólo en la respuesta de un cobro en caja: el comprobante que se generó. */
+  comprobante_caja?: ComprobanteCajaRef | null;
 };
+
+export type ComprobanteCajaRef = { id: number; numero: number };
 
 /** Un cobro de una deducción: lo descontado en un pago, lo cobrado en caja o lo que viene del historial del sistema anterior. */
 export type DeduccionCobro = {

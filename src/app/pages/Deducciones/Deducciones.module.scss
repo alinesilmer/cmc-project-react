@@ -37,6 +37,11 @@ $aire: 1rem;
   background: $white;
   border: 1px solid $gray-200;
   border-radius: $radio-lg;
+
+  // Los campos se alinean por arriba, no por abajo como en el resto: debajo de «Médico» va el CUIT, y así no corre a los demás.
+  > * { align-self: flex-start; }
+
+  > .campoLimpiar { flex: 0 0 auto; }
 }
 
 .limpiar {

@@ -7,7 +7,8 @@ import { useNotify } from "@/app/hooks/useNotify";
 import { saveAs } from "@/app/shared/lib/fileSaver";
 import { mensajeDeError } from "@/app/shared/lib/httpErrors";
 import {
-  descargarPlanoBoreal, descargarPlanoOmint, descargarPlanoOsseg, descargarTxtDasuten, descargarTxtUnne,
+  descargarPlanoBoreal, descargarPlanoOmint, descargarPlanoOsseg, descargarPlanoSrt, descargarTxtDasuten,
+  descargarTxtUnne,
 } from "../api";
 import type { FacturaDetalleResponse } from "../types";
 import styles from "./CabeceraExpediente.module.scss";
@@ -25,6 +26,14 @@ interface Exportable {
   pideNumeroFactura?: boolean;
 }
 
+// Las tres obras sociales de SRT llevan el mismo plano. El número va en el nombre porque se
+// entregan juntas todos los meses.
+const planoSrt = (codObra: string): Exportable => ({
+  texto: "Plano SRT", icono: FileSpreadsheet,
+  descargar: (id) => descargarPlanoSrt(id),
+  nombreArchivo: (p) => `plano srt ${codObra} ${p.slice(4, 6)}-${p.slice(0, 4)}.xlsx`,
+});
+
 // El exportable propio de cada obra social (cod_obra): sólo aparece en su factura.
 const EXPORTABLE_POR_OBRA_SOCIAL: Record<string, Exportable> = {
   "81": {
@@ -37,6 +46,9 @@ const EXPORTABLE_POR_OBRA_SOCIAL: Record<string, Exportable> = {
     descargar: (id) => descargarTxtDasuten(id),
     nombreArchivo: (p) => `prestacionesDASUTEN_${p}.txt`,
   },
+  "183": planoSrt("183"),
+  "186": planoSrt("186"),
+  "232": planoSrt("232"),
   "243": {
     texto: "Plano OMINT", icono: FileSpreadsheet,
     descargar: (id) => descargarPlanoOmint(id),
@@ -68,7 +80,7 @@ async function mensajeDelError(e: unknown): Promise<string> {
 
 /**
  * Botón con el exportable propio de la obra social de la factura abierta (TXT UNNE, Plano Boreal,
- * Plano OMINT, TXT DASUTEN, Plano OSSEG), al lado de "Exportar". Si la obra social no tiene uno, no se muestra.
+ * Plano OMINT, TXT DASUTEN, Plano OSSEG, Plano SRT), al lado de "Exportar". Si la obra social no tiene uno, no se muestra.
  */
 export default function ExportarOsBoton({ detalle }: { detalle: FacturaDetalleResponse | null }) {
   const notify = useNotify();

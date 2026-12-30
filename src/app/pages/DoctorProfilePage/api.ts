@@ -215,6 +215,20 @@ export const addMedicoEspecialidad = (
 
  // -> 204 sin bod
 
+/** Lo que no se manda no se toca; lo que va en `null` se vacía. */
+export type CambiosEspecialidad = {
+  id_colegio?: number;
+  n_resolucion?: string | null;
+  fecha_resolucion?: string | null; // "YYYY-MM-DD"
+  adjunto_id?: number | null;
+};
+
+export const updateMedicoEspecialidad = (
+  medicoId: string | number,
+  idColegio: string | number,
+  cambios: CambiosEspecialidad
+) => patchJSON(`/api/medicos/${medicoId}/especialidades/${idColegio}`, cambios); // -> 204 sin body
+
 export const removeMedicoEspecialidad = (
   medicoId: string | number,
   idColegio: string | number

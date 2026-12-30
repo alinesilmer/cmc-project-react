@@ -370,6 +370,14 @@ export const descargarPlanoOsseg = (facturaId: number | string) =>
     getBlobLong(`${BASE}/facturas/${facturaId}/export/osseg.xlsx`),
   );
 
+// Plano de SRT (obras sociales 183, 186 y 232) en Excel.
+export const descargarPlanoSrt = (facturaId: number | string) =>
+  traced(
+    `GET /facturas/${facturaId}/export/srt.xlsx`,
+    { facturaId },
+    getBlobLong(`${BASE}/facturas/${facturaId}/export/srt.xlsx`),
+  );
+
 // TXT de prestaciones de DASUTEN - UTN (obra social 137).
 export const descargarTxtDasuten = (facturaId: number | string) =>
   traced(

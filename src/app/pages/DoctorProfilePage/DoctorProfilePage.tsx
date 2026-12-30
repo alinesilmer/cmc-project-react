@@ -476,6 +476,7 @@ const DoctorProfilePage: React.FC<DoctorProfilePageProps> = ({
         id={id}
         medicoId={medicoId}
         especialidades={especialidades}
+        refrescarLegajo={datos.refrescar}
       />
 
       <ActionModal

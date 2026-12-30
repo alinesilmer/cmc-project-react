@@ -8,6 +8,7 @@ import {
   uploadDocumento,
 } from "../api";
 import styles from "../DoctorProfilePage.module.scss";
+import EditarEspecialidadModal from "./EditarEspecialidadModal";
 import { toYmd, mensajeDe } from "./legajo.helpers";
 import type { LegajoEspecialidades } from "./useLegajoEspecialidades";
 
@@ -16,11 +17,13 @@ type Props = {
   id: string | undefined;
   medicoId: string;
   especialidades: LegajoEspecialidades;
+  /** El encabezado del perfil muestra la primera especialidad. */
+  refrescarLegajo: () => Promise<void>;
 };
 
-export default function ModalesEspecialidades({ id, medicoId, especialidades }: Props) {
+export default function ModalesEspecialidades({ id, medicoId, especialidades, refrescarLegajo }: Props) {
   const notify = useNotify();
-  const { setEspecs, assocEspOpen, setAssocEspOpen, assocEspId, setAssocEspId, assocEspResol, setAssocEspResol, assocEspDate, setAssocEspDate, assocEspFile, setAssocEspFile, delEspOpen, setDelEspOpen, espToDelete, setEspToDelete, espOptions } = especialidades;
+  const { especs, setEspecs, espToEdit, setEspToEdit, assocEspOpen, setAssocEspOpen, assocEspId, setAssocEspId, assocEspResol, setAssocEspResol, assocEspDate, setAssocEspDate, assocEspFile, setAssocEspFile, delEspOpen, setDelEspOpen, espToDelete, setEspToDelete, espOptions } = especialidades;
 
   return (
     <>
@@ -107,6 +110,26 @@ export default function ModalesEspecialidades({ id, medicoId, especialidades }: 
           </div>
         </div>
       </ActionModal>
+
+      {id && espToEdit && (
+        <EditarEspecialidadModal
+          medicoId={id}
+          especialidad={espToEdit}
+          adheridas={especs}
+          opciones={espOptions}
+          onClose={() => setEspToEdit(null)}
+          onGuardada={async () => {
+            setEspToEdit(null);
+            notify.success("Especialidad actualizada");
+            try {
+              setEspecs(await getMedicoEspecialidades(medicoId));
+              await refrescarLegajo();
+            } catch (e: unknown) {
+              notify.error("Se guardó, pero no se pudo actualizar la pantalla", mensajeDe(e));
+            }
+          }}
+        />
+      )}
 
       <ActionModal
         open={delEspOpen}

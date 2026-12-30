@@ -1,0 +1,17 @@
+@use "@/app/styles/all.scss" as *;
+
+// Lo propio de la pantalla; la página, los estados, los montos y las cajas salen de Liquidacion.module.scss.
+
+.corto { flex: 0 1 11rem; }
+
+.sub {
+  display: block;
+  font-size: $font-size-xs;
+  color: $gray-500;
+}
+
+.tachado { text-decoration: line-through; color: $gray-500; }
+
+.tablaVieja { opacity: 0.55; transition: opacity 0.15s; }
+
+.tablaDetalle { overflow-x: auto; }

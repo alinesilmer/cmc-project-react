@@ -61,6 +61,12 @@ export function useLegajoDatos(medicoId: string, readOnly: boolean) {
     };
   }, [medicoId]);
 
+  /** Vuelve a leer el legajo: el encabezado muestra datos que se editan en otras pestañas. */
+  async function refrescar() {
+    const fresh = await getMedicoDetail(medicoId);
+    setData({ ...fresh, fecha_ingreso: getFechaIngreso(fresh) });
+  }
+
   /** `motivo` es el de la baja: la API lo guarda sólo al pasar a baja y lo borra al reactivar. */
   async function cambiarEstado(checked: boolean, motivo?: string) {
     try {
@@ -69,8 +75,7 @@ export function useLegajoDatos(medicoId: string, readOnly: boolean) {
       await setMedicoEstado(medicoId, next, motivo);
       setEstadoCuenta(next);
       // Se vuelve a leer: la fecha de baja la pone el servidor.
-      const fresh = await getMedicoDetail(medicoId);
-      setData({ ...fresh, fecha_ingreso: getFechaIngreso(fresh) });
+      await refrescar();
       return true;
     } catch (e: unknown) {
       notify.error(mensajeDe(e) || "No se pudo actualizar el estado.");
@@ -128,6 +133,7 @@ export function useLegajoDatos(medicoId: string, readOnly: boolean) {
     estadoCuenta,
     toggleBusy,
     cambiarEstado,
+    refrescar,
     isEditing,
     saving,
     draft,
